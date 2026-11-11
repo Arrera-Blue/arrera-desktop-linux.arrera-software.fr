@@ -17,9 +17,15 @@ import St from 'gi://St';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
-const SPOTLIGHT_WIDTH = 640;
+// Promisification pour les méthodes d'E/S asynchrones
+Gio._promisify(Gio.File.prototype, 'enumerate_children_async', 'enumerate_children_finish');
+Gio._promisify(Gio.FileEnumerator.prototype, 'next_files_async', 'next_files_finish');
+Gio._promisify(Gio.FileEnumerator.prototype, 'close_async', 'close_finish');
+
+const SPOTLIGHT_WIDTH = 680;
 const MAX_APP_RESULTS = 5;
 const MAX_FILE_RESULTS = 5;
+const MAX_RESULTS_HEIGHT = 430;
 
 /**
  * Évaluation mathématique sécurisée pour les calculs instantanés (type Spotlight)
@@ -60,29 +66,40 @@ function searchApplications(query, maxResults = MAX_APP_RESULTS) {
     const installed = appSys.get_installed();
     const matches = [];
 
-    for (const app of installed) {
-        if (!app || !app.should_show())
-            continue;
+    for (const appInfo of installed) {
+        try {
+            if (!appInfo || !appInfo.should_show())
+                continue;
 
-        const name = (app.get_name() || '').toLowerCase();
-        const desc = (app.get_description() || '').toLowerCase();
-        const id = (app.get_id() || '').toLowerCase();
-        const keywords = (app.get_keywords() || []).map(k => k.toLowerCase());
+            const id = appInfo.get_id();
+            if (!id)
+                continue;
 
-        let score = 0;
-        if (name === lowerQuery)
-            score = 100;
-        else if (name.startsWith(lowerQuery))
-            score = 80;
-        else if (name.includes(lowerQuery))
-            score = 60;
-        else if (keywords.some(k => k.startsWith(lowerQuery)))
-            score = 40;
-        else if (desc.includes(lowerQuery) || id.includes(lowerQuery))
-            score = 20;
+            const app = appSys.lookup_app(id);
+            if (!app)
+                continue;
 
-        if (score > 0)
-            matches.push({ app, score });
+            const name = (app.get_name() || appInfo.get_name() || '').toLowerCase();
+            const desc = (app.get_description() || appInfo.get_description() || '').toLowerCase();
+            const keywords = (appInfo.get_keywords() || []).map(k => k.toLowerCase());
+
+            let score = 0;
+            if (name === lowerQuery)
+                score = 100;
+            else if (name.startsWith(lowerQuery))
+                score = 80;
+            else if (name.includes(lowerQuery))
+                score = 60;
+            else if (keywords.some(k => k.startsWith(lowerQuery)))
+                score = 40;
+            else if (desc.includes(lowerQuery) || id.toLowerCase().includes(lowerQuery))
+                score = 20;
+
+            if (score > 0)
+                matches.push({ app, score });
+        } catch (_e) {
+            // Ignorer les fichiers desktop invalides
+        }
     }
 
     matches.sort((a, b) => b.score - a.score);
@@ -279,19 +296,22 @@ export const ArreraSpot = GObject.registerClass({
         this._searchDebounceId = 0;
 
         // 1. Fond sombre plein écran (Backdrop)
-        this._backdrop = new Clutter.Actor({
+        this._backdrop = new St.Widget({
+            style_class: 'arrera-spot-backdrop',
             reactive: true,
             x_expand: true,
             y_expand: true,
         });
-        this._backdrop.connect('button-press-event', (_actor, event) => {
-            if (event.get_source() === this._backdrop) {
+        this.add_child(this._backdrop);
+
+        // Fermer au clic sur le fond en dehors de la fenêtre
+        this.connect('button-press-event', (_actor, event) => {
+            if (event.get_source() === this || event.get_source() === this._backdrop) {
                 this.close();
                 return Clutter.EVENT_STOP;
             }
             return Clutter.EVENT_PROPAGATE;
         });
-        this.add_child(this._backdrop);
 
         // 2. Fenêtre flottante centrale Spotlight
         this._window = new St.BoxLayout({
@@ -314,7 +334,7 @@ export const ArreraSpot = GObject.registerClass({
         // Icône de loupe
         const searchIcon = new St.Icon({
             icon_name: 'edit-find-symbolic',
-            icon_size: 22,
+            icon_size: 24,
             style_class: 'arrera-spot-search-icon',
             y_align: Clutter.ActorAlign.CENTER,
         });
@@ -323,11 +343,14 @@ export const ArreraSpot = GObject.registerClass({
         // Champ texte
         this._searchEntry = new St.Entry({
             style_class: 'arrera-spot-entry',
-            hint_text: 'Rechercher des applications ou des fichiers...',
+            hint_text: 'Recherche',
             can_focus: true,
             x_expand: true,
         });
         this._searchEntry.clutter_text.connect('text-changed', () => this._onSearchChanged());
+        this._searchEntry.clutter_text.connect('key-press-event', (_actor, event) => {
+            return this._onKeyPress(event);
+        });
         this._searchBox.add_child(this._searchEntry);
 
         // Bouton effacer (croix)
@@ -353,8 +376,11 @@ export const ArreraSpot = GObject.registerClass({
             hscrollbar_policy: St.PolicyType.NEVER,
             vscrollbar_policy: St.PolicyType.AUTOMATIC,
             x_expand: true,
+            overlay_scrollbars: true,
             visible: false,
         });
+        this._scrollView.set_clip_to_allocation(true);
+
         this._resultsBox = new St.BoxLayout({
             style_class: 'arrera-spot-results-box',
             orientation: Clutter.Orientation.VERTICAL,
@@ -363,12 +389,21 @@ export const ArreraSpot = GObject.registerClass({
         this._scrollView.set_child(this._resultsBox);
         this._window.add_child(this._scrollView);
 
-        // 5. Pied de page avec astuces de raccourcis
+        // Adapter dynamiquement la hauteur du ScrollView aux résultats
+        this._resultsBox.connect('notify::allocation', () => {
+            if (!this._scrollView.visible)
+                return;
+            const [, prefHeight] = this._resultsBox.get_preferred_height(-1);
+            this._scrollView.height = Math.min(prefHeight, MAX_RESULTS_HEIGHT);
+        });
+
+        // 5. Pied de page avec astuces de raccourcis (affiché uniquement lors de résultats)
         this._footerBox = new St.BoxLayout({
             style_class: 'arrera-spot-footer',
             orientation: Clutter.Orientation.HORIZONTAL,
             x_expand: true,
             y_align: Clutter.ActorAlign.CENTER,
+            visible: false,
         });
 
         const shortcutsHint = new St.Label({
@@ -379,19 +414,42 @@ export const ArreraSpot = GObject.registerClass({
         this._footerBox.add_child(shortcutsHint);
         this._window.add_child(this._footerBox);
 
-        // Synchroniser le thème visuel
+        // Synchroniser le thème visuel et la couleur d'accentuation
+        this._interfaceSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.interface' });
+        this._interfaceSettings.connectObject('changed::accent-color', () => this._syncAccentColor(), this);
+        if (this._extension?.settings?.settings_schema?.has_key('theme-mode')) {
+            this._extension.settings.connectObject('changed::theme-mode', () => this.syncThemeMode(), this);
+        }
+        Main.layoutManager.connectObject('monitors-changed', () => this._updateGeometry(), this);
+
         this.syncThemeMode();
 
         // Ajout à Main.uiGroup
         Main.uiGroup.add_child(this);
     }
 
+    _syncAccentColor() {
+        const colorName = this._interfaceSettings?.get_string('accent-color') || 'blue';
+        const allColors = ['blue', 'teal', 'green', 'yellow', 'orange', 'red', 'pink', 'purple', 'slate'];
+
+        for (const c of allColors) {
+            this.remove_style_class_name(`accent-${c}`);
+            this._window?.remove_style_class_name(`accent-${c}`);
+        }
+
+        this.add_style_class_name(`accent-${colorName}`);
+        this._window?.add_style_class_name(`accent-${colorName}`);
+    }
+
     syncThemeMode() {
         const theme = this._extension?.settings?.get_string('theme-mode') || 'expressive';
         for (const t of ['expressive', 'black-outline', 'vanilla-gnome', 'black', 'white']) {
-            this._window.remove_style_class_name(`theme-${t}`);
+            this.remove_style_class_name(`theme-${t}`);
+            this._window?.remove_style_class_name(`theme-${t}`);
         }
-        this._window.add_style_class_name(`theme-${theme}`);
+        this.add_style_class_name(`theme-${theme}`);
+        this._window?.add_style_class_name(`theme-${theme}`);
+        this._syncAccentColor();
     }
 
     _updateGeometry() {
@@ -402,11 +460,11 @@ export const ArreraSpot = GObject.registerClass({
         this.set_position(monitor.x, monitor.y);
         this.set_size(monitor.width, monitor.height);
 
-        const w = Math.min(SPOTLIGHT_WIDTH, monitor.width - 40);
+        const w = Math.min(SPOTLIGHT_WIDTH, monitor.width - 48);
         this._window.set_width(w);
 
         const posX = Math.round((monitor.width - w) / 2);
-        const posY = Math.round(monitor.height * 0.18);
+        const posY = Math.round(monitor.height * 0.20);
         this._window.set_position(posX, posY);
     }
 
@@ -427,10 +485,11 @@ export const ArreraSpot = GObject.registerClass({
         if (!text) {
             this._clearResults();
             this._scrollView.visible = false;
+            this._footerBox.visible = false;
             return;
         }
 
-        this._searchDebounceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
+        this._searchDebounceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 30, () => {
             this._searchDebounceId = 0;
             this._executeSearch(text);
             return GLib.SOURCE_REMOVE;
@@ -441,6 +500,7 @@ export const ArreraSpot = GObject.registerClass({
         this._resultsBox.destroy_all_children();
         this._items = [];
         this._selectedIndex = -1;
+        this._footerBox.visible = false;
     }
 
     async _executeSearch(query) {
@@ -456,7 +516,7 @@ export const ArreraSpot = GObject.registerClass({
             this._addCategoryHeader('Calculatrice');
             const item = new ArreraSpotItem({
                 title: `= ${mathResult}`,
-                subtitle: `Résultat pour "${query}"`,
+                subtitle: `Résultat pour "${query}" (clic pour copier)`,
                 icon: new St.Icon({
                     icon_name: 'accessories-calculator-symbolic',
                     icon_size: 24,
@@ -478,10 +538,20 @@ export const ArreraSpot = GObject.registerClass({
         if (appResults.length > 0) {
             this._addCategoryHeader('Applications');
             for (const app of appResults) {
+                let iconActor = null;
+                try {
+                    iconActor = app.create_icon_texture(28);
+                } catch (_e) {
+                    iconActor = new St.Icon({
+                        gicon: app.get_app_info()?.get_icon() || Gio.ThemedIcon.new('application-x-executable'),
+                        icon_size: 28,
+                    });
+                }
+
                 const item = new ArreraSpotItem({
                     title: app.get_name(),
                     subtitle: app.get_description() || app.get_id(),
-                    icon: app.create_icon_texture(28),
+                    icon: iconActor,
                     badgeText: 'Application',
                     onActivate: () => {
                         try {
@@ -499,6 +569,12 @@ export const ArreraSpot = GObject.registerClass({
                 this._items.push(item);
             }
             hasAnyResults = true;
+        }
+
+        // Afficher immédiatement les premiers résultats (apps / calcul) sans attendre les fichiers
+        if (hasAnyResults) {
+            this._scrollView.visible = true;
+            this._selectIndex(0);
         }
 
         // 3. Fichiers & Documents personnels (recherche asynchrone)
@@ -541,10 +617,13 @@ export const ArreraSpot = GObject.registerClass({
 
         if (hasAnyResults) {
             this._scrollView.visible = true;
-            this._selectIndex(0);
+            this._footerBox.visible = true;
+            if (this._selectedIndex < 0)
+                this._selectIndex(0);
         } else {
             this._addEmptyState(query);
             this._scrollView.visible = true;
+            this._footerBox.visible = false;
         }
     }
 
@@ -601,7 +680,7 @@ export const ArreraSpot = GObject.registerClass({
         }
     }
 
-    vfunc_key_press_event(event) {
+    _onKeyPress(event) {
         const symbol = event.get_key_symbol();
 
         if (symbol === Clutter.KEY_Escape) {
@@ -637,6 +716,10 @@ export const ArreraSpot = GObject.registerClass({
         return Clutter.EVENT_PROPAGATE;
     }
 
+    vfunc_key_press_event(event) {
+        return this._onKeyPress(event);
+    }
+
     open() {
         if (Main.overview.visible)
             Main.overview.hide();
@@ -647,22 +730,28 @@ export const ArreraSpot = GObject.registerClass({
         this._updateGeometry();
         this.syncThemeMode();
 
+        // Placer au premier plan absolu de Main.uiGroup
+        if (this.get_parent() === Main.uiGroup)
+            Main.uiGroup.set_child_above_sibling(this, null);
+
         this._prevKeyFocus = global.stage.get_key_focus();
         this.opacity = 0;
         this.visible = true;
+
+        this._window.set_pivot_point(0.5, 0.5);
         this._window.scale_x = 0.96;
         this._window.scale_y = 0.96;
 
         this.ease({
             opacity: 255,
-            duration: 150,
+            duration: 160,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
 
         this._window.ease({
             scale_x: 1.0,
             scale_y: 1.0,
-            duration: 150,
+            duration: 160,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
         });
 
@@ -688,6 +777,8 @@ export const ArreraSpot = GObject.registerClass({
             this._cancellable.cancel();
             this._cancellable = null;
         }
+
+        this._window.set_pivot_point(0.5, 0.5);
 
         this.ease({
             opacity: 0,
@@ -721,6 +812,15 @@ export const ArreraSpot = GObject.registerClass({
     }
 
     destroy() {
+        if (this._interfaceSettings) {
+            this._interfaceSettings.disconnectObject(this);
+            this._interfaceSettings = null;
+        }
+        if (this._extension?.settings) {
+            this._extension.settings.disconnectObject(this);
+        }
+        Main.layoutManager.disconnectObject(this);
+
         if (this._searchDebounceId > 0) {
             GLib.source_remove(this._searchDebounceId);
             this._searchDebounceId = 0;

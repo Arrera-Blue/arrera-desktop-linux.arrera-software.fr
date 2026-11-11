@@ -247,7 +247,14 @@ export default class ArreraDesktopExtension extends Extension {
         this._arreraSpot = new ArreraSpot(this);
         globalThis.arreraSpot = this._arreraSpot;
 
-        // Libérer le raccourci Super+space de switch-input-source si configuré ainsi
+        // 1. Libérer le raccourci du WindowManager GNOME Shell directement
+        try {
+            Main.wm.removeKeybinding('switch-input-source');
+        } catch (_e) {
+            // Ignore
+        }
+
+        // 2. Libérer le raccourci Super+space de switch-input-source dans GSettings
         try {
             const wmSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.wm.keybindings' });
             const currentBindings = wmSettings.get_strv('switch-input-source');
@@ -260,12 +267,24 @@ export default class ArreraDesktopExtension extends Extension {
             console.warn(`[ArreraDesktop] Impossible d'ajuster switch-input-source: ${e}`);
         }
 
-        // Enregistrer le raccourci dans le gestionnaire de fenêtres
+        // 3. Libérer le raccourci Super+space d'IBus sous Fedora
+        try {
+            const ibusSettings = new Gio.Settings({ schema_id: 'org.freedesktop.ibus.general.hotkey' });
+            const triggers = ibusSettings.get_strv('triggers');
+            if (triggers.includes('<Super>space')) {
+                this._origIbusTriggers = triggers;
+                ibusSettings.set_strv('triggers', triggers.filter(k => k !== '<Super>space'));
+            }
+        } catch (_e) {
+            // IBus peut ne pas être installé
+        }
+
+        // 4. Enregistrer le raccourci dans le gestionnaire de fenêtres
         Main.wm.addKeybinding(
             'spotlight-shortcut',
             this._settings,
-            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
-            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+            Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.ALL,
             () => {
                 this._arreraSpot?.toggle();
             }
@@ -274,6 +293,17 @@ export default class ArreraDesktopExtension extends Extension {
 
     _cleanupArreraSpot() {
         Main.wm.removeKeybinding('spotlight-shortcut');
+
+        // Rétablir le raccourci IBus si modifié
+        if (this._origIbusTriggers) {
+            try {
+                const ibusSettings = new Gio.Settings({ schema_id: 'org.freedesktop.ibus.general.hotkey' });
+                ibusSettings.set_strv('triggers', this._origIbusTriggers);
+            } catch (_e) {
+                // Ignore
+            }
+            this._origIbusTriggers = null;
+        }
 
         // Rétablir le raccourci GNOME d'origine pour switch-input-source
         if (this._origSwitchInputSource) {
@@ -284,6 +314,20 @@ export default class ArreraDesktopExtension extends Extension {
                 // Ignore
             }
             this._origSwitchInputSource = null;
+        }
+
+        // Ré-attacher switch-input-source au WindowManager
+        try {
+            const wmSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.wm.keybindings' });
+            Main.wm.addKeybinding(
+                'switch-input-source',
+                wmSettings,
+                Meta.KeyBindingFlags.NONE,
+                Shell.ActionMode.ALL,
+                Main.wm._switchInputSource?.bind(Main.wm) || (() => {})
+            );
+        } catch (_e) {
+            // Ignore
         }
 
         if (this._arreraSpot) {
@@ -299,8 +343,8 @@ export default class ArreraDesktopExtension extends Extension {
         Main.wm.addKeybinding(
             'spotlight-shortcut',
             this._settings,
-            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
-            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+            Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.ALL,
             () => {
                 this._arreraSpot?.toggle();
             }

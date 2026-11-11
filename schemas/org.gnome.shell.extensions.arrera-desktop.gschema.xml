@@ -16,7 +16,7 @@
       </choices>
       <default>'expressive'</default>
       <summary>Mode du thème de couleur unifié</summary>
-      <description>Style d'application de la couleur pour le dock et le lanceur d'applications : expressive (surfaces teintées avec couleur d'accentuation GNOME), black-outline (fond noir profond avec contour d'accentuation), vanilla-gnome (style standard GNOME Shell), black (noir vanilla de la topbar GNOME) ou white (fond blanc avec éléments sombres).</description>
+      <description>Style d'application de la couleur pour le dock, le lanceur d'applications et Arrera Spot : expressive (surfaces teintées avec couleur d'accentuation GNOME), black-outline (fond noir profond avec contour d'accentuation), vanilla-gnome (style standard GNOME Shell), black (noir vanilla de la topbar GNOME) ou white (fond blanc avec éléments sombres).</description>
     </key>
 
     <key name="logo-color" type="s">
@@ -256,13 +256,13 @@
     <key name="enable-arrera-spot" type="b">
       <default>true</default>
       <summary>Activer la barre de recherche Arrera Spot</summary>
-      <description>Active la barre de recherche rapide style Spotlight avec Windows + Espace pour chercher des applications et des fichiers.</description>
+      <description>Active ou désactive totalement la barre de recherche rapide Arrera Spot. Si désactivé, la barre est complètement inactive, détruite de la mémoire et les raccourcis clavier sont intégralement restitués au système.</description>
     </key>
 
     <key name="spotlight-shortcut" type="as">
-      <default>['&lt;Super&gt;space']</default>
+      <default>['&lt;Super&gt;space', '&lt;Ctrl&gt;space', '&lt;Alt&gt;space']</default>
       <summary>Raccourci pour ouvrir Arrera Spot</summary>
-      <description>Combinaison de touches pour basculer l'affichage de la barre de recherche Arrera Spot (par défaut Windows + Espace).</description>
+      <description>Combinaison de touches pour basculer l'affichage de la barre de recherche Arrera Spot (par défaut Windows + Espace, ou Ctrl + Espace / Alt + Espace en fenêtre imbriquée).</description>
     </key>
 
   </schema>

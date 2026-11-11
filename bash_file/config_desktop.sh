@@ -298,7 +298,7 @@ menu_general() {
         echo -e "${BOLD}       1. Général & Thème Visuel                                  ${NC}"
         echo -e "${BLUE}==================================================================${NC}"
         echo -e " 1) theme-mode        : [$(get_val theme-mode)]"
-        echo -e "    ${YELLOW}Style acrylique du dock et du lanceur (expressive, black-outline, vanilla-gnome, black, white)${NC}"
+        echo -e "    ${YELLOW}Style visuel du dock, du lanceur et d'Arrera Spot (expressive, black-outline, vanilla-gnome, black, white)${NC}"
         echo -e " 2) logo-color        : [$(get_val logo-color)]"
         echo -e "    ${YELLOW}Couleur du logo Arrera (colored: suit l'accentuation GNOME, white, black)${NC}"
         echo -e " 3) launch-custom-app : [$(get_val launch-custom-app)]"
