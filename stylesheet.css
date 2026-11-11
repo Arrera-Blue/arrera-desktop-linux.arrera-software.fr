@@ -4593,5 +4593,22 @@
     color: rgba(0, 0, 0, 0.45) !important;
 }
 
+/* ==========================================================================
+   Masquage de la barre de recherche native de GNOME Overview (remplacée par Arrera Spot)
+   ========================================================================== */
+
+.hide-native-overview-search .search-entry,
+.hide-native-overview-search .search-entry-icon,
+.hide-native-overview-search .controls-manager > StBin:first-child,
+.hide-native-overview-search #searchEntry {
+    opacity: 0 !important;
+    height: 0px !important;
+    min-height: 0px !important;
+    margin: 0px !important;
+    padding: 0px !important;
+    border: none !important;
+}
+
+
 
 

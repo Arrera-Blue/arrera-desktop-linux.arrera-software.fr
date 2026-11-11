@@ -113,6 +113,9 @@ export default class ArreraDesktopExtension extends Extension {
         // Remplacement total du dash natif GNOME dans l'overview
         this._replaceNativeDash();
 
+        // Masquage permanent de la barre de recherche native GNOME de l'overview
+        this._hideNativeSearchEntry();
+
         // Remplacement de la touche Super / Aperçu
         this._patchOverviewToggle();
 
@@ -518,6 +521,155 @@ export default class ArreraDesktopExtension extends Extension {
     }
 
     // ==========================================
+    // Masquage de la barre de recherche native de GNOME Overview
+    // (remplacée par Arrera Spot pour éviter les doublons)
+    // ==========================================
+
+    _hideNativeSearchEntry() {
+        const controls = Main.overview._overview?.controls || Main.overview._overview?._controls;
+        if (!controls)
+            return;
+
+        const searchEntryBin = controls._searchEntryBin;
+        const searchEntry = controls._searchEntry;
+
+        if (searchEntryBin) {
+            if (this._origSearchEntryBinVisible === undefined) {
+                this._origSearchEntryBinVisible = searchEntryBin.visible;
+                this._origSearchEntryBinOpacity = searchEntryBin.opacity;
+                this._origSearchEntryBinGetPreferredHeight = searchEntryBin.get_preferred_height;
+                this._origSearchEntryBinGetPreferredWidth = searchEntryBin.get_preferred_width;
+            }
+
+            searchEntryBin.visible = false;
+            searchEntryBin.opacity = 0;
+            searchEntryBin.reactive = false;
+            searchEntryBin.can_focus = false;
+
+            searchEntryBin.get_preferred_height = (_forWidth) => [0, 0];
+            searchEntryBin.get_preferred_width = (_forHeight) => [0, 0];
+        }
+
+        if (searchEntry) {
+            if (this._origSearchEntryVisible === undefined) {
+                this._origSearchEntryVisible = searchEntry.visible;
+                this._origSearchEntryOpacity = searchEntry.opacity;
+            }
+            searchEntry.visible = false;
+            searchEntry.opacity = 0;
+            searchEntry.reactive = false;
+            searchEntry.can_focus = false;
+        }
+
+        if (!this._origFocusSearch && Main.overview.focusSearch) {
+            this._origFocusSearch = Main.overview.focusSearch.bind(Main.overview);
+            Main.overview.focusSearch = () => {
+                if (Main.overview.visible)
+                    Main.overview.hide();
+                if (this.isArreraSpotEnabled)
+                    this.openArreraSpot();
+                else
+                    this.openAppLauncher();
+            };
+        }
+
+        const searchController = controls._searchController;
+        if (searchController && !this._origStartSearch && searchController.startSearch) {
+            this._origStartSearch = searchController.startSearch.bind(searchController);
+            searchController.startSearch = (event) => {
+                let initialChar = '';
+                const symbol = event?.get_key_symbol?.();
+                if (symbol) {
+                    try {
+                        const unicode = Clutter.keysym_to_unicode(symbol);
+                        if (unicode > 31 && unicode !== 127)
+                            initialChar = String.fromCharCode(unicode);
+                    } catch (_e) {
+                        // Ignore
+                    }
+                }
+                if (Main.overview.visible)
+                    Main.overview.hide();
+
+                if (this.isArreraSpotEnabled)
+                    this.openArreraSpot(initialChar);
+                else
+                    this.openAppLauncher();
+            };
+        }
+
+        if (!this._overviewShowingSearchHandler) {
+            this._overviewShowingSearchHandler = Main.overview.connect('showing', () => {
+                if (searchEntryBin) {
+                    searchEntryBin.visible = false;
+                    searchEntryBin.opacity = 0;
+                }
+                if (searchEntry) {
+                    searchEntry.visible = false;
+                    searchEntry.opacity = 0;
+                }
+            });
+        }
+
+        Main.uiGroup?.add_style_class_name?.('hide-native-overview-search');
+        controls.queue_relayout();
+    }
+
+    _restoreNativeSearchEntry() {
+        const controls = Main.overview._overview?.controls || Main.overview._overview?._controls;
+        if (!controls)
+            return;
+
+        const searchEntryBin = controls._searchEntryBin;
+        const searchEntry = controls._searchEntry;
+
+        if (searchEntryBin) {
+            if (this._origSearchEntryBinGetPreferredHeight)
+                searchEntryBin.get_preferred_height = this._origSearchEntryBinGetPreferredHeight;
+            if (this._origSearchEntryBinGetPreferredWidth)
+                searchEntryBin.get_preferred_width = this._origSearchEntryBinGetPreferredWidth;
+
+            searchEntryBin.visible = this._origSearchEntryBinVisible ?? true;
+            searchEntryBin.opacity = this._origSearchEntryBinOpacity ?? 255;
+            searchEntryBin.reactive = true;
+            searchEntryBin.can_focus = true;
+
+            this._origSearchEntryBinGetPreferredHeight = null;
+            this._origSearchEntryBinGetPreferredWidth = null;
+            this._origSearchEntryBinVisible = undefined;
+            this._origSearchEntryBinOpacity = undefined;
+        }
+
+        if (searchEntry) {
+            searchEntry.visible = this._origSearchEntryVisible ?? true;
+            searchEntry.opacity = this._origSearchEntryOpacity ?? 255;
+            searchEntry.reactive = true;
+            searchEntry.can_focus = true;
+
+            this._origSearchEntryVisible = undefined;
+            this._origSearchEntryOpacity = undefined;
+        }
+
+        if (this._origFocusSearch) {
+            Main.overview.focusSearch = this._origFocusSearch;
+            this._origFocusSearch = null;
+        }
+
+        if (this._origStartSearch && controls._searchController) {
+            controls._searchController.startSearch = this._origStartSearch;
+            this._origStartSearch = null;
+        }
+
+        if (this._overviewShowingSearchHandler) {
+            Main.overview.disconnect(this._overviewShowingSearchHandler);
+            this._overviewShowingSearchHandler = 0;
+        }
+
+        Main.uiGroup?.remove_style_class_name?.('hide-native-overview-search');
+        controls.queue_relayout();
+    }
+
+    // ==========================================
     // Gestion de la touche Super et de l'Overview
     // ==========================================
 
@@ -796,6 +948,7 @@ export default class ArreraDesktopExtension extends Extension {
 
         this._restoreOverviewToggle();
         this._restoreNativeDash();
+        this._restoreNativeSearchEntry();
 
         global.display.disconnectObject(this);
         Main.overview.disconnectObject(this);
