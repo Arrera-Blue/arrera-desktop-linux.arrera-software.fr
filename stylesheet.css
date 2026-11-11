@@ -1,0 +1,3688 @@
+/* ==========================================================================
+   Arrera Desktop - Feuille de style CSS unifiée (GNOME Shell Clutter/St)
+   Distribution Arrera Blue
+   ========================================================================== */
+
+/* ==========================================================================
+   SECTION 1 : TOP BAR (Barre Supérieure)
+   ========================================================================== */
+/* stylesheet.css
+ * Arrera Top Bar - Stylesheets
+ * Distribution Arrera Blue
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/* Bouton Activités (Logo Arrera) */
+.panel-button.arrera-activities-button {
+    padding: 0 8px;
+}
+
+.arrera-activities-icon {
+    icon-size: 24px;
+}
+
+/* ==========================================================================
+   Thèmes de la barre supérieure (Main.panel)
+   ========================================================================== */
+
+/* 1. Thème Invisible : suppression du fond noir tout en gardant les éléments visibles */
+#panel.topbar-theme-invisible {
+    background-color: transparent;
+    background-gradient-direction: none;
+    box-shadow: none;
+    border: none;
+}
+
+/* Mode invisible : éléments sombres (fond d'écran clair) */
+#panel.topbar-theme-invisible.invisible-dark-elements {
+    color: #1a1a1a;
+}
+
+#panel.topbar-theme-invisible.invisible-dark-elements .panel-button {
+    color: #1a1a1a;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+#panel.topbar-theme-invisible.invisible-dark-elements .panel-button:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+    color: #000000;
+}
+
+#panel.topbar-theme-invisible.invisible-dark-elements .panel-button:active,
+#panel.topbar-theme-invisible.invisible-dark-elements .panel-button:checked {
+    background-color: rgba(0, 0, 0, 0.15);
+    color: #000000;
+}
+
+#panel.topbar-theme-invisible.invisible-dark-elements .system-status-icon,
+#panel.topbar-theme-invisible.invisible-dark-elements .clock,
+#panel.topbar-theme-invisible.invisible-dark-elements StLabel {
+    color: #1a1a1a;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+    icon-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+#panel.topbar-theme-invisible.invisible-dark-elements .workspace-pill {
+    background-color: #1a1a1a;
+    box-shadow: 0 1px 2px rgba(255, 255, 255, 0.4);
+}
+
+#panel.topbar-theme-invisible.invisible-dark-elements .workspace-dot {
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+#panel.topbar-theme-invisible.invisible-dark-elements .workspace-pill:active,
+#panel.topbar-theme-invisible.invisible-dark-elements .workspace-dot:active {
+    background-color: #000000;
+}
+
+/* Mode invisible : éléments clairs avec ombrage de contraste protecteur */
+#panel.topbar-theme-invisible.invisible-light-elements {
+    color: #ffffff;
+}
+
+#panel.topbar-theme-invisible.invisible-light-elements .panel-button {
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+#panel.topbar-theme-invisible.invisible-light-elements .system-status-icon,
+#panel.topbar-theme-invisible.invisible-light-elements .clock,
+#panel.topbar-theme-invisible.invisible-light-elements StLabel {
+    color: #ffffff;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    icon-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+#panel.topbar-theme-invisible.invisible-light-elements .workspace-pill {
+    background-color: #ffffff;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+#panel.topbar-theme-invisible.invisible-light-elements .workspace-dot {
+    background-color: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+
+
+/* 2. Thème Tinté (sombre) : fond sombre translucide moderne */
+#panel.topbar-theme-tinted-dark {
+    background-color: rgba(18, 18, 18, 0.72);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+/* 3. Thème Tinté (clair) : fond clair translucide avec texte et icônes contrastés */
+#panel.topbar-theme-tinted-light {
+    background-color: rgba(245, 245, 245, 0.85);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.10);
+    color: #1a1a1a;
+}
+
+#panel.topbar-theme-tinted-light .panel-button {
+    color: #1a1a1a;
+}
+
+#panel.topbar-theme-tinted-light .panel-button:hover {
+    background-color: rgba(0, 0, 0, 0.08);
+    color: #000000;
+}
+
+#panel.topbar-theme-tinted-light .panel-button:active,
+#panel.topbar-theme-tinted-light .panel-button:checked {
+    background-color: rgba(0, 0, 0, 0.15);
+    color: #000000;
+}
+
+#panel.topbar-theme-tinted-light .system-status-icon,
+#panel.topbar-theme-tinted-light .clock,
+#panel.topbar-theme-tinted-light StLabel {
+    color: #1a1a1a;
+}
+
+/* Bouton Activités natif (indicateurs d'espaces de travail GNOME 45+) */
+#panel.topbar-theme-tinted-light .workspace-pill {
+    background-color: #1a1a1a;
+}
+
+#panel.topbar-theme-tinted-light .workspace-dot {
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+#panel.topbar-theme-tinted-light .workspace-pill:active,
+#panel.topbar-theme-tinted-light .workspace-dot:active {
+    background-color: #000000;
+}
+
+/* ==========================================================================
+   Zone AppIndicator (Tray d'applications)
+   ========================================================================== */
+
+.panel-button.appindicator-status-icon,
+.panel-button .appindicator-box {
+    padding: 0 4px;
+}
+
+.appindicator-icon {
+    icon-size: 18px;
+}
+
+/* Thème invisible : contraste des icônes AppIndicator */
+#panel.topbar-theme-invisible.invisible-dark-elements .appindicator-icon {
+    color: #1a1a1a;
+    icon-shadow: 0 1px 2px rgba(255, 255, 255, 0.6);
+}
+
+#panel.topbar-theme-invisible.invisible-light-elements .appindicator-icon {
+    color: #ffffff;
+    icon-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+/* Thème Tinté Clair : contraste des icônes AppIndicator */
+#panel.topbar-theme-tinted-light .appindicator-icon {
+    color: #1a1a1a;
+}
+
+/* ==========================================================================
+   Mode Barre Masquée (Petite pilule noire flottante AppIndicator)
+   ========================================================================== */
+
+#panel.topbar-hidden-mode {
+    background-color: transparent !important;
+    background-gradient-direction: none !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+
+/* Petite pilule noire flottante pour les indicateurs d'applications et utilitaires comme GPaste */
+#panel.topbar-hidden-mode .panel-button.appindicator-status-icon,
+#panel.topbar-hidden-mode .appindicator-box,
+#panel.topbar-hidden-mode .panel-button.gpaste-floating-pill {
+    background-color: rgba(18, 18, 18, 0.88);
+    border-radius: 9999px;
+    padding: 3px 8px;
+    margin: 3px 2px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+#panel.topbar-hidden-mode .panel-button.appindicator-status-icon:hover,
+#panel.topbar-hidden-mode .panel-button.gpaste-floating-pill:hover {
+    background-color: rgba(35, 35, 35, 0.95);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.60);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+#panel.topbar-hidden-mode .panel-button.appindicator-status-icon:active,
+#panel.topbar-hidden-mode .panel-button.appindicator-status-icon:checked,
+#panel.topbar-hidden-mode .panel-button.gpaste-floating-pill:active,
+#panel.topbar-hidden-mode .panel-button.gpaste-floating-pill:checked {
+    background-color: rgba(45, 45, 45, 1.0);
+}
+
+#panel.topbar-hidden-mode .appindicator-icon,
+#panel.topbar-hidden-mode .panel-button.gpaste-floating-pill .system-status-icon {
+    color: #ffffff;
+    icon-size: 18px;
+    icon-shadow: 0 1px 2px rgba(0, 0, 0, 0.80);
+}
+
+/* ==========================================================================
+   Indicateurs de statut rattachés au Control Center (Partage & Enregistrement)
+   ========================================================================== */
+
+/* 1. Indicateur de partage d'écran (Pilule orange - photo utilisateur) */
+.panel-button.screen-sharing-indicator,
+.screen-sharing-indicator {
+    transition-duration: 150ms;
+    border: 3px solid transparent;
+    background-color: transparent !important;
+    border-radius: 999px !important;
+    font-weight: bold !important;
+    color: #fafafb !important;
+    box-shadow: inset 0 0 0 100px #ff7800 !important;
+    padding: 0 8px !important;
+    margin: 0 3px !important;
+}
+
+.panel-button.screen-sharing-indicator:hover,
+.panel-button.screen-sharing-indicator:focus,
+.screen-sharing-indicator:hover,
+.screen-sharing-indicator:focus {
+    box-shadow: inset 0 0 0 100px #ff861a !important;
+}
+
+.panel-button.screen-sharing-indicator:active,
+.panel-button.screen-sharing-indicator:checked,
+.screen-sharing-indicator:active,
+.screen-sharing-indicator:checked {
+    box-shadow: inset 0 0 0 100px #ff902e !important;
+}
+
+.panel-button.screen-sharing-indicator StBoxLayout,
+.screen-sharing-indicator StBoxLayout {
+    spacing: 0.409em !important;
+}
+
+.panel-button.screen-sharing-indicator StIcon,
+.screen-sharing-indicator StIcon {
+    icon-size: 1.091em !important;
+    color: #ffffff !important;
+}
+
+/* 2. Indicateur d'enregistrement vidéo d'écran (Pilule rouge avec chrono) */
+.panel-button.screen-recording-indicator,
+.screen-recording-indicator {
+    transition-duration: 150ms;
+    border: 3px solid transparent;
+    background-color: transparent !important;
+    border-radius: 999px !important;
+    font-weight: bold !important;
+    color: #fafafb !important;
+    box-shadow: inset 0 0 0 100px #c01c28 !important;
+    padding: 0 8px !important;
+    margin: 0 3px !important;
+}
+
+.panel-button.screen-recording-indicator:hover,
+.panel-button.screen-recording-indicator:focus,
+.screen-recording-indicator:hover,
+.screen-recording-indicator:focus {
+    box-shadow: inset 0 0 0 100px #d61f2d !important;
+}
+
+.panel-button.screen-recording-indicator:active,
+.panel-button.screen-recording-indicator:checked,
+.screen-recording-indicator:active,
+.screen-recording-indicator:checked {
+    box-shadow: inset 0 0 0 100px #e02a37 !important;
+}
+
+.panel-button.screen-recording-indicator StBoxLayout,
+.screen-recording-indicator StBoxLayout {
+    spacing: 0.409em !important;
+}
+
+.panel-button.screen-recording-indicator StIcon,
+.screen-recording-indicator StIcon {
+    icon-size: 1.091em !important;
+    color: #ffffff !important;
+}
+
+.panel-button.screen-recording-indicator StLabel,
+.screen-recording-indicator StLabel {
+    color: #ffffff !important;
+    font-weight: bold !important;
+}
+
+/* 3. Style des Cartes Adwaita de capture / partage dans les Paramètres Rapides */
+.quick-settings-indicators-cards-box {
+    spacing: 6px;
+    margin: 4px 0 8px 0;
+}
+
+/* Carte principale (forme pilule Adwaita pleine largeur) */
+.quick-settings-indicator-card {
+    min-height: 48px;
+    border-radius: 9999px !important;
+    padding: 6px 14px !important;
+    transition-duration: 150ms;
+}
+
+/* Version Partage d'écran (Orange) */
+.quick-settings-indicator-card.screen-sharing {
+    background-color: rgba(255, 120, 0, 0.18) !important;
+    border: 1px solid rgba(255, 120, 0, 0.45) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+.quick-settings-indicator-card.screen-sharing:hover,
+.quick-settings-indicator-card.screen-sharing:focus {
+    background-color: rgba(255, 120, 0, 0.28) !important;
+    border-color: rgba(255, 120, 0, 0.65) !important;
+    box-shadow: 0 2px 12px rgba(255, 120, 0, 0.35) !important;
+}
+
+/* Version Enregistrement vidéo (Rouge) */
+.quick-settings-indicator-card.screen-recording {
+    background-color: rgba(192, 28, 40, 0.20) !important;
+    border: 1px solid rgba(192, 28, 40, 0.50) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+.quick-settings-indicator-card.screen-recording:hover,
+.quick-settings-indicator-card.screen-recording:focus {
+    background-color: rgba(192, 28, 40, 0.30) !important;
+    border-color: rgba(192, 28, 40, 0.70) !important;
+    box-shadow: 0 2px 12px rgba(192, 28, 40, 0.35) !important;
+}
+
+/* Pastille icône circulaire à gauche */
+.quick-settings-indicator-icon-badge {
+    border-radius: 9999px !important;
+    padding: 7px !important;
+    margin-right: 12px !important;
+}
+
+.quick-settings-indicator-card.screen-sharing .quick-settings-indicator-icon-badge {
+    background-color: #ff7800 !important;
+}
+
+.quick-settings-indicator-card.screen-recording .quick-settings-indicator-icon-badge {
+    background-color: #c01c28 !important;
+}
+
+.quick-settings-indicator-icon-badge StIcon {
+    icon-size: 18px !important;
+    color: #ffffff !important;
+}
+
+/* Textes de la carte */
+.quick-settings-indicator-title {
+    font-weight: bold !important;
+    font-size: 13px !important;
+    color: #ffffff !important;
+}
+
+.quick-settings-indicator-subtitle {
+    font-size: 11px !important;
+    color: rgba(255, 255, 255, 0.75) !important;
+}
+
+/* Bouton Arrêter à droite */
+.quick-settings-indicator-stop-btn {
+    border-radius: 9999px !important;
+    padding: 6px 14px !important;
+    font-weight: bold !important;
+    font-size: 12px !important;
+    color: #ffffff !important;
+    transition-duration: 150ms;
+}
+
+.quick-settings-indicator-card.screen-sharing .quick-settings-indicator-stop-btn {
+    background-color: #ff7800 !important;
+}
+
+.quick-settings-indicator-card.screen-sharing .quick-settings-indicator-stop-btn:hover {
+    background-color: #ff8e26 !important;
+    box-shadow: 0 2px 8px rgba(255, 120, 0, 0.50) !important;
+}
+
+.quick-settings-indicator-card.screen-sharing .quick-settings-indicator-stop-btn:active {
+    background-color: #e06b00 !important;
+}
+
+.quick-settings-indicator-card.screen-recording .quick-settings-indicator-stop-btn {
+    background-color: #c01c28 !important;
+}
+
+.quick-settings-indicator-card.screen-recording .quick-settings-indicator-stop-btn:hover {
+    background-color: #d61f2d !important;
+    box-shadow: 0 2px 8px rgba(192, 28, 40, 0.50) !important;
+}
+
+.quick-settings-indicator-card.screen-recording .quick-settings-indicator-stop-btn:active {
+    background-color: #e02a37 !important;
+}
+
+.quick-settings-indicator-stop-btn StIcon {
+    icon-size: 13px !important;
+    color: #ffffff !important;
+    margin-left: 6px !important;
+}
+
+/* ==========================================================================
+   SECTION 2 : DOCK (Arrera Dock)
+   ========================================================================== */
+/* stylesheet.css
+ *
+ * Arrera Dock Theme - Android 16 QPR2 / Material 3 Expressive
+ * Dynamic color taskbar reflecting the user's GNOME desktop accent color
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/* ==========================================================================
+   Android 16 QPR2 Taskbar / Dock Base Layout & Components
+   ========================================================================== */
+
+/* Main outer container spanning monitor bottom */
+.arrera-dock-container {
+    background-color: transparent;
+}
+
+/* Android 16 QPR2 Expressive Floating Pill Container (Dynamic Tonal Surface) */
+.arrera-dock {
+    background-color: st-mix(-st-accent-color, rgba(20, 20, 24, 0.90), 38%);
+    border: 1.5px solid st-transparentize(-st-accent-color, 0.40);
+    border-radius: 36px;
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+    padding: 5px 16px;
+    margin-bottom: 0;
+    spacing: 10px;
+}
+
+/* Container for application icons */
+.arrera-dock-icons {
+    spacing: 10px;
+}
+
+/* Scrollable container for application icons */
+.arrera-dock-scrollview {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Scrollbar styling for dock icons overflow - Hidden by default when idle */
+.arrera-dock-scrollview StScrollBar {
+    padding: 0;
+    margin: 2px 0 0 0;
+    min-width: 6px;
+    min-height: 6px;
+    transition-duration: 250ms;
+}
+
+.arrera-dock-scrollview StScrollBar StBin#trough {
+    border-radius: 9999px;
+    background-color: transparent !important;
+    transition-duration: 250ms;
+}
+
+.arrera-dock-scrollview StScrollBar > .hhandle,
+.arrera-dock-scrollview StScrollBar > .vhandle {
+    min-width: 4px;
+    min-height: 4px;
+    border-radius: 9999px;
+    background-color: transparent !important;
+    border: none !important;
+    transition-duration: 250ms;
+}
+
+/* Scrollbar active / visible only when scrolling or hovered / active */
+.arrera-dock-scrollview.is-scrolling StScrollBar StBin#trough,
+.arrera-dock-scrollview StScrollBar:hover StBin#trough {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+.arrera-dock-scrollview.is-scrolling StScrollBar > .hhandle,
+.arrera-dock-scrollview.is-scrolling StScrollBar > .vhandle,
+.arrera-dock-scrollview StScrollBar > .hhandle:hover,
+.arrera-dock-scrollview StScrollBar > .vhandle:hover,
+.arrera-dock-scrollview StScrollBar > .hhandle:active,
+.arrera-dock-scrollview StScrollBar > .vhandle:active {
+    background-color: st-transparentize(-st-accent-color, 0.35) !important;
+}
+
+.arrera-dock-scrollview.is-scrolling StScrollBar > .hhandle:hover,
+.arrera-dock-scrollview.is-scrolling StScrollBar > .vhandle:hover,
+.arrera-dock-scrollview.is-scrolling StScrollBar > .hhandle:active,
+.arrera-dock-scrollview.is-scrolling StScrollBar > .vhandle:active {
+    background-color: -st-accent-color !important;
+}
+
+.position-left .arrera-dock-scrollview StScrollBar,
+.position-right .arrera-dock-scrollview StScrollBar,
+.position-left.arrera-dock .arrera-dock-scrollview StScrollBar,
+.position-right.arrera-dock .arrera-dock-scrollview StScrollBar {
+    margin: 0 0 0 2px;
+}
+
+/* Theme overrides for scrollbar - applied only during scroll or hover/active */
+.theme-black-outline .arrera-dock-scrollview.is-scrolling StScrollBar StBin#trough,
+.theme-black-outline .arrera-dock-scrollview StScrollBar:hover StBin#trough {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.theme-black-outline .arrera-dock-scrollview.is-scrolling StScrollBar > .hhandle,
+.theme-black-outline .arrera-dock-scrollview.is-scrolling StScrollBar > .vhandle,
+.theme-black-outline .arrera-dock-scrollview StScrollBar > .hhandle:hover,
+.theme-black-outline .arrera-dock-scrollview StScrollBar > .vhandle:hover,
+.theme-black-outline .arrera-dock-scrollview StScrollBar > .hhandle:active,
+.theme-black-outline .arrera-dock-scrollview StScrollBar > .vhandle:active {
+    background-color: -st-accent-color !important;
+}
+
+.theme-vanilla-gnome .arrera-dock-scrollview.is-scrolling StScrollBar StBin#trough,
+.theme-vanilla-gnome .arrera-dock-scrollview StScrollBar:hover StBin#trough {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+.theme-vanilla-gnome .arrera-dock-scrollview.is-scrolling StScrollBar > .hhandle,
+.theme-vanilla-gnome .arrera-dock-scrollview.is-scrolling StScrollBar > .vhandle,
+.theme-vanilla-gnome .arrera-dock-scrollview StScrollBar > .hhandle:hover,
+.theme-vanilla-gnome .arrera-dock-scrollview StScrollBar > .vhandle:hover,
+.theme-vanilla-gnome .arrera-dock-scrollview StScrollBar > .hhandle:active,
+.theme-vanilla-gnome .arrera-dock-scrollview StScrollBar > .vhandle:active {
+    background-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+.theme-black .arrera-dock-scrollview.is-scrolling StScrollBar StBin#trough,
+.theme-black .arrera-dock-scrollview StScrollBar:hover StBin#trough {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.theme-black .arrera-dock-scrollview.is-scrolling StScrollBar > .hhandle,
+.theme-black .arrera-dock-scrollview.is-scrolling StScrollBar > .vhandle,
+.theme-black .arrera-dock-scrollview StScrollBar > .hhandle:hover,
+.theme-black .arrera-dock-scrollview StScrollBar > .vhandle:hover,
+.theme-black .arrera-dock-scrollview StScrollBar > .hhandle:active,
+.theme-black .arrera-dock-scrollview StScrollBar > .vhandle:active {
+    background-color: rgba(255, 255, 255, 0.50) !important;
+}
+
+.theme-white .arrera-dock-scrollview.is-scrolling StScrollBar StBin#trough,
+.theme-white .arrera-dock-scrollview StScrollBar:hover StBin#trough {
+    background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+.theme-white .arrera-dock-scrollview.is-scrolling StScrollBar > .hhandle,
+.theme-white .arrera-dock-scrollview.is-scrolling StScrollBar > .vhandle,
+.theme-white .arrera-dock-scrollview StScrollBar > .hhandle:hover,
+.theme-white .arrera-dock-scrollview StScrollBar > .vhandle:hover,
+.theme-white .arrera-dock-scrollview StScrollBar > .hhandle:active,
+.theme-white .arrera-dock-scrollview StScrollBar > .vhandle:active {
+    background-color: rgba(0, 0, 0, 0.35) !important;
+}
+
+
+/* Individual application icon button - Material 3 State Layer */
+.dock-app-icon,
+.dock-app-icon:focus,
+.dock-app-icon:focused {
+    padding: 3px 6px;
+    border-radius: 20px;
+    border: none;
+    box-shadow: none;
+    background-color: transparent;
+    transition-duration: 200ms;
+}
+
+.dock-app-icon:hover,
+.dock-app-icon:focus:hover,
+.dock-app-icon:focused:hover {
+    background-color: st-transparentize(-st-accent-color, 0.80);
+    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.60);
+}
+
+.dock-app-icon:active,
+.dock-app-icon:focus:active,
+.dock-app-icon:focused:active {
+    background-color: st-transparentize(-st-accent-color, 0.65);
+}
+
+.dock-app-icon .overview-icon,
+.activities-button .activities-icon,
+.show-apps-button .show-apps-icon {
+    padding: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    background-color: transparent;
+}
+
+.dock-app-icon-content {
+    spacing: 2px;
+}
+
+/* Running indicator dot (underneath icon) - Material 3 Capsule */
+.dock-app-icon .app-grid-running-dot {
+    width: 8px;
+    height: 3.5px;
+    background-color: rgba(255, 255, 255, 0.60);
+    border-radius: 2px;
+    margin: 0;
+    transition-duration: 220ms;
+}
+
+/* Active/focused running indicator: Android 16 Extended Expressive Glowing Pill */
+.dock-app-icon .app-grid-running-dot.focused {
+    width: 22px;
+    height: 4px;
+    background-color: -st-accent-color;
+    border-radius: 2px;
+    box-shadow: 0 0 12px -st-accent-color;
+    margin: 0;
+}
+
+/* Android 16 Expressive vertical separator */
+.dock-separator {
+    width: 2px;
+    height: 26px;
+    border-radius: 1px;
+    background-color: rgba(255, 255, 255, 0.20);
+    margin: 3px 6px;
+}
+
+/* Show applications launcher button & compact clock / quick settings tiles */
+.show-apps-button,
+.dock-clock-tile,
+.dock-quick-settings-tile {
+    padding: 3px 6px;
+    border-radius: 20px;
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    color: #ffffff;
+    transition-duration: 200ms;
+}
+
+.show-apps-button:hover,
+.dock-clock-tile:hover,
+.dock-quick-settings-tile:hover {
+    background-color: st-transparentize(-st-accent-color, 0.80);
+    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.60);
+    color: #ffffff;
+}
+
+.show-apps-button:active,
+.show-apps-button:checked,
+.dock-clock-tile:active,
+.dock-clock-tile:checked,
+.dock-quick-settings-tile:active,
+.dock-quick-settings-tile:checked {
+    background-color: st-transparentize(-st-accent-color, 0.65);
+    box-shadow: 0 0 16px -st-accent-color;
+    color: #ffffff;
+}
+
+/* Vertical compact clock tile styles */
+.dock-clock-tile-content {
+    spacing: 0px;
+}
+
+.clock-tile-hour,
+.clock-tile-minute {
+    font-weight: 700;
+    font-size: 8.5pt;
+    color: #ffffff;
+    text-align: center;
+}
+
+.clock-tile-minute {
+    opacity: 0.85;
+}
+
+/* ==========================================================================
+   Android 16 / Material 3 Dock System Status Area (Quick Settings & Date)
+   ========================================================================== */
+
+.arrera-dock-clock-box,
+.arrera-dock-system-box {
+    spacing: 4px;
+}
+
+.position-bottom .arrera-dock-clock-box {
+    margin-right: 12px;
+}
+
+.dock-system-item {
+    padding: 0;
+    margin: 0;
+}
+
+/* Date Menu styling */
+.dock-system-item.dock-date-menu-item .panel-button {
+    border-radius: 9999px;
+    border: none;
+    box-shadow: none;
+    background-color: transparent;
+    color: #ffffff;
+    padding: 4px 10px;
+    font-weight: 500;
+    transition-duration: 200ms;
+}
+
+.dock-system-item.dock-date-menu-item .panel-button:hover,
+.dock-system-item.dock-date-menu-item .panel-button:focus:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    box-shadow: none;
+    color: #ffffff;
+}
+
+.dock-system-item.dock-date-menu-item .panel-button:active,
+.dock-system-item.dock-date-menu-item .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.18);
+    box-shadow: none;
+    color: #ffffff;
+}
+
+/* Clock / Date label style inside dock */
+.dock-system-item.dock-date-menu-item .clock-display .clock {
+    font-weight: 700;
+    font-size: 10pt;
+    letter-spacing: 0.5px;
+    color: #f4f4f5;
+}
+
+/* Quick Settings & GPaste capsule / grey pill styling (Design 2 horizontal mode) */
+.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button,
+.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button {
+    border-radius: 9999px;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    padding: 4px 14px;
+    font-weight: 500;
+    transition-duration: 200ms;
+}
+
+.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:focus:hover,
+.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:hover,
+.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:focus:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:active,
+.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:checked,
+.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:active,
+.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 12px rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+}
+
+/* Systray Overflow Arrow Button (Windows / Chrome OS mode) */
+.position-bottom:not(.dark-tiles) .dock-tray-arrow-button {
+    border-radius: 9999px;
+    border: none;
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+    padding: 4px 8px;
+    min-width: 26px;
+    min-height: 26px;
+    transition-duration: 200ms;
+}
+
+.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:active,
+.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:checked {
+    background-color: rgba(255, 255, 255, 0.28);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 12px rgba(255, 255, 255, 0.20);
+    color: #ffffff;
+}
+
+.dock-tray-arrow-button .tray-arrow-icon {
+    icon-size: 13px;
+    color: #ffffff;
+}
+
+/* Quick Settings status indicators sizing */
+.dock-system-item.dock-quick-settings-item .panel-status-indicators-box {
+    spacing: 6px;
+}
+
+.dock-system-item .system-status-icon,
+.dock-system-item .panel-status-indicators-box StIcon,
+.dock-system-item .panel-status-indicators-box > .system-status-icon,
+.dock-system-item StIcon {
+    icon-size: 16px;
+    padding: 0;
+    margin: 0;
+}
+
+.dock-system-item .power-status {
+    spacing: 4px;
+}
+
+.dock-system-item .power-status StLabel {
+    font-size: 9.5pt;
+    font-weight: 500;
+    margin-left: 2px;
+}
+
+/* Theme Expressive adaptation for Quick Settings pill */
+.theme-expressive .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-expressive .dock-system-item.dock-quick-settings-item .panel-button:focus:hover {
+    background-color: st-transparentize(-st-accent-color, 0.75);
+    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.50);
+}
+
+.theme-expressive .dock-system-item.dock-quick-settings-item .panel-button:active,
+.theme-expressive .dock-system-item.dock-quick-settings-item .panel-button:checked {
+    background-color: st-transparentize(-st-accent-color, 0.60);
+    box-shadow: 0 0 14px -st-accent-color;
+}
+
+/* Theme Black-Outline adaptation */
+.theme-black-outline .dock-system-item.dock-quick-settings-item .panel-button {
+    background-color: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.60);
+}
+
+.theme-black-outline .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-black-outline .dock-system-item.dock-quick-settings-item .panel-button:focus:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 0 0 1px -st-accent-color;
+}
+
+.theme-black-outline .dock-system-item.dock-quick-settings-item .panel-button:active,
+.theme-black-outline .dock-system-item.dock-quick-settings-item .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.24);
+    box-shadow: 0 0 12px -st-accent-color;
+}
+
+/* Sizing variations */
+.size-small .dock-system-item.dock-date-menu-item .panel-button {
+    padding: 2px 6px;
+    border-radius: 9999px;
+}
+
+.size-small.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button,
+.size-small .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button {
+    padding: 2px 10px;
+    border-radius: 9999px;
+}
+
+.size-small .dock-system-item.dock-date-menu-item .clock-display .clock {
+    font-size: 8.5pt;
+}
+
+.size-small .dock-system-item .system-status-icon,
+.size-small .dock-system-item .panel-status-indicators-box StIcon,
+.size-small .dock-system-item .panel-status-indicators-box > .system-status-icon,
+.size-small .dock-system-item StIcon {
+    icon-size: 13px;
+}
+
+.size-small .dock-system-item.dock-quick-settings-item .panel-status-indicators-box {
+    spacing: 4px;
+}
+
+.size-small .dock-system-item .power-status StLabel {
+    font-size: 8pt;
+}
+
+.size-large .dock-system-item.dock-date-menu-item .panel-button {
+    padding: 6px 14px;
+    border-radius: 9999px;
+}
+
+.size-large.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button,
+.size-large .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button {
+    padding: 6px 18px;
+    border-radius: 9999px;
+}
+
+.size-large .dock-system-item.dock-date-menu-item .clock-display .clock {
+    font-size: 11pt;
+}
+
+.size-large .dock-system-item .system-status-icon,
+.size-large .dock-system-item .panel-status-indicators-box StIcon,
+.size-large .dock-system-item .panel-status-indicators-box > .system-status-icon,
+.size-large .dock-system-item StIcon {
+    icon-size: 19px;
+}
+
+.size-large .dock-system-item.dock-quick-settings-item .panel-status-indicators-box {
+    spacing: 7px;
+}
+
+.size-large .dock-system-item .power-status StLabel {
+    font-size: 10.5pt;
+}
+
+/* Vertical dock positioning */
+.position-left .dock-system-item.dock-date-menu-item .panel-button,
+.position-right .dock-system-item.dock-date-menu-item .panel-button {
+    padding: 6px 3px;
+}
+
+/* Vertical dock square tile for Quick Settings */
+.dock-quick-settings-tile .dock-quick-settings-icon {
+    padding: 0;
+    margin: 0;
+    border: none;
+    box-shadow: none;
+    background-color: transparent;
+    color: #ffffff;
+}
+
+.position-left .dock-system-item.dock-date-menu-item .clock-display .clock,
+.position-right .dock-system-item.dock-date-menu-item .clock-display .clock {
+    text-align: center;
+}
+
+/* Android 16 Plain Tooltip */
+.dock-tooltip {
+    background-color: rgba(28, 28, 34, 0.96);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 12px;
+    color: #ffffff;
+    font-size: 10.5pt;
+    font-weight: 500;
+    padding: 5px 14px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+/* ==========================================================================
+   Android 16 QPR2 Color-Tinted Dock Themes (9 GNOME Desktop Accent Colors)
+   ========================================================================== */
+
+/* --- Orange --- */
+.accent-orange.arrera-dock {
+    background-color: rgba(92, 38, 8, 0.88);
+    border-color: rgba(255, 140, 60, 0.48);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+}
+
+.accent-orange .dock-app-icon:hover {
+    background-color: rgba(255, 150, 75, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 160, 90, 0.45);
+}
+
+.accent-orange .dock-app-icon:active {
+    background-color: rgba(255, 150, 75, 0.35);
+}
+
+.accent-orange .dock-app-icon .app-grid-running-dot {
+    background-color: rgba(255, 190, 140, 0.70);
+}
+
+.accent-orange .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #ff9d42;
+    box-shadow: 0 0 12px #ff9d42;
+}
+
+.accent-orange .dock-separator {
+    background-color: rgba(255, 150, 75, 0.30);
+}
+
+.accent-orange .show-apps-button:hover {
+    background-color: rgba(255, 150, 75, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 160, 90, 0.45);
+}
+
+.accent-orange .show-apps-button:checked,
+.accent-orange .show-apps-button:active {
+    background-color: rgba(255, 150, 75, 0.35);
+    box-shadow: 0 0 18px rgba(237, 91, 0, 0.75);
+    color: #ffffff;
+}
+
+
+
+
+
+/* --- Blue --- */
+.accent-blue.arrera-dock {
+    background-color: rgba(18, 48, 92, 0.88);
+    border-color: rgba(100, 175, 255, 0.48);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+}
+
+.accent-blue .dock-app-icon:hover {
+    background-color: rgba(100, 175, 255, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(110, 185, 255, 0.45);
+}
+
+.accent-blue .dock-app-icon:active {
+    background-color: rgba(100, 175, 255, 0.35);
+}
+
+.accent-blue .dock-app-icon .app-grid-running-dot {
+    background-color: rgba(175, 215, 255, 0.70);
+}
+
+.accent-blue .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #62a0ea;
+    box-shadow: 0 0 12px #62a0ea;
+}
+
+.accent-blue .dock-separator {
+    background-color: rgba(100, 175, 255, 0.30);
+}
+
+.accent-blue .show-apps-button:hover {
+    background-color: rgba(100, 175, 255, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(110, 185, 255, 0.45);
+}
+
+.accent-blue .show-apps-button:checked,
+.accent-blue .show-apps-button:active {
+    background-color: rgba(100, 175, 255, 0.35);
+    box-shadow: 0 0 18px rgba(53, 132, 228, 0.75);
+    color: #ffffff;
+}
+
+
+
+
+
+/* --- Teal --- */
+.accent-teal.arrera-dock {
+    background-color: rgba(12, 54, 64, 0.88);
+    border-color: rgba(70, 195, 220, 0.48);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+}
+
+.accent-teal .dock-app-icon:hover {
+    background-color: rgba(70, 195, 220, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(80, 205, 230, 0.45);
+}
+
+.accent-teal .dock-app-icon:active {
+    background-color: rgba(70, 195, 220, 0.35);
+}
+
+.accent-teal .dock-app-icon .app-grid-running-dot {
+    background-color: rgba(160, 230, 245, 0.70);
+}
+
+.accent-teal .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #4dc4db;
+    box-shadow: 0 0 12px #4dc4db;
+}
+
+.accent-teal .dock-separator {
+    background-color: rgba(70, 195, 220, 0.30);
+}
+
+.accent-teal .show-apps-button:hover {
+    background-color: rgba(70, 195, 220, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(80, 205, 230, 0.45);
+}
+
+.accent-teal .show-apps-button:checked,
+.accent-teal .show-apps-button:active {
+    background-color: rgba(70, 195, 220, 0.35);
+    box-shadow: 0 0 18px rgba(33, 144, 164, 0.75);
+    color: #ffffff;
+}
+
+
+
+
+
+/* --- Green --- */
+.accent-green.arrera-dock {
+    background-color: rgba(18, 56, 26, 0.88);
+    border-color: rgba(105, 210, 125, 0.48);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+}
+
+.accent-green .dock-app-icon:hover {
+    background-color: rgba(105, 210, 125, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(115, 220, 135, 0.45);
+}
+
+.accent-green .dock-app-icon:active {
+    background-color: rgba(105, 210, 125, 0.35);
+}
+
+.accent-green .dock-app-icon .app-grid-running-dot {
+    background-color: rgba(180, 240, 190, 0.70);
+}
+
+.accent-green .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #57ab5a;
+    box-shadow: 0 0 12px #57ab5a;
+}
+
+.accent-green .dock-separator {
+    background-color: rgba(105, 210, 125, 0.30);
+}
+
+.accent-green .show-apps-button:hover {
+    background-color: rgba(105, 210, 125, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(115, 220, 135, 0.45);
+}
+
+.accent-green .show-apps-button:checked,
+.accent-green .show-apps-button:active {
+    background-color: rgba(105, 210, 125, 0.35);
+    box-shadow: 0 0 18px rgba(58, 148, 74, 0.75);
+    color: #ffffff;
+}
+
+
+
+
+
+/* --- Yellow --- */
+.accent-yellow.arrera-dock {
+    background-color: rgba(82, 58, 8, 0.88);
+    border-color: rgba(250, 195, 55, 0.48);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+}
+
+.accent-yellow .dock-app-icon:hover {
+    background-color: rgba(250, 195, 55, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 205, 65, 0.45);
+}
+
+.accent-yellow .dock-app-icon:active {
+    background-color: rgba(250, 195, 55, 0.35);
+}
+
+.accent-yellow .dock-app-icon .app-grid-running-dot {
+    background-color: rgba(255, 230, 150, 0.70);
+}
+
+.accent-yellow .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #f6c144;
+    box-shadow: 0 0 12px #f6c144;
+}
+
+.accent-yellow .dock-separator {
+    background-color: rgba(250, 195, 55, 0.30);
+}
+
+.accent-yellow .show-apps-button:hover {
+    background-color: rgba(250, 195, 55, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 205, 65, 0.45);
+}
+
+.accent-yellow .show-apps-button:checked,
+.accent-yellow .show-apps-button:active {
+    background-color: rgba(250, 195, 55, 0.35);
+    box-shadow: 0 0 18px rgba(200, 136, 0, 0.75);
+    color: #ffffff;
+}
+
+
+
+
+
+/* --- Red --- */
+.accent-red.arrera-dock {
+    background-color: rgba(96, 18, 28, 0.88);
+    border-color: rgba(255, 105, 125, 0.48);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+}
+
+.accent-red .dock-app-icon:hover {
+    background-color: rgba(255, 105, 125, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 115, 135, 0.45);
+}
+
+.accent-red .dock-app-icon:active {
+    background-color: rgba(255, 105, 125, 0.35);
+}
+
+.accent-red .dock-app-icon .app-grid-running-dot {
+    background-color: rgba(255, 175, 190, 0.70);
+}
+
+.accent-red .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #f85166;
+    box-shadow: 0 0 12px #f85166;
+}
+
+.accent-red .dock-separator {
+    background-color: rgba(255, 105, 125, 0.30);
+}
+
+.accent-red .show-apps-button:hover {
+    background-color: rgba(255, 105, 125, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 115, 135, 0.45);
+}
+
+.accent-red .show-apps-button:checked,
+.accent-red .show-apps-button:active {
+    background-color: rgba(255, 105, 125, 0.35);
+    box-shadow: 0 0 18px rgba(230, 45, 66, 0.75);
+    color: #ffffff;
+}
+
+
+
+
+
+/* --- Pink --- */
+.accent-pink.arrera-dock {
+    background-color: rgba(88, 28, 62, 0.88);
+    border-color: rgba(250, 135, 195, 0.48);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+}
+
+.accent-pink .dock-app-icon:hover {
+    background-color: rgba(250, 135, 195, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 145, 205, 0.45);
+}
+
+.accent-pink .dock-app-icon:active {
+    background-color: rgba(250, 135, 195, 0.35);
+}
+
+.accent-pink .dock-app-icon .app-grid-running-dot {
+    background-color: rgba(255, 195, 225, 0.70);
+}
+
+.accent-pink .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #e587b6;
+    box-shadow: 0 0 12px #e587b6;
+}
+
+.accent-pink .dock-separator {
+    background-color: rgba(250, 135, 195, 0.30);
+}
+
+.accent-pink .show-apps-button:hover {
+    background-color: rgba(250, 135, 195, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(255, 145, 205, 0.45);
+}
+
+.accent-pink .show-apps-button:checked,
+.accent-pink .show-apps-button:active {
+    background-color: rgba(250, 135, 195, 0.35);
+    box-shadow: 0 0 18px rgba(213, 97, 153, 0.75);
+    color: #ffffff;
+}
+
+
+
+
+
+/* --- Purple --- */
+.accent-purple.arrera-dock {
+    background-color: rgba(64, 24, 80, 0.88);
+    border-color: rgba(195, 110, 235, 0.48);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+}
+
+.accent-purple .dock-app-icon:hover {
+    background-color: rgba(195, 110, 235, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(205, 120, 245, 0.45);
+}
+
+.accent-purple .dock-app-icon:active {
+    background-color: rgba(195, 110, 235, 0.35);
+}
+
+.accent-purple .dock-app-icon .app-grid-running-dot {
+    background-color: rgba(230, 180, 255, 0.70);
+}
+
+.accent-purple .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #b363d6;
+    box-shadow: 0 0 12px #b363d6;
+}
+
+.accent-purple .dock-separator {
+    background-color: rgba(195, 110, 235, 0.30);
+}
+
+.accent-purple .show-apps-button:hover {
+    background-color: rgba(195, 110, 235, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(205, 120, 245, 0.45);
+}
+
+.accent-purple .show-apps-button:checked,
+.accent-purple .show-apps-button:active {
+    background-color: rgba(195, 110, 235, 0.35);
+    box-shadow: 0 0 18px rgba(145, 65, 172, 0.75);
+    color: #ffffff;
+}
+
+
+
+
+
+/* --- Slate --- */
+.accent-slate.arrera-dock {
+    background-color: rgba(45, 56, 68, 0.88);
+    border-color: rgba(160, 185, 205, 0.48);
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+}
+
+.accent-slate .dock-app-icon:hover {
+    background-color: rgba(160, 185, 205, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(170, 195, 215, 0.45);
+}
+
+.accent-slate .dock-app-icon:active {
+    background-color: rgba(160, 185, 205, 0.35);
+}
+
+.accent-slate .dock-app-icon .app-grid-running-dot {
+    background-color: rgba(200, 218, 232, 0.70);
+}
+
+.accent-slate .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #9cb2c6;
+    box-shadow: 0 0 12px #9cb2c6;
+}
+
+.accent-slate .dock-separator {
+    background-color: rgba(160, 185, 205, 0.30);
+}
+
+.accent-slate .show-apps-button:hover {
+    background-color: rgba(160, 185, 205, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(170, 195, 215, 0.45);
+}
+
+.accent-slate .show-apps-button:checked,
+.accent-slate .show-apps-button:active {
+    background-color: rgba(160, 185, 205, 0.35);
+    box-shadow: 0 0 18px rgba(111, 131, 150, 0.75);
+    color: #ffffff;
+}
+
+
+
+
+
+/* ==========================================================================
+/* ==========================================================================
+   Dock Dynamic Icon Sizing (Small, Medium, Large)
+   ========================================================================== */
+
+/* Small (28px) */
+.size-small.arrera-dock {
+    border-radius: 28px;
+    padding: 3px 12px;
+    spacing: 8px;
+}
+
+.size-small .arrera-dock-icons {
+    spacing: 8px;
+}
+
+.size-small .dock-app-icon {
+    padding: 2px 4px;
+    border-radius: 14px;
+}
+
+.size-small .dock-separator {
+    height: 20px;
+}
+
+.size-small .show-apps-button,
+.size-small .dock-clock-tile,
+.size-small .dock-quick-settings-tile {
+    padding: 2px 4px;
+    border-radius: 14px;
+    min-width: 30px;
+    min-height: 30px;
+}
+
+.size-small .clock-tile-hour,
+.size-small .clock-tile-minute {
+    font-size: 7.5pt;
+}
+
+.size-small .dock-app-icon .app-grid-running-dot {
+    width: 6px;
+    height: 3px;
+}
+
+.size-small .dock-app-icon .app-grid-running-dot.focused {
+    width: 16px;
+    height: 3.5px;
+}
+
+/* Medium (36px - Default) */
+.size-medium.arrera-dock {
+    border-radius: 36px;
+    padding: 5px 16px;
+    spacing: 10px;
+}
+
+.size-medium .arrera-dock-icons {
+    spacing: 10px;
+}
+
+.size-medium .dock-app-icon {
+    padding: 3px 6px;
+    border-radius: 20px;
+}
+
+.size-medium .dock-separator {
+    height: 26px;
+}
+
+.size-medium .show-apps-button,
+.size-medium .dock-clock-tile,
+.size-medium .dock-quick-settings-tile {
+    padding: 3px 6px;
+    border-radius: 20px;
+    min-width: 38px;
+    min-height: 38px;
+}
+
+.size-medium .dock-app-icon .app-grid-running-dot {
+    width: 8px;
+    height: 3.5px;
+}
+
+.size-medium .dock-app-icon .app-grid-running-dot.focused {
+    width: 22px;
+    height: 4px;
+}
+
+/* Large (48px) */
+.size-large.arrera-dock {
+    border-radius: 42px;
+    padding: 6px 20px;
+    spacing: 14px;
+}
+
+.size-large .arrera-dock-icons {
+    spacing: 14px;
+}
+
+.size-large .dock-app-icon {
+    padding: 4px 8px;
+    border-radius: 24px;
+}
+
+.size-large .dock-separator {
+    height: 32px;
+}
+
+.size-large .show-apps-button,
+.size-large .dock-clock-tile,
+.size-large .dock-quick-settings-tile {
+    padding: 4px 8px;
+    border-radius: 24px;
+    min-width: 46px;
+    min-height: 46px;
+}
+
+.size-large .clock-tile-hour,
+.size-large .clock-tile-minute {
+    font-size: 10.5pt;
+}
+
+.size-large .dock-app-icon .app-grid-running-dot {
+    width: 10px;
+    height: 4px;
+}
+
+.size-large .dock-app-icon .app-grid-running-dot.focused {
+    width: 26px;
+    height: 5px;
+}
+
+/* ==========================================================================
+   Theme Mode: Black with Accent Outline (theme-black-outline)
+   ========================================================================== */
+
+.theme-black-outline.arrera-dock {
+    background-color: rgba(10, 10, 14, 0.95);
+    border: 2px solid -st-accent-color;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline .dock-app-icon:hover,
+.theme-black-outline .dock-app-icon:focus:hover,
+.theme-black-outline .dock-app-icon:focused:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.60);
+}
+
+.theme-black-outline .dock-separator {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+.theme-black-outline .show-apps-button:hover,
+.theme-black-outline .dock-clock-tile:hover,
+.theme-black-outline .dock-quick-settings-tile:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.60);
+}
+
+/* Orange */
+.theme-black-outline.accent-orange.arrera-dock {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #ed5b00;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline.accent-orange .dock-app-icon:hover,
+.theme-black-outline.accent-orange .dock-app-icon:focus:hover,
+.theme-black-outline.accent-orange .dock-app-icon:focused:hover {
+    background-color: rgba(237, 91, 0, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(237, 91, 0, 0.50);
+}
+
+/* Blue */
+.theme-black-outline.accent-blue.arrera-dock {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #3584e4;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline.accent-blue .dock-app-icon:hover,
+.theme-black-outline.accent-blue .dock-app-icon:focus:hover,
+.theme-black-outline.accent-blue .dock-app-icon:focused:hover {
+    background-color: rgba(53, 132, 228, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(53, 132, 228, 0.50);
+}
+
+/* Teal */
+.theme-black-outline.accent-teal.arrera-dock {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #2190a4;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline.accent-teal .dock-app-icon:hover,
+.theme-black-outline.accent-teal .dock-app-icon:focus:hover,
+.theme-black-outline.accent-teal .dock-app-icon:focused:hover {
+    background-color: rgba(33, 144, 164, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(33, 144, 164, 0.50);
+}
+
+/* Green */
+.theme-black-outline.accent-green.arrera-dock {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #3a944a;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline.accent-green .dock-app-icon:hover,
+.theme-black-outline.accent-green .dock-app-icon:focus:hover,
+.theme-black-outline.accent-green .dock-app-icon:focused:hover {
+    background-color: rgba(58, 148, 74, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(58, 148, 74, 0.50);
+}
+
+/* Yellow */
+.theme-black-outline.accent-yellow.arrera-dock {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #c88800;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline.accent-yellow .dock-app-icon:hover,
+.theme-black-outline.accent-yellow .dock-app-icon:focus:hover,
+.theme-black-outline.accent-yellow .dock-app-icon:focused:hover {
+    background-color: rgba(200, 136, 0, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(200, 136, 0, 0.50);
+}
+
+/* Red */
+.theme-black-outline.accent-red.arrera-dock {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #e62d42;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline.accent-red .dock-app-icon:hover,
+.theme-black-outline.accent-red .dock-app-icon:focus:hover,
+.theme-black-outline.accent-red .dock-app-icon:focused:hover {
+    background-color: rgba(230, 45, 66, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(230, 45, 66, 0.50);
+}
+
+/* Pink */
+.theme-black-outline.accent-pink.arrera-dock {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #d56199;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline.accent-pink .dock-app-icon:hover,
+.theme-black-outline.accent-pink .dock-app-icon:focus:hover,
+.theme-black-outline.accent-pink .dock-app-icon:focused:hover {
+    background-color: rgba(213, 97, 153, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(213, 97, 153, 0.50);
+}
+
+/* Purple */
+.theme-black-outline.accent-purple.arrera-dock {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #9141ac;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline.accent-purple .dock-app-icon:hover,
+.theme-black-outline.accent-purple .dock-app-icon:focus:hover,
+.theme-black-outline.accent-purple .dock-app-icon:focused:hover {
+    background-color: rgba(145, 65, 172, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(145, 65, 172, 0.50);
+}
+
+/* Slate */
+.theme-black-outline.accent-slate.arrera-dock {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #6f8396;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline.accent-slate .dock-app-icon:hover,
+.theme-black-outline.accent-slate .dock-app-icon:focus:hover,
+.theme-black-outline.accent-slate .dock-app-icon:focused:hover {
+    background-color: rgba(111, 131, 150, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(111, 131, 150, 0.50);
+}
+
+/* ==========================================================================
+   Theme Mode: Vanilla GNOME (theme-vanilla-gnome)
+   Identical to the native GNOME Shell dash surface, color and style (#38383b)
+   ========================================================================== */
+
+.theme-vanilla-gnome.arrera-dock {
+    background-color: #38383b !important;
+    border: none !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.40);
+}
+
+.theme-vanilla-gnome .dock-app-icon:hover,
+.theme-vanilla-gnome .dock-app-icon:focus:hover,
+.theme-vanilla-gnome .dock-app-icon:focused:hover {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    box-shadow: none !important;
+}
+
+.theme-vanilla-gnome .dock-app-icon:active {
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    box-shadow: none !important;
+}
+
+.theme-vanilla-gnome .dock-app-icon:focus,
+.theme-vanilla-gnome .dock-app-icon:focused {
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35) !important;
+}
+
+.theme-vanilla-gnome .dock-app-icon .app-grid-running-dot {
+    background-color: #ffffff !important;
+}
+
+.theme-vanilla-gnome .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #ffffff !important;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.60) !important;
+}
+
+.theme-vanilla-gnome .dock-separator {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.theme-vanilla-gnome .show-apps-button:hover,
+.theme-vanilla-gnome .dock-clock-tile:hover,
+.theme-vanilla-gnome .dock-quick-settings-tile:hover {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    box-shadow: none !important;
+}
+
+.theme-vanilla-gnome .show-apps-button:checked,
+.theme-vanilla-gnome .show-apps-button:active,
+.theme-vanilla-gnome .dock-clock-tile:checked,
+.theme-vanilla-gnome .dock-clock-tile:active,
+.theme-vanilla-gnome .dock-quick-settings-tile:checked,
+.theme-vanilla-gnome .dock-quick-settings-tile:active {
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    box-shadow: none !important;
+}
+
+.theme-vanilla-gnome .dock-system-item .panel-button:hover,
+.theme-vanilla-gnome .dock-system-item .panel-button:focus:hover {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    box-shadow: none !important;
+}
+
+.theme-vanilla-gnome .dock-system-item .panel-button:active,
+.theme-vanilla-gnome .dock-system-item .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    box-shadow: none !important;
+}
+
+/* ==========================================================================
+   Theme Mode: Black / Vanilla Topbar GNOME (theme-black)
+   Identical to the native GNOME Shell top bar panel surface (#000000)
+   ========================================================================== */
+
+.theme-black.arrera-dock {
+    background-color: #000000 !important;
+    border: none !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.50);
+}
+
+.theme-black .dock-app-icon:hover,
+.theme-black .dock-app-icon:focus:hover,
+.theme-black .dock-app-icon:focused:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+}
+
+.theme-black .dock-app-icon:active {
+    background-color: rgba(255, 255, 255, 0.20) !important;
+    box-shadow: none !important;
+}
+
+.theme-black .dock-app-icon:focus,
+.theme-black .dock-app-icon:focused {
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35) !important;
+}
+
+.theme-black .dock-app-icon .app-grid-running-dot {
+    background-color: #ffffff !important;
+}
+
+.theme-black .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #ffffff !important;
+    box-shadow: 0 0 6px rgba(255, 255, 255, 0.60) !important;
+}
+
+.theme-black .dock-separator {
+    background-color: rgba(255, 255, 255, 0.18) !important;
+}
+
+.theme-black .show-apps-button:hover,
+.theme-black .activities-button:hover,
+.theme-black .dock-clock-tile:hover,
+.theme-black .dock-quick-settings-tile:hover,
+.theme-black .dock-tray-arrow-button:hover,
+.theme-black .dock-tray-indicator-item:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+}
+
+.theme-black .show-apps-button:checked,
+.theme-black .show-apps-button:active,
+.theme-black .activities-button:active,
+.theme-black .activities-button:checked,
+.theme-black .dock-clock-tile:checked,
+.theme-black .dock-clock-tile:active,
+.theme-black .dock-quick-settings-tile:checked,
+.theme-black .dock-quick-settings-tile:active,
+.theme-black .dock-tray-arrow-button:active,
+.theme-black .dock-tray-arrow-button:checked,
+.theme-black .dock-tray-indicator-item:active,
+.theme-black .dock-tray-indicator-item:checked {
+    background-color: rgba(255, 255, 255, 0.20) !important;
+    box-shadow: none !important;
+}
+
+.theme-black .dock-system-item .panel-button:hover,
+.theme-black .dock-system-item .panel-button:focus:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+}
+
+.theme-black .dock-system-item .panel-button:active,
+.theme-black .dock-system-item .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.20) !important;
+    box-shadow: none !important;
+}
+
+/* ==========================================================================
+   Theme Mode: White / Blanc (theme-white)
+   Clean light surface with high-contrast dark text, clock and icons (#1a1a1a)
+   ========================================================================== */
+
+.theme-white.arrera-dock {
+    background-color: rgba(255, 255, 255, 0.94) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+    color: #1a1a1a !important;
+}
+
+/* Dark text, clock and indicators on light background */
+.theme-white .dock-clock-tile,
+.theme-white .dock-quick-settings-tile,
+.theme-white .show-apps-button,
+.theme-white .activities-button,
+.theme-white .dock-system-item,
+.theme-white .dock-system-item .panel-button,
+.theme-white .dock-system-item StLabel,
+.theme-white .dock-system-item StIcon,
+.theme-white .dock-system-item .system-status-icon,
+.theme-white .dock-system-item .clock,
+.theme-white .dock-clock-tile-content StLabel,
+.theme-white .dock-clock-text,
+.theme-white .clock-tile-hour,
+.theme-white .clock-tile-minute,
+.theme-white .dock-date-menu-item .clock-display .clock,
+.theme-white .dock-tray-empty-label,
+.theme-white .dock-tray-arrow-button StIcon,
+.theme-white .power-status StLabel,
+.theme-white .show-apps-button .show-apps-icon,
+.theme-white .activities-button .activities-icon {
+    color: #1a1a1a !important;
+}
+
+.theme-white .dock-app-icon:hover,
+.theme-white .dock-app-icon:focus:hover,
+.theme-white .dock-app-icon:focused:hover,
+.theme-white .activities-button:hover,
+.theme-white .show-apps-button:hover,
+.theme-white .dock-clock-tile:hover,
+.theme-white .dock-quick-settings-tile:hover,
+.theme-white .dock-tray-arrow-button:hover,
+.theme-white .dock-tray-indicator-item:hover {
+    background-color: rgba(0, 0, 0, 0.08) !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+}
+
+.theme-white .dock-app-icon:active,
+.theme-white .activities-button:active,
+.theme-white .activities-button:checked,
+.theme-white .show-apps-button:checked,
+.theme-white .show-apps-button:active,
+.theme-white .dock-clock-tile:checked,
+.theme-white .dock-clock-tile:active,
+.theme-white .dock-quick-settings-tile:checked,
+.theme-white .dock-quick-settings-tile:active,
+.theme-white .dock-tray-arrow-button:active,
+.theme-white .dock-tray-arrow-button:checked,
+.theme-white .dock-tray-indicator-item:active,
+.theme-white .dock-tray-indicator-item:checked {
+    background-color: rgba(0, 0, 0, 0.15) !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+}
+
+.theme-white .dock-app-icon:focus,
+.theme-white .dock-app-icon:focused {
+    box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.25) !important;
+}
+
+.theme-white .dock-app-icon .app-grid-running-dot {
+    background-color: rgba(0, 0, 0, 0.40) !important;
+}
+
+.theme-white .dock-app-icon .app-grid-running-dot.focused {
+    background-color: #1a1a1a !important;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.30) !important;
+}
+
+.theme-white .dock-separator {
+    background-color: rgba(0, 0, 0, 0.15) !important;
+}
+
+.theme-white .dock-system-item .panel-button:hover,
+.theme-white .dock-system-item .panel-button:focus:hover {
+    background-color: rgba(0, 0, 0, 0.08) !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+}
+
+.theme-white .dock-system-item .panel-button:active,
+.theme-white .dock-system-item .panel-button:checked {
+    background-color: rgba(0, 0, 0, 0.15) !important;
+    box-shadow: none !important;
+    color: #000000 !important;
+}
+
+/* Horizontal pill adaptation for Quick Settings / GPaste / Tray arrow in theme-white */
+.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button,
+.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button,
+.theme-white.position-bottom:not(.dark-tiles) .dock-tray-arrow-button,
+.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button,
+.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button,
+.theme-white .position-bottom:not(.dark-tiles) .dock-tray-arrow-button {
+    background-color: rgba(0, 0, 0, 0.07) !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06) !important;
+    color: #1a1a1a !important;
+}
+
+.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:focus:hover,
+.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:hover,
+.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:focus:hover,
+.theme-white.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:hover,
+.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:focus:hover,
+.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:hover,
+.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:focus:hover,
+.theme-white .position-bottom:not(.dark-tiles) .dock-tray-arrow-button:hover {
+    background-color: rgba(0, 0, 0, 0.12) !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12) !important;
+    color: #000000 !important;
+}
+
+.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:active,
+.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:checked,
+.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:active,
+.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:checked,
+.theme-white.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:active,
+.theme-white.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:checked,
+.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:active,
+.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:checked,
+.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:active,
+.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:checked,
+.theme-white .position-bottom:not(.dark-tiles) .dock-tray-arrow-button:active,
+.theme-white .position-bottom:not(.dark-tiles) .dock-tray-arrow-button:checked {
+    background-color: rgba(0, 0, 0, 0.18) !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18) !important;
+    color: #000000 !important;
+}
+
+/* ==========================================================================
+   Dock Position Adaptations (Bottom, Left, Right)
+   ========================================================================== */
+
+/* Bottom Position (Default) */
+/* Bottom Position */
+.position-bottom.arrera-dock {
+    padding: 5px 16px;
+    margin-bottom: 0;
+}
+
+.position-bottom .dock-separator {
+    width: 2px;
+    height: 26px;
+    margin: 3px 6px;
+}
+
+.position-bottom .dock-app-icon,
+.dock-app-icon.position-bottom {
+    padding: 3px 6px;
+}
+
+.position-bottom .show-apps-button,
+.show-apps-button.position-bottom {
+    padding: 3px 6px;
+}
+
+.position-bottom.size-small .dock-app-icon,
+.size-small .dock-app-icon.position-bottom {
+    padding: 2px 4px;
+}
+
+.position-bottom.size-large .dock-app-icon,
+.size-large .dock-app-icon.position-bottom {
+    padding: 4px 8px;
+}
+
+/* Left Position */
+.position-left.arrera-dock {
+    padding: 16px 5px;
+    margin-left: 0;
+    margin-bottom: 0;
+}
+
+.position-left .dock-separator {
+    width: 26px;
+    height: 2px;
+    margin: 6px 3px;
+}
+
+.position-left .dock-app-icon,
+.dock-app-icon.position-left {
+    padding: 4px 5px;
+}
+
+.position-left .show-apps-button,
+.show-apps-button.position-left {
+    padding: 4px 5px;
+}
+
+.position-left .dock-app-icon .app-grid-running-dot,
+.dock-app-icon.position-left .app-grid-running-dot {
+    width: 3.5px;
+    height: 8px;
+    border-radius: 2px;
+    margin: 0px;
+}
+
+.position-left .dock-app-icon .app-grid-running-dot.focused,
+.dock-app-icon.position-left .app-grid-running-dot.focused {
+    width: 4px;
+    height: 22px;
+    border-radius: 2px;
+    margin: 0px;
+}
+
+/* Right Position */
+.position-right.arrera-dock {
+    padding: 16px 5px;
+    margin-right: 0;
+    margin-bottom: 0;
+}
+
+.position-right .dock-separator {
+    width: 26px;
+    height: 2px;
+    margin: 6px 3px;
+}
+
+.position-right .dock-app-icon,
+.dock-app-icon.position-right {
+    padding: 4px 5px;
+}
+
+.position-right .show-apps-button,
+.show-apps-button.position-right {
+    padding: 4px 5px;
+}
+
+.position-right .dock-app-icon .app-grid-running-dot,
+.dock-app-icon.position-right .app-grid-running-dot {
+    width: 3.5px;
+    height: 8px;
+    border-radius: 2px;
+    margin: 0px;
+}
+
+.position-right .dock-app-icon .app-grid-running-dot.focused,
+.dock-app-icon.position-right .app-grid-running-dot.focused {
+    width: 4px;
+    height: 22px;
+    border-radius: 2px;
+    margin: 0px;
+}
+
+/* Vertical Sizing: Small (28px) */
+.position-left.size-small.arrera-dock,
+.position-right.size-small.arrera-dock {
+    padding: 12px 3px;
+}
+
+.position-left.size-small .dock-separator,
+.position-right.size-small .dock-separator {
+    width: 20px;
+    height: 2px;
+}
+
+.position-left.size-small .dock-app-icon,
+.position-left.size-small .show-apps-button,
+.size-small .dock-app-icon.position-left,
+.size-small .show-apps-button.position-left {
+    padding: 3px 4px;
+}
+
+.position-right.size-small .dock-app-icon,
+.position-right.size-small .show-apps-button,
+.size-small .dock-app-icon.position-right,
+.size-small .show-apps-button.position-right {
+    padding: 3px 4px;
+}
+
+.position-left.size-small .dock-app-icon .app-grid-running-dot,
+.position-right.size-small .dock-app-icon .app-grid-running-dot,
+.size-small .dock-app-icon.position-left .app-grid-running-dot,
+.size-small .dock-app-icon.position-right .app-grid-running-dot {
+    width: 3px;
+    height: 6px;
+    border-radius: 1.5px;
+    margin: 0px;
+}
+
+.position-left.size-small .dock-app-icon .app-grid-running-dot.focused,
+.position-right.size-small .dock-app-icon .app-grid-running-dot.focused,
+.size-small .dock-app-icon.position-left .app-grid-running-dot.focused,
+.size-small .dock-app-icon.position-right .app-grid-running-dot.focused {
+    width: 3.5px;
+    height: 16px;
+    border-radius: 1.5px;
+    margin: 0px;
+}
+
+/* Vertical Sizing: Medium (36px - Default) */
+.position-left.size-medium.arrera-dock,
+.position-right.size-medium.arrera-dock {
+    padding: 16px 5px;
+}
+
+.position-left.size-medium .dock-separator,
+.position-right.size-medium .dock-separator {
+    width: 26px;
+    height: 2px;
+}
+
+.position-left.size-medium .dock-app-icon,
+.position-left.size-medium .show-apps-button,
+.size-medium .dock-app-icon.position-left,
+.size-medium .show-apps-button.position-left {
+    padding: 4px 5px;
+}
+
+.position-right.size-medium .dock-app-icon,
+.position-right.size-medium .show-apps-button,
+.size-medium .dock-app-icon.position-right,
+.size-medium .show-apps-button.position-right {
+    padding: 4px 5px;
+}
+
+.position-left.size-medium .dock-app-icon .app-grid-running-dot,
+.position-right.size-medium .dock-app-icon .app-grid-running-dot,
+.size-medium .dock-app-icon.position-left .app-grid-running-dot,
+.size-medium .dock-app-icon.position-right .app-grid-running-dot {
+    width: 3.5px;
+    height: 8px;
+    border-radius: 2px;
+    margin: 0px;
+}
+
+.position-left.size-medium .dock-app-icon .app-grid-running-dot.focused,
+.position-right.size-medium .dock-app-icon .app-grid-running-dot.focused,
+.size-medium .dock-app-icon.position-left .app-grid-running-dot.focused,
+.size-medium .dock-app-icon.position-right .app-grid-running-dot.focused {
+    width: 4px;
+    height: 22px;
+    border-radius: 2px;
+    margin: 0px;
+}
+
+/* Vertical Sizing: Large (48px) */
+.position-left.size-large.arrera-dock,
+.position-right.size-large.arrera-dock {
+    padding: 20px 6px;
+}
+
+.position-left.size-large .dock-separator,
+.position-right.size-large .dock-separator {
+    width: 32px;
+    height: 2px;
+}
+
+.position-left.size-large .dock-app-icon,
+.position-left.size-large .show-apps-button,
+.size-large .dock-app-icon.position-left,
+.size-large .show-apps-button.position-left {
+    padding: 6px 7px;
+}
+
+.position-right.size-large .dock-app-icon,
+.position-right.size-large .show-apps-button,
+.size-large .dock-app-icon.position-right,
+.size-large .show-apps-button.position-right {
+    padding: 6px 7px;
+}
+
+.position-left.size-large .dock-app-icon .app-grid-running-dot,
+.position-right.size-large .dock-app-icon .app-grid-running-dot,
+.size-large .dock-app-icon.position-left .app-grid-running-dot,
+.size-large .dock-app-icon.position-right .app-grid-running-dot {
+    width: 4px;
+    height: 10px;
+    border-radius: 2px;
+    margin: 0px;
+}
+
+.position-left.size-large .dock-app-icon .app-grid-running-dot.focused,
+.position-right.size-large .dock-app-icon .app-grid-running-dot.focused,
+.size-large .dock-app-icon.position-left .app-grid-running-dot.focused,
+.size-large .dock-app-icon.position-right .app-grid-running-dot.focused {
+    width: 5px;
+    height: 26px;
+    border-radius: 2.5px;
+    margin: 0px;
+}
+
+/* ==========================================================================
+   Bar Mode (Full-width/height screen panel without rounded corners)
+   ========================================================================== */
+
+.arrera-dock.mode-bar,
+.size-small.arrera-dock.mode-bar,
+.size-medium.arrera-dock.mode-bar,
+.size-large.arrera-dock.mode-bar {
+    border-radius: 0 !important;
+    margin: 0 !important;
+}
+
+/* Bottom Bar: stuck to bottom edge and sides */
+.position-bottom.arrera-dock.mode-bar {
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.40) !important;
+    padding: 5px 14px !important;
+    margin: 0 !important;
+}
+
+.position-bottom.arrera-dock.mode-bar.bar-align-left {
+    padding-left: 2px !important;
+}
+
+.mode-bar .system-separator {
+    width: 0px !important;
+    height: 0px !important;
+    margin: 0px !important;
+    padding: 0px !important;
+    background-color: transparent !important;
+}
+
+/* Left Bar: stuck to left edge, top and bottom */
+.position-left.arrera-dock.mode-bar {
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.40) !important;
+    padding: 0 5px !important;
+    margin: 0 !important;
+}
+
+.position-left.arrera-dock.mode-bar.bar-align-left {
+    padding-top: 2px !important;
+}
+
+/* Right Bar: stuck to right edge, top and bottom */
+.position-right.arrera-dock.mode-bar {
+    border-radius: 0 !important;
+    border-right: none !important;
+    border-top: none !important;
+    border-bottom: none !important;
+    box-shadow: -2px 0 12px rgba(0, 0, 0, 0.40) !important;
+    padding: 0 5px !important;
+    margin: 0 !important;
+}
+
+.position-right.arrera-dock.mode-bar.bar-align-left {
+    padding-top: 2px !important;
+}
+
+/* ==========================================================================
+   Dark Tiles Mode (Squircle Tiles for Apps, Controls and Clock)
+   ========================================================================== */
+
+.dark-tiles .dock-app-icon,
+.dark-tiles .activities-button,
+.dark-tiles .show-apps-button,
+.dark-tiles .dock-clock-tile,
+.dark-tiles .dock-quick-settings-tile,
+.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
+.dark-tiles .dock-system-item.dock-gpaste-item .panel-button,
+.dark-tiles .dock-tray-arrow-button {
+    background-color: rgba(255, 255, 255, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 6px 8px;
+    transition-duration: 200ms;
+}
+
+.dark-tiles .dock-app-icon:hover,
+.dark-tiles .dock-app-icon:focus:hover,
+.dark-tiles .dock-app-icon:focused:hover,
+.dark-tiles .activities-button:hover,
+.dark-tiles .show-apps-button:hover,
+.dark-tiles .dock-clock-tile:hover,
+.dark-tiles .dock-quick-settings-tile:hover,
+.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.dark-tiles .dock-system-item.dock-gpaste-item .panel-button:hover,
+.dark-tiles .dock-tray-arrow-button:hover {
+    background-color: st-transparentize(-st-accent-color, 0.75);
+    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.45), 0 2px 10px rgba(0, 0, 0, 0.35);
+}
+
+.dark-tiles .dock-app-icon:active,
+.dark-tiles .dock-app-icon:focus:active,
+.dark-tiles .dock-app-icon:focused:active,
+.dark-tiles .activities-button:active,
+.dark-tiles .show-apps-button:active,
+.dark-tiles .show-apps-button:checked,
+.dark-tiles .dock-clock-tile:active,
+.dark-tiles .dock-clock-tile:checked,
+.dark-tiles .dock-quick-settings-tile:active,
+.dark-tiles .dock-quick-settings-tile:checked,
+.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:active,
+.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:checked,
+.dark-tiles .dock-system-item.dock-gpaste-item .panel-button:active,
+.dark-tiles .dock-system-item.dock-gpaste-item .panel-button:checked,
+.dark-tiles .dock-tray-arrow-button:active,
+.dark-tiles .dock-tray-arrow-button:checked {
+    background-color: st-transparentize(-st-accent-color, 0.58);
+    box-shadow: 0 0 14px -st-accent-color;
+}
+
+.dark-tiles .dock-app-icon .app-grid-running-dot {
+    margin-top: 1px;
+}
+
+/* Dark Tiles - Small size */
+.size-small.dark-tiles .dock-app-icon,
+.size-small.dark-tiles .activities-button,
+.size-small.dark-tiles .show-apps-button,
+.size-small.dark-tiles .dock-clock-tile,
+.size-small.dark-tiles .dock-quick-settings-tile,
+.size-small.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
+.size-small .dark-tiles .dock-app-icon,
+.size-small .dark-tiles .activities-button,
+.size-small .dark-tiles .show-apps-button,
+.size-small .dark-tiles .dock-clock-tile,
+.size-small .dark-tiles .dock-quick-settings-tile,
+.size-small .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
+    border-radius: 12px;
+    padding: 4px 6px;
+    min-width: 30px;
+    min-height: 30px;
+}
+
+/* Dark Tiles - Medium size (Default) */
+.size-medium.dark-tiles .dock-app-icon,
+.size-medium.dark-tiles .activities-button,
+.size-medium.dark-tiles .show-apps-button,
+.size-medium.dark-tiles .dock-clock-tile,
+.size-medium.dark-tiles .dock-quick-settings-tile,
+.size-medium.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
+.size-medium .dark-tiles .dock-app-icon,
+.size-medium .dark-tiles .activities-button,
+.size-medium .dark-tiles .show-apps-button,
+.size-medium .dark-tiles .dock-clock-tile,
+.size-medium .dark-tiles .dock-quick-settings-tile,
+.size-medium .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
+    border-radius: 16px;
+    padding: 6px 8px;
+    min-width: 38px;
+    min-height: 38px;
+}
+
+/* Dark Tiles - Large size */
+.size-large.dark-tiles .dock-app-icon,
+.size-large.dark-tiles .activities-button,
+.size-large.dark-tiles .show-apps-button,
+.size-large.dark-tiles .dock-clock-tile,
+.size-large.dark-tiles .dock-quick-settings-tile,
+.size-large.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
+.size-large .dark-tiles .dock-app-icon,
+.size-large .dark-tiles .activities-button,
+.size-large .dark-tiles .show-apps-button,
+.size-large .dark-tiles .dock-clock-tile,
+.size-large .dark-tiles .dock-quick-settings-tile,
+.size-large .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
+    border-radius: 20px;
+    padding: 8px 10px;
+    min-width: 46px;
+    min-height: 46px;
+}
+
+/* Dark Tiles - Black-Outline theme adaptation */
+.theme-black-outline.dark-tiles .dock-app-icon,
+.theme-black-outline.dark-tiles .activities-button,
+.theme-black-outline.dark-tiles .show-apps-button,
+.theme-black-outline.dark-tiles .dock-clock-tile,
+.theme-black-outline.dark-tiles .dock-quick-settings-tile,
+.theme-black-outline.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
+.theme-black-outline .dark-tiles .dock-app-icon,
+.theme-black-outline .dark-tiles .activities-button,
+.theme-black-outline .dark-tiles .show-apps-button,
+.theme-black-outline .dark-tiles .dock-clock-tile,
+.theme-black-outline .dark-tiles .dock-quick-settings-tile,
+.theme-black-outline .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
+    background-color: rgba(255, 255, 255, 0.06);
+    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.65);
+}
+
+.theme-black-outline.dark-tiles .dock-app-icon:hover,
+.theme-black-outline.dark-tiles .activities-button:hover,
+.theme-black-outline.dark-tiles .show-apps-button:hover,
+.theme-black-outline.dark-tiles .dock-clock-tile:hover,
+.theme-black-outline.dark-tiles .dock-quick-settings-tile:hover,
+.theme-black-outline.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-black-outline .dark-tiles .dock-app-icon:hover,
+.theme-black-outline .dark-tiles .activities-button:hover,
+.theme-black-outline .dark-tiles .show-apps-button:hover,
+.theme-black-outline .dark-tiles .dock-clock-tile:hover,
+.theme-black-outline .dark-tiles .dock-quick-settings-tile:hover,
+.theme-black-outline .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover {
+    background-color: rgba(255, 255, 255, 0.16);
+    box-shadow: inset 0 0 0 1.5px -st-accent-color, 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+/* Dark Tiles - Vanilla GNOME and Black themes adaptation */
+.theme-vanilla-gnome.dark-tiles .dock-app-icon,
+.theme-vanilla-gnome.dark-tiles .activities-button,
+.theme-vanilla-gnome.dark-tiles .show-apps-button,
+.theme-vanilla-gnome.dark-tiles .dock-clock-tile,
+.theme-vanilla-gnome.dark-tiles .dock-quick-settings-tile,
+.theme-vanilla-gnome.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
+.theme-vanilla-gnome .dark-tiles .dock-app-icon,
+.theme-vanilla-gnome .dark-tiles .activities-button,
+.theme-vanilla-gnome .dark-tiles .show-apps-button,
+.theme-vanilla-gnome .dark-tiles .dock-clock-tile,
+.theme-vanilla-gnome .dark-tiles .dock-quick-settings-tile,
+.theme-vanilla-gnome .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
+.theme-black.dark-tiles .dock-app-icon,
+.theme-black.dark-tiles .activities-button,
+.theme-black.dark-tiles .show-apps-button,
+.theme-black.dark-tiles .dock-clock-tile,
+.theme-black.dark-tiles .dock-quick-settings-tile,
+.theme-black.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
+.theme-black .dark-tiles .dock-app-icon,
+.theme-black .dark-tiles .activities-button,
+.theme-black .dark-tiles .show-apps-button,
+.theme-black .dark-tiles .dock-clock-tile,
+.theme-black .dark-tiles .dock-quick-settings-tile,
+.theme-black .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
+    background-color: rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.theme-vanilla-gnome.dark-tiles .dock-app-icon:hover,
+.theme-vanilla-gnome.dark-tiles .activities-button:hover,
+.theme-vanilla-gnome.dark-tiles .show-apps-button:hover,
+.theme-vanilla-gnome.dark-tiles .dock-clock-tile:hover,
+.theme-vanilla-gnome.dark-tiles .dock-quick-settings-tile:hover,
+.theme-vanilla-gnome.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-vanilla-gnome .dark-tiles .dock-app-icon:hover,
+.theme-vanilla-gnome .dark-tiles .activities-button:hover,
+.theme-vanilla-gnome .dark-tiles .show-apps-button:hover,
+.theme-vanilla-gnome .dark-tiles .dock-clock-tile:hover,
+.theme-vanilla-gnome .dark-tiles .dock-quick-settings-tile:hover,
+.theme-vanilla-gnome .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-black.dark-tiles .dock-app-icon:hover,
+.theme-black.dark-tiles .activities-button:hover,
+.theme-black.dark-tiles .show-apps-button:hover,
+.theme-black.dark-tiles .dock-clock-tile:hover,
+.theme-black.dark-tiles .dock-quick-settings-tile:hover,
+.theme-black.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-black .dark-tiles .dock-app-icon:hover,
+.theme-black .dark-tiles .activities-button:hover,
+.theme-black .dark-tiles .show-apps-button:hover,
+.theme-black .dark-tiles .dock-clock-tile:hover,
+.theme-black .dark-tiles .dock-quick-settings-tile:hover,
+.theme-black .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover {
+    background-color: rgba(255, 255, 255, 0.20);
+    box-shadow: none;
+}
+
+/* Dark Tiles - White theme adaptation */
+.theme-white.dark-tiles .dock-app-icon,
+.theme-white.dark-tiles .activities-button,
+.theme-white.dark-tiles .show-apps-button,
+.theme-white.dark-tiles .dock-clock-tile,
+.theme-white.dark-tiles .dock-quick-settings-tile,
+.theme-white.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
+.theme-white .dark-tiles .dock-app-icon,
+.theme-white .dark-tiles .activities-button,
+.theme-white .dark-tiles .show-apps-button,
+.theme-white .dark-tiles .dock-clock-tile,
+.theme-white .dark-tiles .dock-quick-settings-tile,
+.theme-white .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
+    background-color: rgba(0, 0, 0, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+.theme-white.dark-tiles .dock-app-icon:hover,
+.theme-white.dark-tiles .activities-button:hover,
+.theme-white.dark-tiles .show-apps-button:hover,
+.theme-white.dark-tiles .dock-clock-tile:hover,
+.theme-white.dark-tiles .dock-quick-settings-tile:hover,
+.theme-white.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-white .dark-tiles .dock-app-icon:hover,
+.theme-white .dark-tiles .activities-button:hover,
+.theme-white .dark-tiles .show-apps-button:hover,
+.theme-white .dark-tiles .dock-clock-tile:hover,
+.theme-white .dark-tiles .dock-quick-settings-tile:hover,
+.theme-white .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover {
+    background-color: rgba(0, 0, 0, 0.12);
+    box-shadow: none;
+}
+
+
+/* ==========================================================================
+   Island Mode (Tuiles détachées / Fond 100% transparent sans bordure ni ombre)
+   ========================================================================== */
+
+.island-mode.arrera-dock,
+.island-mode .arrera-dock,
+.island-mode.arrera-dock.mode-bar,
+.island-mode .arrera-dock.mode-bar,
+.position-bottom.island-mode.arrera-dock,
+.position-left.island-mode.arrera-dock,
+.position-right.island-mode.arrera-dock,
+.position-bottom.island-mode.arrera-dock.mode-bar,
+.position-left.island-mode.arrera-dock.mode-bar,
+.position-right.island-mode.arrera-dock.mode-bar,
+.theme-expressive.island-mode.arrera-dock,
+.theme-black-outline.island-mode.arrera-dock,
+.theme-vanilla-gnome.island-mode.arrera-dock,
+.theme-black.island-mode.arrera-dock,
+.theme-white.island-mode.arrera-dock,
+.theme-expressive .island-mode.arrera-dock,
+.theme-black-outline .island-mode.arrera-dock,
+.theme-vanilla-gnome .island-mode.arrera-dock,
+.theme-black .island-mode.arrera-dock,
+.theme-white .island-mode.arrera-dock,
+.accent-blue.island-mode.arrera-dock,
+.accent-teal.island-mode.arrera-dock,
+.accent-green.island-mode.arrera-dock,
+.accent-yellow.island-mode.arrera-dock,
+.accent-orange.island-mode.arrera-dock,
+.accent-red.island-mode.arrera-dock,
+.accent-pink.island-mode.arrera-dock,
+.accent-purple.island-mode.arrera-dock,
+.accent-slate.island-mode.arrera-dock,
+.accent-blue .island-mode.arrera-dock,
+.accent-teal .island-mode.arrera-dock,
+.accent-green .island-mode.arrera-dock,
+.accent-yellow .island-mode.arrera-dock,
+.accent-orange .island-mode.arrera-dock,
+.accent-red .island-mode.arrera-dock,
+.accent-pink .island-mode.arrera-dock,
+.accent-purple .island-mode.arrera-dock,
+.accent-slate .island-mode.arrera-dock {
+    background-color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* ==========================================================================
+   Vertical Alignment Margins (Left / Right positions)
+   ========================================================================== */
+
+.align-top.position-left.arrera-dock,
+.align-top.position-right.arrera-dock,
+.align-top .position-left.arrera-dock,
+.align-top .position-right.arrera-dock {
+    margin-top: 10px;
+    margin-bottom: 0;
+}
+
+.align-bottom.position-left.arrera-dock,
+.align-bottom.position-right.arrera-dock,
+.align-bottom .position-left.arrera-dock,
+.align-bottom .position-right.arrera-dock {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.align-top.position-left.arrera-dock.mode-bar,
+.align-top.position-right.arrera-dock.mode-bar,
+.align-bottom.position-left.arrera-dock.mode-bar,
+.align-bottom.position-right.arrera-dock.mode-bar,
+.align-top.position-left.arrera-dock.island-mode,
+.align-top.position-right.arrera-dock.island-mode,
+.align-bottom.position-left.arrera-dock.island-mode,
+.align-bottom.position-right.arrera-dock.island-mode,
+.align-top.position-left.island-mode.arrera-dock,
+.align-top.position-right.island-mode.arrera-dock,
+.align-bottom.position-left.island-mode.arrera-dock,
+.align-bottom.position-right.island-mode.arrera-dock {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+/* ==========================================================================
+   Systray Overflow Flyout Popover & Indicators (Windows / Chrome OS mode)
+   ========================================================================== */
+
+.dock-tray-flyout-window {
+    background-color: st-mix(-st-accent-color, rgba(20, 20, 24, 0.90), 38%);
+    border: 1.5px solid st-transparentize(-st-accent-color, 0.40);
+    border-radius: 20px;
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55);
+    padding: 8px 12px;
+}
+
+.dock-tray-flyout-icons {
+    spacing: 6px;
+}
+
+.dock-tray-indicator-item {
+    border-radius: 12px;
+    padding: 4px 6px;
+    transition-duration: 150ms;
+}
+
+.dock-tray-indicator-item:hover {
+    background-color: st-transparentize(-st-accent-color, 0.75);
+}
+
+.dock-tray-indicator-item:active,
+.dock-tray-indicator-item:checked {
+    background-color: st-transparentize(-st-accent-color, 0.60);
+}
+
+.dock-tray-empty-label {
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 11.5pt;
+    padding: 4px 10px;
+}
+
+/* --- Accent Colors for Expressive Theme --- */
+.accent-orange.dock-tray-flyout-window,
+.accent-orange .dock-tray-flyout-window {
+    background-color: rgba(92, 38, 8, 0.88);
+    border-color: rgba(255, 140, 60, 0.48);
+}
+
+.accent-blue.dock-tray-flyout-window,
+.accent-blue .dock-tray-flyout-window {
+    background-color: rgba(14, 45, 95, 0.88);
+    border-color: rgba(70, 150, 255, 0.48);
+}
+
+.accent-teal.dock-tray-flyout-window,
+.accent-teal .dock-tray-flyout-window {
+    background-color: rgba(8, 55, 65, 0.88);
+    border-color: rgba(45, 185, 205, 0.48);
+}
+
+.accent-green.dock-tray-flyout-window,
+.accent-green .dock-tray-flyout-window {
+    background-color: rgba(22, 60, 28, 0.88);
+    border-color: rgba(85, 195, 105, 0.48);
+}
+
+.accent-yellow.dock-tray-flyout-window,
+.accent-yellow .dock-tray-flyout-window {
+    background-color: rgba(85, 55, 6, 0.88);
+    border-color: rgba(245, 175, 45, 0.48);
+}
+
+.accent-red.dock-tray-flyout-window,
+.accent-red .dock-tray-flyout-window {
+    background-color: rgba(95, 16, 20, 0.88);
+    border-color: rgba(255, 80, 85, 0.48);
+}
+
+.accent-pink.dock-tray-flyout-window,
+.accent-pink .dock-tray-flyout-window {
+    background-color: rgba(85, 22, 60, 0.88);
+    border-color: rgba(245, 95, 185, 0.48);
+}
+
+.accent-purple.dock-tray-flyout-window,
+.accent-purple .dock-tray-flyout-window {
+    background-color: rgba(65, 25, 85, 0.88);
+    border-color: rgba(185, 95, 235, 0.48);
+}
+
+.accent-slate.dock-tray-flyout-window,
+.accent-slate .dock-tray-flyout-window {
+    background-color: rgba(35, 45, 55, 0.88);
+    border-color: rgba(135, 155, 175, 0.48);
+}
+
+/* --- Theme: Black with Accent Outline --- */
+.theme-black-outline.dock-tray-flyout-window,
+.theme-black-outline .dock-tray-flyout-window {
+    background-color: rgba(10, 10, 14, 0.95);
+    border: 2px solid -st-accent-color;
+    box-shadow: 0 12px 38px rgba(0, 0, 0, 0.75);
+}
+
+.theme-black-outline.accent-orange.dock-tray-flyout-window,
+.theme-black-outline.accent-orange .dock-tray-flyout-window {
+    border-color: #ed5b00;
+}
+
+.theme-black-outline.accent-blue.dock-tray-flyout-window,
+.theme-black-outline.accent-blue .dock-tray-flyout-window {
+    border-color: #3584e4;
+}
+
+.theme-black-outline.accent-teal.dock-tray-flyout-window,
+.theme-black-outline.accent-teal .dock-tray-flyout-window {
+    border-color: #2190a4;
+}
+
+.theme-black-outline.accent-green.dock-tray-flyout-window,
+.theme-black-outline.accent-green .dock-tray-flyout-window {
+    border-color: #3a944a;
+}
+
+.theme-black-outline.accent-yellow.dock-tray-flyout-window,
+.theme-black-outline.accent-yellow .dock-tray-flyout-window {
+    border-color: #c88800;
+}
+
+.theme-black-outline.accent-red.dock-tray-flyout-window,
+.theme-black-outline.accent-red .dock-tray-flyout-window {
+    border-color: #e01b24;
+}
+
+.theme-black-outline.accent-pink.dock-tray-flyout-window,
+.theme-black-outline.accent-pink .dock-tray-flyout-window {
+    border-color: #d56199;
+}
+
+.theme-black-outline.accent-purple.dock-tray-flyout-window,
+.theme-black-outline.accent-purple .dock-tray-flyout-window {
+    border-color: #9141ac;
+}
+
+.theme-black-outline.accent-slate.dock-tray-flyout-window,
+.theme-black-outline.accent-slate .dock-tray-flyout-window {
+    border-color: #6f8396;
+}
+
+.theme-black-outline .dock-tray-indicator-item:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+}
+
+.theme-black-outline .dock-tray-indicator-item:active,
+.theme-black-outline .dock-tray-indicator-item:checked {
+    background-color: rgba(255, 255, 255, 0.20);
+}
+
+/* --- Theme: Vanilla GNOME --- */
+.theme-vanilla-gnome.dock-tray-flyout-window,
+.theme-vanilla-gnome .dock-tray-flyout-window {
+    background-color: #38383b !important;
+    border: none !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.40);
+}
+
+.theme-vanilla-gnome .dock-tray-empty-label {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.theme-vanilla-gnome .dock-tray-indicator-item:hover {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+.theme-vanilla-gnome .dock-tray-indicator-item:active,
+.theme-vanilla-gnome .dock-tray-indicator-item:checked {
+    background-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* --- Theme: Black (Vanilla GNOME Topbar) --- */
+.theme-black.dock-tray-flyout-window,
+.theme-black .dock-tray-flyout-window {
+    background-color: #000000 !important;
+    border: none !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.50);
+}
+
+.theme-black .dock-tray-empty-label {
+    color: rgba(255, 255, 255, 0.85) !important;
+}
+
+.theme-black .dock-tray-indicator-item:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.theme-black .dock-tray-indicator-item:active,
+.theme-black .dock-tray-indicator-item:checked {
+    background-color: rgba(255, 255, 255, 0.20) !important;
+}
+
+/* --- Theme: White --- */
+.theme-white.dock-tray-flyout-window,
+.theme-white .dock-tray-flyout-window {
+    background-color: rgba(255, 255, 255, 0.94) !important;
+    border: 1px solid rgba(0, 0, 0, 0.08) !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.16);
+}
+
+.theme-white .dock-tray-empty-label {
+    color: #1a1a1a !important;
+}
+
+.theme-white .dock-tray-indicator-item:hover {
+    background-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+.theme-white .dock-tray-indicator-item:active,
+.theme-white .dock-tray-indicator-item:checked {
+    background-color: rgba(0, 0, 0, 0.15) !important;
+}
+
+/* ==========================================================================
+   SECTION 3 : APP MENU (Lanceur Flottant)
+   ========================================================================== */
+/* stylesheet.css
+ *
+ * Arrera App Menu - Extension GNOME Shell
+ * Distribution Arrera Blue
+ *
+ * Themes:
+ * 1. Expressive (Material 3 Expressive / Android 16 QPR2 - Default)
+ * 2. Black Outline (Deep OLED Black with crisp Accent Outline)
+ * 3. Vanilla GNOME (Standard #38383b GNOME Shell Dash style)
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+/* ==========================================================================
+   1. Base Layout & Components
+   ========================================================================== */
+
+/* Fullscreen transparent backdrop catching dismiss clicks */
+.mac-app-launcher-root {
+    background-color: rgba(0, 0, 0, 0.35);
+}
+
+/* Base floating window */
+.mac-app-launcher-window {
+    background-color: rgba(22, 22, 26, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 28px;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70);
+    padding: 18px 24px;
+}
+
+/* Header bar */
+.mac-launcher-header {
+    spacing: 12px;
+    margin-bottom: 20px;
+}
+
+.mac-launcher-title-icon {
+    color: -st-accent-color;
+    margin-right: 4px;
+}
+
+/* Search input entry */
+.mac-launcher-search-entry {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 7px 16px;
+    color: #ffffff;
+    font-size: 11pt;
+    font-weight: 500;
+    caret-color: -st-accent-color;
+}
+
+.mac-launcher-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.12);
+    border-color: -st-accent-color;
+    box-shadow: 0 0 0 2px st-transparentize(-st-accent-color, 0.60);
+}
+
+/* Header close button */
+.mac-launcher-close-btn {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    border-radius: 14px;
+    padding: 5px;
+    color: #94a3b8;
+    transition-duration: 150ms;
+}
+
+.mac-launcher-close-btn:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+    color: #ffffff;
+}
+
+/* 7-column scrollable grid */
+.mac-launcher-scroll {
+    padding: 2px;
+}
+
+.mac-launcher-grid {
+    padding: 4px 2px;
+    spacing: 16px;
+}
+
+/* Individual application card item */
+.mac-app-item {
+    padding: 8px 4px;
+    border-radius: 16px;
+    transition-duration: 150ms;
+}
+
+.mac-app-item:hover {
+    background-color: rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.mac-app-item:active {
+    background-color: rgba(255, 255, 255, 0.22);
+}
+
+.mac-app-item-box {
+    spacing: 6px;
+}
+
+.mac-app-icon-bin {
+    margin-bottom: 2px;
+}
+
+.mac-app-label {
+    color: #f1f5f9;
+    font-size: 9pt;
+    font-weight: 500;
+    text-align: center;
+}
+
+/* ==========================================================================
+   Compact Mode Layout (Vertical Popover above Arrera Dock)
+   ========================================================================== */
+.mac-app-launcher-window.compact-mode {
+    border-radius: 24px;
+    padding: 16px 18px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65), 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.mac-app-launcher-window.compact-mode .mac-launcher-header {
+    margin-bottom: 12px;
+    spacing: 8px;
+}
+
+.mac-app-launcher-window.compact-mode .mac-launcher-search-entry {
+    padding: 6px 14px;
+    border-radius: 12px;
+    font-size: 10.5pt;
+}
+
+.mac-app-launcher-window.compact-mode .mac-launcher-grid {
+    spacing: 12px;
+    padding: 2px 0px;
+}
+
+.mac-app-launcher-window.compact-mode .mac-app-item {
+    padding: 6px 2px;
+    border-radius: 14px;
+}
+
+.mac-app-launcher-window.compact-mode .mac-app-item-box {
+    spacing: 4px;
+}
+
+.mac-app-launcher-window.compact-mode .mac-app-label {
+    font-size: 8.5pt;
+}
+
+/* ==========================================================================
+   2. Theme Mode: Expressif (theme-expressive / Par défaut)
+   Material 3 Expressive, surface acrylique teintée avec halo d'accentuation
+   ========================================================================== */
+
+.theme-expressive .mac-app-launcher-window,
+.theme-expressive.mac-app-launcher-window {
+    background-color: st-mix(-st-accent-color, rgba(20, 20, 24, 0.92), 36%);
+    border: 1.5px solid st-transparentize(-st-accent-color, 0.40);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70), 0 0 32px st-transparentize(-st-accent-color, 0.75);
+}
+
+.theme-expressive .mac-app-item:hover {
+    background-color: st-transparentize(-st-accent-color, 0.80);
+    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.60);
+}
+
+/* Expressive - Orange */
+.accent-orange .mac-app-launcher-window,
+.theme-expressive.accent-orange .mac-app-launcher-window,
+.accent-orange.theme-expressive .mac-app-launcher-window {
+    background-color: rgba(48, 20, 6, 0.94);
+    border-color: rgba(255, 140, 60, 0.35);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70), 0 0 32px rgba(237, 91, 0, 0.22);
+}
+
+.accent-orange .mac-launcher-title-icon,
+.theme-expressive.accent-orange .mac-launcher-title-icon {
+    color: #ff9d42;
+}
+
+.accent-orange .mac-launcher-search-entry:focus,
+.theme-expressive.accent-orange .mac-launcher-search-entry:focus {
+    border-color: rgba(255, 140, 60, 0.80);
+    box-shadow: 0 0 0 2px rgba(237, 91, 0, 0.30);
+    caret-color: #ff9d42;
+}
+
+.accent-orange .mac-app-item:hover,
+.theme-expressive.accent-orange .mac-app-item:hover {
+    background-color: rgba(255, 150, 75, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(255, 160, 90, 0.38);
+}
+
+/* Expressive - Blue */
+.accent-blue .mac-app-launcher-window,
+.theme-expressive.accent-blue .mac-app-launcher-window,
+.accent-blue.theme-expressive .mac-app-launcher-window {
+    background-color: rgba(12, 28, 56, 0.94);
+    border-color: rgba(100, 175, 255, 0.35);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70), 0 0 32px rgba(53, 132, 228, 0.22);
+}
+
+.accent-blue .mac-launcher-title-icon,
+.theme-expressive.accent-blue .mac-launcher-title-icon {
+    color: #62a0ea;
+}
+
+.accent-blue .mac-launcher-search-entry:focus,
+.theme-expressive.accent-blue .mac-launcher-search-entry:focus {
+    border-color: rgba(100, 175, 255, 0.80);
+    box-shadow: 0 0 0 2px rgba(53, 132, 228, 0.30);
+    caret-color: #62a0ea;
+}
+
+.accent-blue .mac-app-item:hover,
+.theme-expressive.accent-blue .mac-app-item:hover {
+    background-color: rgba(100, 175, 255, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(110, 185, 255, 0.38);
+}
+
+/* Expressive - Teal */
+.accent-teal .mac-app-launcher-window,
+.theme-expressive.accent-teal .mac-app-launcher-window,
+.accent-teal.theme-expressive .mac-app-launcher-window {
+    background-color: rgba(8, 34, 40, 0.94);
+    border-color: rgba(70, 195, 220, 0.35);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70), 0 0 32px rgba(33, 144, 164, 0.22);
+}
+
+.accent-teal .mac-launcher-title-icon,
+.theme-expressive.accent-teal .mac-launcher-title-icon {
+    color: #4dc4db;
+}
+
+.accent-teal .mac-launcher-search-entry:focus,
+.theme-expressive.accent-teal .mac-launcher-search-entry:focus {
+    border-color: rgba(70, 195, 220, 0.80);
+    box-shadow: 0 0 0 2px rgba(33, 144, 164, 0.30);
+    caret-color: #4dc4db;
+}
+
+.accent-teal .mac-app-item:hover,
+.theme-expressive.accent-teal .mac-app-item:hover {
+    background-color: rgba(70, 195, 220, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(80, 205, 230, 0.38);
+}
+
+/* Expressive - Green */
+.accent-green .mac-app-launcher-window,
+.theme-expressive.accent-green .mac-app-launcher-window,
+.accent-green.theme-expressive .mac-app-launcher-window {
+    background-color: rgba(10, 34, 16, 0.94);
+    border-color: rgba(105, 210, 125, 0.35);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70), 0 0 32px rgba(58, 148, 74, 0.22);
+}
+
+.accent-green .mac-launcher-title-icon,
+.theme-expressive.accent-green .mac-launcher-title-icon {
+    color: #57ab5a;
+}
+
+.accent-green .mac-launcher-search-entry:focus,
+.theme-expressive.accent-green .mac-launcher-search-entry:focus {
+    border-color: rgba(105, 210, 125, 0.80);
+    box-shadow: 0 0 0 2px rgba(58, 148, 74, 0.30);
+    caret-color: #57ab5a;
+}
+
+.accent-green .mac-app-item:hover,
+.theme-expressive.accent-green .mac-app-item:hover {
+    background-color: rgba(105, 210, 125, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(115, 220, 135, 0.38);
+}
+
+/* Expressive - Yellow */
+.accent-yellow .mac-app-launcher-window,
+.theme-expressive.accent-yellow .mac-app-launcher-window,
+.accent-yellow.theme-expressive .mac-app-launcher-window {
+    background-color: rgba(44, 30, 4, 0.94);
+    border-color: rgba(250, 195, 55, 0.35);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70), 0 0 32px rgba(200, 136, 0, 0.22);
+}
+
+.accent-yellow .mac-launcher-title-icon,
+.theme-expressive.accent-yellow .mac-launcher-title-icon {
+    color: #f6c144;
+}
+
+.accent-yellow .mac-launcher-search-entry:focus,
+.theme-expressive.accent-yellow .mac-launcher-search-entry:focus {
+    border-color: rgba(250, 195, 55, 0.80);
+    box-shadow: 0 0 0 2px rgba(200, 136, 0, 0.30);
+    caret-color: #f6c144;
+}
+
+.accent-yellow .mac-app-item:hover,
+.theme-expressive.accent-yellow .mac-app-item:hover {
+    background-color: rgba(250, 195, 55, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(255, 205, 65, 0.38);
+}
+
+/* Expressive - Red */
+.accent-red .mac-app-launcher-window,
+.theme-expressive.accent-red .mac-app-launcher-window,
+.accent-red.theme-expressive .mac-app-launcher-window {
+    background-color: rgba(50, 10, 16, 0.94);
+    border-color: rgba(255, 105, 125, 0.35);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70), 0 0 32px rgba(230, 45, 66, 0.22);
+}
+
+.accent-red .mac-launcher-title-icon,
+.theme-expressive.accent-red .mac-launcher-title-icon {
+    color: #f85166;
+}
+
+.accent-red .mac-launcher-search-entry:focus,
+.theme-expressive.accent-red .mac-launcher-search-entry:focus {
+    border-color: rgba(255, 105, 125, 0.80);
+    box-shadow: 0 0 0 2px rgba(230, 45, 66, 0.30);
+    caret-color: #f85166;
+}
+
+.accent-red .mac-app-item:hover,
+.theme-expressive.accent-red .mac-app-item:hover {
+    background-color: rgba(255, 105, 125, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(255, 115, 135, 0.38);
+}
+
+/* Expressive - Pink */
+.accent-pink .mac-app-launcher-window,
+.theme-expressive.accent-pink .mac-app-launcher-window,
+.accent-pink.theme-expressive .mac-app-launcher-window {
+    background-color: rgba(46, 14, 32, 0.94);
+    border-color: rgba(250, 135, 195, 0.35);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70), 0 0 32px rgba(213, 97, 153, 0.22);
+}
+
+.accent-pink .mac-launcher-title-icon,
+.theme-expressive.accent-pink .mac-launcher-title-icon {
+    color: #e587b6;
+}
+
+.accent-pink .mac-launcher-search-entry:focus,
+.theme-expressive.accent-pink .mac-launcher-search-entry:focus {
+    border-color: rgba(250, 135, 195, 0.80);
+    box-shadow: 0 0 0 2px rgba(213, 97, 153, 0.30);
+    caret-color: #e587b6;
+}
+
+.accent-pink .mac-app-item:hover,
+.theme-expressive.accent-pink .mac-app-item:hover {
+    background-color: rgba(250, 135, 195, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(255, 145, 205, 0.38);
+}
+
+/* Expressive - Purple */
+.accent-purple .mac-app-launcher-window,
+.theme-expressive.accent-purple .mac-app-launcher-window,
+.accent-purple.theme-expressive .mac-app-launcher-window {
+    background-color: rgba(36, 12, 45, 0.94);
+    border-color: rgba(195, 110, 235, 0.35);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70), 0 0 32px rgba(145, 65, 172, 0.22);
+}
+
+.accent-purple .mac-launcher-title-icon,
+.theme-expressive.accent-purple .mac-launcher-title-icon {
+    color: #b363d6;
+}
+
+.accent-purple .mac-launcher-search-entry:focus,
+.theme-expressive.accent-purple .mac-launcher-search-entry:focus {
+    border-color: rgba(195, 110, 235, 0.80);
+    box-shadow: 0 0 0 2px rgba(145, 65, 172, 0.30);
+    caret-color: #b363d6;
+}
+
+.accent-purple .mac-app-item:hover,
+.theme-expressive.accent-purple .mac-app-item:hover {
+    background-color: rgba(195, 110, 235, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(205, 120, 245, 0.38);
+}
+
+/* Expressive - Slate */
+.accent-slate .mac-app-launcher-window,
+.theme-expressive.accent-slate .mac-app-launcher-window,
+.accent-slate.theme-expressive .mac-app-launcher-window {
+    background-color: rgba(25, 32, 40, 0.94);
+    border-color: rgba(160, 185, 205, 0.35);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.70), 0 0 32px rgba(111, 131, 150, 0.22);
+}
+
+.accent-slate .mac-launcher-title-icon,
+.theme-expressive.accent-slate .mac-launcher-title-icon {
+    color: #9cb2c6;
+}
+
+.accent-slate .mac-launcher-search-entry:focus,
+.theme-expressive.accent-slate .mac-launcher-search-entry:focus {
+    border-color: rgba(160, 185, 205, 0.80);
+    box-shadow: 0 0 0 2px rgba(111, 131, 150, 0.30);
+    caret-color: #9cb2c6;
+}
+
+.accent-slate .mac-app-item:hover,
+.theme-expressive.accent-slate .mac-app-item:hover {
+    background-color: rgba(160, 185, 205, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(170, 195, 215, 0.38);
+}
+
+/* ==========================================================================
+   3. Theme Mode: Contour noir / Accentué (theme-black-outline)
+   Noir OLED profond avec contour 2px de la couleur d'accentuation
+   ========================================================================== */
+
+.theme-black-outline .mac-app-launcher-window,
+.theme-black-outline.mac-app-launcher-window {
+    background-color: rgba(10, 10, 14, 0.95);
+    border: 2px solid -st-accent-color;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.theme-black-outline .mac-launcher-search-entry {
+    background-color: rgba(0, 0, 0, 0.50);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #ffffff;
+    caret-color: -st-accent-color;
+}
+
+.theme-black-outline .mac-launcher-search-entry:focus {
+    background-color: rgba(0, 0, 0, 0.65);
+    border: 2px solid -st-accent-color;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.70);
+    caret-color: -st-accent-color;
+}
+
+.theme-black-outline .mac-app-item:hover {
+    background-color: rgba(255, 255, 255, 0.10);
+    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.50);
+}
+
+.theme-black-outline .mac-app-item:active {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+/* Black Outline - Orange */
+.theme-black-outline.accent-orange .mac-app-launcher-window,
+.theme-black-outline .accent-orange .mac-app-launcher-window,
+.accent-orange.theme-black-outline .mac-app-launcher-window {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #ed5b00;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.theme-black-outline.accent-orange .mac-launcher-title-icon,
+.theme-black-outline .accent-orange .mac-launcher-title-icon {
+    color: #ed5b00;
+}
+
+.theme-black-outline.accent-orange .mac-launcher-search-entry:focus,
+.theme-black-outline .accent-orange .mac-launcher-search-entry:focus {
+    border: 2px solid #ed5b00;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.70);
+    caret-color: #ed5b00;
+}
+
+.theme-black-outline.accent-orange .mac-app-item:hover,
+.theme-black-outline .accent-orange .mac-app-item:hover {
+    background-color: rgba(237, 91, 0, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(237, 91, 0, 0.50);
+}
+
+/* Black Outline - Blue */
+.theme-black-outline.accent-blue .mac-app-launcher-window,
+.theme-black-outline .accent-blue .mac-app-launcher-window,
+.accent-blue.theme-black-outline .mac-app-launcher-window {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #3584e4;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.theme-black-outline.accent-blue .mac-launcher-title-icon,
+.theme-black-outline .accent-blue .mac-launcher-title-icon {
+    color: #3584e4;
+}
+
+.theme-black-outline.accent-blue .mac-launcher-search-entry:focus,
+.theme-black-outline .accent-blue .mac-launcher-search-entry:focus {
+    border: 2px solid #3584e4;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.70);
+    caret-color: #3584e4;
+}
+
+.theme-black-outline.accent-blue .mac-app-item:hover,
+.theme-black-outline .accent-blue .mac-app-item:hover {
+    background-color: rgba(53, 132, 228, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(53, 132, 228, 0.50);
+}
+
+/* Black Outline - Teal */
+.theme-black-outline.accent-teal .mac-app-launcher-window,
+.theme-black-outline .accent-teal .mac-app-launcher-window,
+.accent-teal.theme-black-outline .mac-app-launcher-window {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #2190a4;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.theme-black-outline.accent-teal .mac-launcher-title-icon,
+.theme-black-outline .accent-teal .mac-launcher-title-icon {
+    color: #2190a4;
+}
+
+.theme-black-outline.accent-teal .mac-launcher-search-entry:focus,
+.theme-black-outline .accent-teal .mac-launcher-search-entry:focus {
+    border: 2px solid #2190a4;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.70);
+    caret-color: #2190a4;
+}
+
+.theme-black-outline.accent-teal .mac-app-item:hover,
+.theme-black-outline .accent-teal .mac-app-item:hover {
+    background-color: rgba(33, 144, 164, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(33, 144, 164, 0.50);
+}
+
+/* Black Outline - Green */
+.theme-black-outline.accent-green .mac-app-launcher-window,
+.theme-black-outline .accent-green .mac-app-launcher-window,
+.accent-green.theme-black-outline .mac-app-launcher-window {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #3a944a;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.theme-black-outline.accent-green .mac-launcher-title-icon,
+.theme-black-outline .accent-green .mac-launcher-title-icon {
+    color: #3a944a;
+}
+
+.theme-black-outline.accent-green .mac-launcher-search-entry:focus,
+.theme-black-outline .accent-green .mac-launcher-search-entry:focus {
+    border: 2px solid #3a944a;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.70);
+    caret-color: #3a944a;
+}
+
+.theme-black-outline.accent-green .mac-app-item:hover,
+.theme-black-outline .accent-green .mac-app-item:hover {
+    background-color: rgba(58, 148, 74, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(58, 148, 74, 0.50);
+}
+
+/* Black Outline - Yellow */
+.theme-black-outline.accent-yellow .mac-app-launcher-window,
+.theme-black-outline .accent-yellow .mac-app-launcher-window,
+.accent-yellow.theme-black-outline .mac-app-launcher-window {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #c88800;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.theme-black-outline.accent-yellow .mac-launcher-title-icon,
+.theme-black-outline .accent-yellow .mac-launcher-title-icon {
+    color: #c88800;
+}
+
+.theme-black-outline.accent-yellow .mac-launcher-search-entry:focus,
+.theme-black-outline .accent-yellow .mac-launcher-search-entry:focus {
+    border: 2px solid #c88800;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.70);
+    caret-color: #c88800;
+}
+
+.theme-black-outline.accent-yellow .mac-app-item:hover,
+.theme-black-outline .accent-yellow .mac-app-item:hover {
+    background-color: rgba(200, 136, 0, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(200, 136, 0, 0.50);
+}
+
+/* Black Outline - Red */
+.theme-black-outline.accent-red .mac-app-launcher-window,
+.theme-black-outline .accent-red .mac-app-launcher-window,
+.accent-red.theme-black-outline .mac-app-launcher-window {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #e62d42;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.theme-black-outline.accent-red .mac-launcher-title-icon,
+.theme-black-outline .accent-red .mac-launcher-title-icon {
+    color: #e62d42;
+}
+
+.theme-black-outline.accent-red .mac-launcher-search-entry:focus,
+.theme-black-outline .accent-red .mac-launcher-search-entry:focus {
+    border: 2px solid #e62d42;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.70);
+    caret-color: #e62d42;
+}
+
+.theme-black-outline.accent-red .mac-app-item:hover,
+.theme-black-outline .accent-red .mac-app-item:hover {
+    background-color: rgba(230, 45, 66, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(230, 45, 66, 0.50);
+}
+
+/* Black Outline - Pink */
+.theme-black-outline.accent-pink .mac-app-launcher-window,
+.theme-black-outline .accent-pink .mac-app-launcher-window,
+.accent-pink.theme-black-outline .mac-app-launcher-window {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #d56199;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.theme-black-outline.accent-pink .mac-launcher-title-icon,
+.theme-black-outline .accent-pink .mac-launcher-title-icon {
+    color: #d56199;
+}
+
+.theme-black-outline.accent-pink .mac-launcher-search-entry:focus,
+.theme-black-outline .accent-pink .mac-launcher-search-entry:focus {
+    border: 2px solid #d56199;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.70);
+    caret-color: #d56199;
+}
+
+.theme-black-outline.accent-pink .mac-app-item:hover,
+.theme-black-outline .accent-pink .mac-app-item:hover {
+    background-color: rgba(213, 97, 153, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(213, 97, 153, 0.50);
+}
+
+/* Black Outline - Purple */
+.theme-black-outline.accent-purple .mac-app-launcher-window,
+.theme-black-outline .accent-purple .mac-app-launcher-window,
+.accent-purple.theme-black-outline .mac-app-launcher-window {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #9141ac;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.theme-black-outline.accent-purple .mac-launcher-title-icon,
+.theme-black-outline .accent-purple .mac-launcher-title-icon {
+    color: #9141ac;
+}
+
+.theme-black-outline.accent-purple .mac-launcher-search-entry:focus,
+.theme-black-outline .accent-purple .mac-launcher-search-entry:focus {
+    border: 2px solid #9141ac;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.70);
+    caret-color: #9141ac;
+}
+
+.theme-black-outline.accent-purple .mac-app-item:hover,
+.theme-black-outline .accent-purple .mac-app-item:hover {
+    background-color: rgba(145, 65, 172, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(145, 65, 172, 0.50);
+}
+
+/* Black Outline - Slate */
+.theme-black-outline.accent-slate .mac-app-launcher-window,
+.theme-black-outline .accent-slate .mac-app-launcher-window,
+.accent-slate.theme-black-outline .mac-app-launcher-window {
+    background-color: rgba(12, 12, 15, 0.95);
+    border: 2px solid #6f8396;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.88);
+}
+
+.theme-black-outline.accent-slate .mac-launcher-title-icon,
+.theme-black-outline .accent-slate .mac-launcher-title-icon {
+    color: #6f8396;
+}
+
+.theme-black-outline.accent-slate .mac-launcher-search-entry:focus,
+.theme-black-outline .accent-slate .mac-launcher-search-entry:focus {
+    border: 2px solid #6f8396;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.70);
+    caret-color: #6f8396;
+}
+
+.theme-black-outline.accent-slate .mac-app-item:hover,
+.theme-black-outline .accent-slate .mac-app-item:hover {
+    background-color: rgba(111, 131, 150, 0.18);
+    box-shadow: inset 0 0 0 1px rgba(111, 131, 150, 0.50);
+}
+
+/* ==========================================================================
+   4. Theme Mode: Vanilla GNOME (theme-vanilla-gnome)
+   Fidélité absolue au Dash et aux panneaux natifs GNOME Shell (#38383b)
+   Totalement neutre, sans accentuation colorée
+   ========================================================================== */
+
+.theme-vanilla-gnome .mac-app-launcher-window,
+.theme-vanilla-gnome.mac-app-launcher-window {
+    background-color: #38383b !important;
+    border: none !important;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45) !important;
+}
+
+.theme-vanilla-gnome .mac-launcher-title-icon {
+    color: #ffffff !important;
+}
+
+.theme-vanilla-gnome .mac-launcher-search-entry {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: #ffffff !important;
+    caret-color: #ffffff !important;
+}
+
+.theme-vanilla-gnome .mac-launcher-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.18) !important;
+    border: none !important;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35) !important;
+    caret-color: #ffffff !important;
+}
+
+.theme-vanilla-gnome .mac-launcher-close-btn {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border: none !important;
+    color: #ffffff !important;
+}
+
+.theme-vanilla-gnome .mac-launcher-close-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+}
+
+.theme-vanilla-gnome .mac-app-item:hover {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    box-shadow: none !important;
+}
+
+.theme-vanilla-gnome .mac-app-item:active {
+    background-color: rgba(255, 255, 255, 0.18) !important;
+    box-shadow: none !important;
+}
+
+.theme-vanilla-gnome .mac-app-item:focus {
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35) !important;
+}
+
+.theme-vanilla-gnome .mac-app-label {
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   5. Theme Mode: Black (theme-black)
+   Noir profond de la Top Bar GNOME (#131316)
+   ========================================================================== */
+
+.theme-black .mac-app-launcher-window,
+.theme-black.mac-app-launcher-window {
+    background-color: #131316 !important;
+    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.78) !important;
+}
+
+.theme-black .mac-launcher-title-icon,
+.theme-black .mac-launcher-title {
+    color: #ffffff !important;
+}
+
+.theme-black .mac-launcher-search-entry {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #ffffff !important;
+    caret-color: #ffffff !important;
+}
+
+.theme-black .mac-launcher-search-entry:focus {
+    background-color: rgba(255, 255, 255, 0.14) !important;
+    border: 1px solid rgba(255, 255, 255, 0.35) !important;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.15) !important;
+    caret-color: #ffffff !important;
+}
+
+.theme-black .mac-launcher-close-btn {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    border: none !important;
+    color: #ffffff !important;
+}
+
+.theme-black .mac-launcher-close-btn:hover {
+    background-color: rgba(255, 255, 255, 0.16) !important;
+    color: #ffffff !important;
+}
+
+.theme-black .mac-app-item:hover {
+    background-color: rgba(255, 255, 255, 0.10) !important;
+    box-shadow: none !important;
+}
+
+.theme-black .mac-app-item:active {
+    background-color: rgba(255, 255, 255, 0.18) !important;
+    box-shadow: none !important;
+}
+
+.theme-black .mac-app-label {
+    color: #ffffff !important;
+}
+
+/* ==========================================================================
+   6. Theme Mode: White (theme-white)
+   Fond clair lumineux (#f6f6f8) avec éléments sombres
+   ========================================================================== */
+
+.theme-white .mac-app-launcher-window,
+.theme-white.mac-app-launcher-window {
+    background-color: rgba(246, 246, 248, 0.96) !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.28) !important;
+}
+
+.theme-white .mac-launcher-title-icon,
+.theme-white .mac-launcher-title {
+    color: #1a1a1e !important;
+}
+
+.theme-white .mac-launcher-search-entry {
+    background-color: rgba(0, 0, 0, 0.06) !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    color: #1a1a1e !important;
+    caret-color: #1a1a1e !important;
+}
+
+.theme-white .mac-launcher-search-entry StIcon {
+    color: rgba(26, 26, 30, 0.65) !important;
+}
+
+.theme-white .mac-launcher-search-entry:focus {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(0, 0, 0, 0.35) !important;
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.10) !important;
+    caret-color: #1a1a1e !important;
+}
+
+.theme-white .mac-launcher-close-btn {
+    background-color: rgba(0, 0, 0, 0.06) !important;
+    border: none !important;
+    color: #1a1a1e !important;
+}
+
+.theme-white .mac-launcher-close-btn:hover {
+    background-color: rgba(0, 0, 0, 0.12) !important;
+    color: #1a1a1e !important;
+}
+
+.theme-white .mac-app-item:hover {
+    background-color: rgba(0, 0, 0, 0.07) !important;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.10) !important;
+}
+
+.theme-white .mac-app-item:active {
+    background-color: rgba(0, 0, 0, 0.14) !important;
+    box-shadow: none !important;
+}
+
+.theme-white .mac-app-label {
+    color: #1a1a1e !important;
+    text-shadow: none !important;
+}

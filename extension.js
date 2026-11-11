@@ -1,0 +1,678 @@
+/* extension.js
+ *
+ * Arrera Desktop - Extension GNOME Shell Unifiée
+ * Distribution Arrera Blue
+ * Regroupe Dock, Top Bar et App Menu au sein d'un environnement unifié.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Meta from 'gi://Meta';
+import Shell from 'gi://Shell';
+
+import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewControls.js';
+
+import { ArreraTopBar } from './topBar.js';
+import { ArreraDock } from './dock.js';
+import { AppLauncher } from './appLauncher.js';
+
+export default class ArreraDesktopExtension extends Extension {
+    enable() {
+        this._settings = this.getSettings();
+
+        // Enregistrements globaux pour rétrocompatibilité
+        globalThis.arreraDesktop = this;
+
+        // 1. Initialiser le contrôleur de la Top Bar
+        this._topBar = new ArreraTopBar(this, this._settings);
+
+        // 2. Initialiser le Dock
+        this._dock = new ArreraDock(this);
+        globalThis.arreraDock = this._dock;
+
+        // Désactiver l'overview au démarrage si demandé
+        this._setupStartupOverview();
+
+        // 3. Initialiser le Lanceur d'applications flottant / compact
+        this._superKeyOpensLauncher = this._settings?.get_boolean('super-key-opens-launcher') ?? true;
+        this._replaceGnomeAppMenu = this._settings?.get_boolean('replace-gnome-app-menu') ?? true;
+        this._compactMode = this._settings?.get_boolean('compact-mode') ?? false;
+        this._menuPosition = this._settings?.get_string('menu-position') || 'center';
+
+        this._appLauncher = new AppLauncher(this);
+        globalThis.arreraAppMenu = this._appLauncher;
+
+        // Synchroniser l'état du lanceur avec les boutons d'applications
+        this._appLauncher.connectObject(
+            'opened', () => {
+                if (this._dock?._showAppsButton)
+                    this._dock._showAppsButton.add_style_pseudo_class('checked');
+                if (this._dock?._autohide)
+                    this._dock._showDock?.();
+
+                const dash = Main.overview?.dash;
+                if (dash?.showAppsButton)
+                    dash.showAppsButton.add_style_pseudo_class('checked');
+            },
+            'closed', () => {
+                if (this._dock?._showAppsButton)
+                    this._dock._showAppsButton.remove_style_pseudo_class('checked');
+                if (this._dock?._autohide && !this._dock.hover && !this._dock._dockPill?.hover)
+                    this._dock._onLeave?.();
+
+                const dash = Main.overview?.dash;
+                if (dash?.showAppsButton)
+                    dash.showAppsButton.remove_style_pseudo_class('checked');
+            },
+            this
+        );
+
+        // Position et couche du dock (chrome supérieur vs fond d'écran en island mode)
+        this.updateDockLayer();
+
+        // Réaction aux changements de résolution et moniteurs
+        Main.layoutManager.connectObject(
+            'monitors-changed', () => this._updateDockPosition(),
+            this
+        );
+
+        // Maintien du dock ancré au fond d'écran sous les fenêtres en island mode
+        global.display.connectObject(
+            'restacked', () => this.ensureDockZOrder(),
+            this
+        );
+
+        // Bascule de la couche du dock entre bureau et aperçu en island mode
+        Main.overview.connectObject(
+            'showing', () => {
+                if (this._settings?.get_boolean('island-mode'))
+                    this.updateDockLayer(true, true);
+            },
+            'hidden', () => {
+                if (this._settings?.get_boolean('island-mode'))
+                    this.updateDockLayer(true, false);
+            },
+            this
+        );
+
+        this._updateDockPosition();
+
+        // Remplacement total du dash natif GNOME dans l'overview
+        this._replaceNativeDash();
+
+        // Remplacement de la touche Super / Aperçu
+        this._patchOverviewToggle();
+
+        // Remplacement complet du menu / grille d'applications native de GNOME
+        if (this._replaceGnomeAppMenu)
+            this._enableGnomeAppMenuReplacement();
+
+        // Écoute des changements de paramètres
+        if (this._settings) {
+            this._settings.connectObject(
+                'changed::super-key-opens-launcher', () => {
+                    this._superKeyOpensLauncher = this._settings.get_boolean('super-key-opens-launcher');
+                },
+                'changed::replace-gnome-app-menu', () => {
+                    const replace = this._settings.get_boolean('replace-gnome-app-menu');
+                    if (replace !== this._replaceGnomeAppMenu) {
+                        this._replaceGnomeAppMenu = replace;
+                        if (this._replaceGnomeAppMenu)
+                            this._enableGnomeAppMenuReplacement();
+                        else
+                            this._disableGnomeAppMenuReplacement();
+                    }
+                },
+                'changed::compact-mode', () => {
+                    this._compactMode = this._settings.get_boolean('compact-mode');
+                    this._appLauncher?.setCompactMode?.(this._compactMode);
+                },
+                'changed::menu-position', () => {
+                    this._menuPosition = this._settings.get_string('menu-position') || 'center';
+                    this._appLauncher?.setMenuPosition?.(this._menuPosition);
+                },
+                'changed::theme-mode', () => {
+                    this._appLauncher?.syncThemeMode?.();
+                    this._dock?._syncThemeMode?.();
+                },
+                this
+            );
+        }
+    }
+
+
+    _setupStartupOverview() {
+        if (!Main.layoutManager._startingUp)
+            return;
+
+        Main.layoutManager.connectObject(
+            'startup-complete', () => {
+                if (this._settings?.get_boolean('disable-overview-at-startup')) {
+                    Main.overview.hide();
+                    GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                        if (Main.overview.visible)
+                            Main.overview.hide();
+                        return GLib.SOURCE_REMOVE;
+                    });
+                }
+            },
+            this
+        );
+    }
+
+    get menuPosition() {
+        return this._menuPosition || 'center';
+    }
+
+    get settings() {
+        return this._settings;
+    }
+
+    get topBar() {
+        return this._topBar;
+    }
+
+    get dock() {
+        return this._dock;
+    }
+
+    get appLauncher() {
+        return this._appLauncher;
+    }
+
+    get compactMode() {
+        return this._compactMode;
+    }
+
+    get isAppLauncherOpen() {
+        return this._appLauncher ? this._appLauncher.isOpen : false;
+    }
+
+    openAppLauncher(appId = null) {
+        if (Main.overview.visible)
+            Main.overview.hide();
+        this._appLauncher?.open(appId);
+    }
+
+    closeAppLauncher() {
+        this._appLauncher?.close();
+    }
+
+    toggleAppLauncher() {
+        if (this.isAppLauncherOpen)
+            this.closeAppLauncher();
+        else
+            this.openAppLauncher();
+    }
+
+    // ==========================================
+    // Gestion de la couche et Z-Order du Dock
+    // ==========================================
+
+    _updateDockPosition() {
+        if (this._dock)
+            this._dock.updatePosition();
+    }
+
+    ensureDockZOrder() {
+        if (!this._dock)
+            return;
+
+        const isIslandMode = this._settings?.get_boolean('island-mode') ?? false;
+        if (isIslandMode && this._dock.get_parent() === global.window_group && Main.layoutManager._backgroundGroup) {
+            global.window_group.set_child_above_sibling(this._dock, Main.layoutManager._backgroundGroup);
+        }
+    }
+
+    updateDockLayer(isIslandMode = null, inOverview = null) {
+        if (!this._dock)
+            return;
+
+        if (isIslandMode === null)
+            isIslandMode = this._settings?.get_boolean('island-mode') ?? false;
+
+        if (inOverview === null)
+            inOverview = Main.overview.visible;
+
+        const autohide = this._settings?.get_boolean('autohide') ?? false;
+
+        if (isIslandMode) {
+            if (Main.layoutManager.uiGroup.contains(this._dock)) {
+                Main.layoutManager.removeChrome(this._dock);
+            }
+
+            if (!inOverview) {
+                if (this._dock.get_parent() !== global.window_group) {
+                    if (this._dock.get_parent())
+                        this._dock.get_parent().remove_child(this._dock);
+                    global.window_group.add_child(this._dock);
+                }
+                this.ensureDockZOrder();
+            } else {
+                if (this._dock.get_parent() !== Main.layoutManager.overviewGroup) {
+                    if (this._dock.get_parent())
+                        this._dock.get_parent().remove_child(this._dock);
+                    Main.layoutManager.overviewGroup.add_child(this._dock);
+                }
+            }
+        } else {
+            if (global.window_group.contains(this._dock)) {
+                global.window_group.remove_child(this._dock);
+            }
+            if (Main.layoutManager.overviewGroup?.contains(this._dock)) {
+                Main.layoutManager.overviewGroup.remove_child(this._dock);
+            }
+
+            if (!Main.layoutManager.uiGroup.contains(this._dock)) {
+                Main.layoutManager.addTopChrome(this._dock, {
+                    affectsStruts: !autohide,
+                    trackFullscreen: true,
+                });
+            } else {
+                const actorData = Main.layoutManager._trackedActors?.find(a => a.actor === this._dock);
+                if (actorData && actorData.affectsStruts !== !autohide) {
+                    actorData.affectsStruts = !autohide;
+                    Main.layoutManager._queueUpdateRegions();
+                }
+            }
+        }
+
+        this._updateDockPosition();
+    }
+
+    updateChromeStruts(affectsStruts) {
+        if (!this._dock)
+            return;
+
+        const isIslandMode = this._settings?.get_boolean('island-mode') ?? false;
+        if (isIslandMode)
+            return;
+
+        const actorData = Main.layoutManager._trackedActors?.find(a => a.actor === this._dock);
+        if (actorData) {
+            if (actorData.affectsStruts !== affectsStruts) {
+                actorData.affectsStruts = affectsStruts;
+                Main.layoutManager._queueUpdateRegions();
+            }
+        } else if (!Main.layoutManager.uiGroup.contains(this._dock)) {
+            Main.layoutManager.addTopChrome(this._dock, {
+                affectsStruts,
+                trackFullscreen: true,
+            });
+        }
+        this._updateDockPosition();
+    }
+
+    // ==========================================
+    // Remplacement du Dash natif de GNOME
+    // ==========================================
+
+    _replaceNativeDash() {
+        const nativeDash = Main.overview.dash;
+        if (!nativeDash)
+            return;
+
+        this._origDashVisible = nativeDash.visible;
+        this._origDashOpacity = nativeDash.opacity;
+        this._origGetPreferredHeight = nativeDash.get_preferred_height;
+        this._origGetPreferredWidth = nativeDash.get_preferred_width;
+
+        nativeDash.visible = false;
+        nativeDash.opacity = 0;
+
+        nativeDash.get_preferred_height = (_forWidth) => {
+            const dockHeight = this._dock ? this._dock.getPreferredHeight() : 72;
+            return [dockHeight, dockHeight];
+        };
+
+        nativeDash.get_preferred_width = (_forHeight) => {
+            return [0, 0];
+        };
+
+        const controls = Main.overview._overview?._controls;
+        if (controls)
+            controls.queue_relayout();
+    }
+
+    _restoreNativeDash() {
+        const nativeDash = Main.overview.dash;
+        if (!nativeDash)
+            return;
+
+        if (this._origGetPreferredHeight)
+            nativeDash.get_preferred_height = this._origGetPreferredHeight;
+        if (this._origGetPreferredWidth)
+            nativeDash.get_preferred_width = this._origGetPreferredWidth;
+
+        nativeDash.visible = this._origDashVisible ?? true;
+        nativeDash.opacity = this._origDashOpacity ?? 255;
+
+        const controls = Main.overview._overview?._controls;
+        if (controls)
+            controls.queue_relayout();
+    }
+
+    // ==========================================
+    // Gestion de la touche Super et de l'Overview
+    // ==========================================
+
+    _patchOverviewToggle() {
+        let cornerOrButtonClicked = false;
+        const origShouldToggle = Main.overview.shouldToggleByCornerOrButton.bind(Main.overview);
+        this._origShouldToggle = origShouldToggle;
+        Main.overview.shouldToggleByCornerOrButton = () => {
+            const allowed = origShouldToggle();
+            if (allowed)
+                cornerOrButtonClicked = true;
+            return allowed;
+        };
+
+        const origToggle = Main.overview.toggle.bind(Main.overview);
+        this._origOverviewToggle = origToggle;
+
+        Main.overview.toggle = () => {
+            if (Main.overview.isDummy)
+                return;
+
+            const fromCornerOrButton = cornerOrButtonClicked;
+            cornerOrButtonClicked = false;
+
+            if (Main.overview.visible) {
+                Main.overview.hide();
+                return;
+            }
+
+            if (!fromCornerOrButton && this._superKeyOpensLauncher) {
+                this.toggleAppLauncher();
+            } else {
+                if (this.isAppLauncherOpen)
+                    this.closeAppLauncher();
+                Main.overview.show(OverviewControls.ControlsState.WINDOW_PICKER);
+            }
+        };
+    }
+
+    _restoreOverviewToggle() {
+        if (this._origShouldToggle) {
+            Main.overview.shouldToggleByCornerOrButton = this._origShouldToggle;
+            this._origShouldToggle = null;
+        }
+
+        if (this._origOverviewToggle) {
+            Main.overview.toggle = this._origOverviewToggle;
+            this._origOverviewToggle = null;
+        }
+    }
+
+    // ==========================================
+    // Remplacement de la grille d'applications GNOME
+    // ==========================================
+
+    _enableGnomeAppMenuReplacement() {
+        this._patchOverviewShowAndApps();
+        this._patchKeybindings();
+        this._patchOverviewControls();
+    }
+
+    _disableGnomeAppMenuReplacement() {
+        this._restoreOverviewControls();
+        this._restoreKeybindings();
+        this._restoreOverviewShowAndApps();
+    }
+
+    _patchOverviewShowAndApps() {
+        if (!this._origShowApps && Main.overview.showApps) {
+            this._origShowApps = Main.overview.showApps.bind(Main.overview);
+            Main.overview.showApps = () => {
+                this.openAppLauncher();
+            };
+        }
+
+        if (!this._origOverviewShow && Main.overview.show) {
+            this._origOverviewShow = Main.overview.show.bind(Main.overview);
+            Main.overview.show = (state = OverviewControls.ControlsState.WINDOW_PICKER) => {
+                if (state === OverviewControls.ControlsState.APP_GRID) {
+                    this.openAppLauncher();
+                    return;
+                }
+                this._origOverviewShow(state);
+            };
+        }
+
+        if (!this._origSelectApp && Main.overview.selectApp) {
+            this._origSelectApp = Main.overview.selectApp.bind(Main.overview);
+            Main.overview.selectApp = (id) => {
+                this.openAppLauncher(id);
+            };
+        }
+    }
+
+    _restoreOverviewShowAndApps() {
+        if (this._origShowApps) {
+            Main.overview.showApps = this._origShowApps;
+            this._origShowApps = null;
+        }
+
+        if (this._origOverviewShow) {
+            Main.overview.show = this._origOverviewShow;
+            this._origOverviewShow = null;
+        }
+
+        if (this._origSelectApp) {
+            Main.overview.selectApp = this._origSelectApp;
+            this._origSelectApp = null;
+        }
+    }
+
+    _patchKeybindings() {
+        try {
+            this._shellSettings = new Gio.Settings({ schema_id: 'org.gnome.shell.keybindings' });
+            Main.wm.removeKeybinding('toggle-application-view');
+            Main.wm.addKeybinding(
+                'toggle-application-view',
+                this._shellSettings,
+                Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+                Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+                () => this.toggleAppLauncher()
+            );
+        } catch (e) {
+            console.error(`[ArreraDesktop] Erreur patching keybinding toggle-application-view: ${e}`);
+        }
+    }
+
+    _restoreKeybindings() {
+        try {
+            Main.wm.removeKeybinding('toggle-application-view');
+            const controls = Main.overview._overview?.controls;
+            if (controls?._toggleAppsPage && this._shellSettings) {
+                Main.wm.addKeybinding(
+                    'toggle-application-view',
+                    this._shellSettings,
+                    Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+                    Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+                    controls._toggleAppsPage.bind(controls)
+                );
+            }
+        } catch (e) {
+            console.error(`[ArreraDesktop] Erreur restauration keybinding toggle-application-view: ${e}`);
+        } finally {
+            this._shellSettings = null;
+        }
+    }
+
+    _patchOverviewControls() {
+        const controls = Main.overview._overview?.controls;
+        if (!controls)
+            return;
+
+        if (!this._origOnShowAppsButtonToggled && controls._onShowAppsButtonToggled) {
+            this._origOnShowAppsButtonToggled = controls._onShowAppsButtonToggled.bind(controls);
+            controls._onShowAppsButtonToggled = () => {
+                if (controls._ignoreShowAppsButtonToggle)
+                    return;
+
+                if (controls.dash?.showAppsButton?.checked) {
+                    controls._ignoreShowAppsButtonToggle = true;
+                    controls.dash.showAppsButton.checked = false;
+                    controls._ignoreShowAppsButtonToggle = false;
+
+                    this.toggleAppLauncher();
+                    return;
+                }
+                this._origOnShowAppsButtonToggled();
+            };
+        }
+
+        if (!this._origToggleAppsPage && controls._toggleAppsPage) {
+            this._origToggleAppsPage = controls._toggleAppsPage.bind(controls);
+            controls._toggleAppsPage = () => {
+                this.toggleAppLauncher();
+            };
+        }
+
+        if (!this._origShiftState && controls._shiftState) {
+            this._origShiftState = controls._shiftState.bind(controls);
+            controls._shiftState = (direction) => {
+                const { currentState, finalState } = controls._stateAdjustment.getStateTransitionParams();
+                if (direction === Meta.MotionDirection.UP &&
+                    (currentState >= OverviewControls.ControlsState.WINDOW_PICKER ||
+                     finalState >= OverviewControls.ControlsState.WINDOW_PICKER)) {
+                    this.openAppLauncher();
+                    return;
+                }
+                this._origShiftState(direction);
+            };
+        }
+
+        if (!this._origGestureBegin && controls.gestureBegin) {
+            this._origGestureBegin = controls.gestureBegin.bind(controls);
+            controls.gestureBegin = (tracker) => {
+                const baseDistance = global.screen_height;
+                const progress = controls._stateAdjustment.value;
+                const points = [
+                    OverviewControls.ControlsState.HIDDEN,
+                    OverviewControls.ControlsState.WINDOW_PICKER,
+                ];
+
+                const transition = controls._stateAdjustment.get_transition('value');
+                const cancelProgress = transition
+                    ? transition.get_interval().peek_final_value()
+                    : Math.round(progress);
+                controls._stateAdjustment.remove_transition('value');
+
+                tracker.confirmSwipe(baseDistance, points, progress, cancelProgress);
+                controls.prepareToEnterOverview();
+                controls._stateAdjustment.gestureInProgress = true;
+            };
+        }
+
+        if (!this._origUpdateAppDisplayVisibility && controls._updateAppDisplayVisibility) {
+            this._origUpdateAppDisplayVisibility = controls._updateAppDisplayVisibility.bind(controls);
+            controls._updateAppDisplayVisibility = () => {
+                if (controls._appDisplay)
+                    controls._appDisplay.visible = false;
+            };
+            if (controls._appDisplay)
+                controls._appDisplay.visible = false;
+        }
+
+        if (controls._stateAdjustment && this._origAdjustmentUpper === undefined) {
+            this._origAdjustmentUpper = controls._stateAdjustment.upper;
+            controls._stateAdjustment.upper = OverviewControls.ControlsState.WINDOW_PICKER;
+        }
+    }
+
+    _restoreOverviewControls() {
+        const controls = Main.overview._overview?.controls;
+        if (!controls)
+            return;
+
+        if (this._origOnShowAppsButtonToggled) {
+            controls._onShowAppsButtonToggled = this._origOnShowAppsButtonToggled;
+            this._origOnShowAppsButtonToggled = null;
+        }
+
+        if (this._origToggleAppsPage) {
+            controls._toggleAppsPage = this._origToggleAppsPage;
+            this._origToggleAppsPage = null;
+        }
+
+        if (this._origShiftState) {
+            controls._shiftState = this._origShiftState;
+            this._origShiftState = null;
+        }
+
+        if (this._origGestureBegin) {
+            controls.gestureBegin = this._origGestureBegin;
+            this._origGestureBegin = null;
+        }
+
+        if (this._origUpdateAppDisplayVisibility) {
+            controls._updateAppDisplayVisibility = this._origUpdateAppDisplayVisibility;
+            this._origUpdateAppDisplayVisibility = null;
+        }
+
+        if (this._origAdjustmentUpper !== undefined && controls._stateAdjustment) {
+            controls._stateAdjustment.upper = this._origAdjustmentUpper;
+            this._origAdjustmentUpper = undefined;
+        }
+    }
+
+    // ==========================================
+    // Désactivation propre de l'extension
+    // ==========================================
+
+    disable() {
+        if (this._replaceGnomeAppMenu)
+            this._disableGnomeAppMenuReplacement();
+
+        this._restoreOverviewToggle();
+        this._restoreNativeDash();
+
+        global.display.disconnectObject(this);
+        Main.overview.disconnectObject(this);
+        Main.layoutManager.disconnectObject(this);
+
+        if (this._appLauncher) {
+            if (globalThis.arreraAppMenu === this._appLauncher)
+                delete globalThis.arreraAppMenu;
+            this._appLauncher.disconnectObject(this);
+            this._appLauncher.destroy();
+            this._appLauncher = null;
+        }
+
+        if (this._dock) {
+            if (globalThis.arreraDock === this._dock)
+                delete globalThis.arreraDock;
+
+            if (Main.layoutManager.uiGroup.contains(this._dock))
+                Main.layoutManager.removeChrome(this._dock);
+            else if (global.window_group.contains(this._dock))
+                global.window_group.remove_child(this._dock);
+            else if (Main.layoutManager.overviewGroup?.contains(this._dock))
+                Main.layoutManager.overviewGroup.remove_child(this._dock);
+            else if (this._dock.get_parent())
+                this._dock.get_parent().remove_child(this._dock);
+
+            this._dock.destroy();
+            this._dock = null;
+        }
+
+        if (this._topBar) {
+            this._topBar.destroy();
+            this._topBar = null;
+        }
+
+        if (this._settings) {
+            this._settings.disconnectObject(this);
+            this._settings = null;
+        }
+
+        if (globalThis.arreraDesktop === this)
+            delete globalThis.arreraDesktop;
+    }
+}

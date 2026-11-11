@@ -1,0 +1,11 @@
+build_rpm/
+output/
+*.tar.gz
+*.rpm
+schemas/gschemas.compiled
+*.compiled
+.vscode/
+.idea/
+*~
+*.swp
+.DS_Store

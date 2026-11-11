@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="arrera-desktop">
+  <schema id="org.gnome.shell.extensions.arrera-desktop" path="/org/gnome/shell/extensions/arrera-desktop/">
+
+    <!-- ========================================== -->
+    <!--  Paramètres Généraux & Thème Visuel        -->
+    <!-- ========================================== -->
+
+    <key name="theme-mode" type="s">
+      <choices>
+        <choice value="expressive"/>
+        <choice value="black-outline"/>
+        <choice value="vanilla-gnome"/>
+        <choice value="black"/>
+        <choice value="white"/>
+      </choices>
+      <default>'expressive'</default>
+      <summary>Mode du thème de couleur unifié</summary>
+      <description>Style d'application de la couleur pour le dock et le lanceur d'applications : expressive (surfaces teintées avec couleur d'accentuation GNOME), black-outline (fond noir profond avec contour d'accentuation), vanilla-gnome (style standard GNOME Shell), black (noir vanilla de la topbar GNOME) ou white (fond blanc avec éléments sombres).</description>
+    </key>
+
+    <key name="logo-color" type="s">
+      <choices>
+        <choice value="colored"/>
+        <choice value="white"/>
+        <choice value="black"/>
+      </choices>
+      <default>'colored'</default>
+      <summary>Style de couleur du logo Arrera</summary>
+      <description>Définit le style de couleur du logo Arrera (Top Bar et Dock) : 'colored' (suit l'accentuation de GNOME), 'white' ou 'black'.</description>
+    </key>
+
+    <key name="launch-custom-app" type="b">
+      <default>false</default>
+      <summary>Lancer une application au clic sur le logo</summary>
+      <description>Si activé, le clic sur le logo Arrera lance l'application spécifiée au lieu d'ouvrir les activités.</description>
+    </key>
+
+    <key name="custom-app-id" type="s">
+      <default>''</default>
+      <summary>Application personnalisée à lancer</summary>
+      <description>Identifiant de l'application (.desktop) ou commande à lancer lors du clic sur le logo Arrera.</description>
+    </key>
+
+    <!-- ========================================== -->
+    <!--  Paramètres Top Bar                        -->
+    <!-- ========================================== -->
+
+    <key name="topbar-theme" type="s">
+      <choices>
+        <choice value="vanilla"/>
+        <choice value="invisible"/>
+        <choice value="tinted-dark"/>
+        <choice value="tinted-light"/>
+      </choices>
+      <default>'vanilla'</default>
+      <summary>Thème de la barre supérieure</summary>
+      <description>Définit l'apparence visuelle de la barre supérieure : 'vanilla' (défaut GNOME), 'invisible' (transparent), 'tinted-dark' (sombre teinté) ou 'tinted-light' (clair teinté).</description>
+    </key>
+
+    <key name="invisible-elements-color" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="white"/>
+        <choice value="black"/>
+      </choices>
+      <default>'auto'</default>
+      <summary>Couleur des éléments en mode invisible</summary>
+      <description>Définit la couleur des textes, icônes et indicateurs lorsque le thème invisible est actif : 'auto' (adaptation automatique selon le fond d'écran), 'white' (forcé en blanc) ou 'black' (forcé en noir).</description>
+    </key>
+
+    <key name="appindicator-position" type="s">
+      <choices>
+        <choice value="left"/>
+        <choice value="right"/>
+      </choices>
+      <default>'right'</default>
+      <summary>Position des indicateurs d'applications (AppIndicator)</summary>
+      <description>Définit l'emplacement des icônes de la zone de notification (AppIndicator) dans la barre supérieure : 'right' (à droite, par défaut) ou 'left' (à gauche).</description>
+    </key>
+
+    <key name="hide-top-bar" type="b">
+      <default>false</default>
+      <summary>Masquer totalement la barre supérieure</summary>
+      <description>Si activé, masque tous les éléments natifs de la barre supérieure (en ne conservant qu'AppIndicator sous forme de pilule noire) et permet aux applications de s'étendre sur tout l'écran.</description>
+    </key>
+
+    <key name="keep-activities-button" type="b">
+      <default>false</default>
+      <summary>Conserver le bouton Activités de GNOME</summary>
+      <description>Si activé et que le lancement d'application personnalisée est actif, affiche le bouton natif Activités de GNOME à droite du logo Arrera.</description>
+    </key>
+
+    <!-- ========================================== -->
+    <!--  Paramètres Arrera Dock                    -->
+    <!-- ========================================== -->
+
+    <key name="autohide" type="b">
+      <default>false</default>
+      <summary>Masquage automatique du dock</summary>
+      <description>Masque automatiquement le dock quand il n'est pas survolé ou quand une fenêtre le chevauche.</description>
+    </key>
+
+    <key name="extend-on-maximize" type="b">
+      <default>true</default>
+      <summary>Étendre le dock en barre complète lors de la maximisation</summary>
+      <description>Transforme automatiquement le dock flottant en barre complète de bord à bord lorsqu'une fenêtre est maximisée sur l'écran.</description>
+    </key>
+
+    <key name="always-bar-mode" type="b">
+      <default>false</default>
+      <summary>Forcer l'affichage permanent en barre complète</summary>
+      <description>Affiche toujours le dock sous forme de barre complète de bord à bord, même lorsqu'aucune fenêtre n'est maximisée.</description>
+    </key>
+
+    <key name="bar-icons-alignment" type="s">
+      <choices>
+        <choice value="center"/>
+        <choice value="left"/>
+      </choices>
+      <default>'center'</default>
+      <summary>Alignement des icônes en mode barre complète</summary>
+      <description>Alignement des icônes d'applications lorsque le dock est en mode barre : center (centré) ou left (aligné à gauche, après le logo ou l'horloge).</description>
+    </key>
+
+    <key name="icon-size" type="s">
+      <choices>
+        <choice value="small"/>
+        <choice value="medium"/>
+        <choice value="large"/>
+      </choices>
+      <default>'medium'</default>
+      <summary>Taille des icônes du dock</summary>
+      <description>Taille des icônes d'applications dans le dock : small (32px), medium (48px) ou large (64px).</description>
+    </key>
+
+    <key name="position" type="s">
+      <choices>
+        <choice value="bottom"/>
+        <choice value="left"/>
+        <choice value="right"/>
+      </choices>
+      <default>'bottom'</default>
+      <summary>Position du dock sur l'écran</summary>
+      <description>Position du dock à l'écran : bottom (en bas), left (à gauche), right (à droite).</description>
+    </key>
+
+    <key name="show-quick-settings" type="b">
+      <default>false</default>
+      <summary>Afficher les paramètres rapides dans le dock</summary>
+      <description>Intègre les paramètres rapides (Wi-Fi, son, batterie, etc.) directement dans le dock.</description>
+    </key>
+
+    <key name="show-date-menu" type="b">
+      <default>false</default>
+      <summary>Afficher la date et l'horloge dans le dock</summary>
+      <description>Intègre la date, l'horloge et le calendrier dans le dock.</description>
+    </key>
+
+    <key name="show-activities-button" type="b">
+      <default>false</default>
+      <summary>Afficher le bouton Activités dans le dock</summary>
+      <description>Intègre le bouton Activités (avec le logo Arrera) directement dans le dock et masque le bouton de la barre supérieure.</description>
+    </key>
+
+    <key name="clock-position" type="s">
+      <choices>
+        <choice value="top"/>
+        <choice value="between-logo-and-apps"/>
+        <choice value="bottom"/>
+      </choices>
+      <default>'bottom'</default>
+      <summary>Position de l'horloge dans le dock</summary>
+      <description>Emplacement de l'horloge dans le dock : top (en haut / début, sous le logo), between-logo-and-apps (entre les boutons de contrôle et les applications) ou bottom (en bas / fin, après les applications).</description>
+    </key>
+
+    <key name="date-format" type="s">
+      <choices>
+        <choice value="default"/>
+        <choice value="uppercase-date"/>
+        <choice value="uppercase-date-year"/>
+        <choice value="uppercase-datetime"/>
+      </choices>
+      <default>'default'</default>
+      <summary>Format de la date dans le dock</summary>
+      <description>Format d'affichage de la date dans le dock : default (format GNOME standard), uppercase-date (date complète textuelle en majuscules, ex. MERCREDI 7 OCTOBRE), uppercase-date-year (date avec année, ex. MERCREDI 7 OCTOBRE 2026), uppercase-datetime (date textuelle en majuscules avec heure, ex. MERCREDI 7 OCTOBRE 10:15).</description>
+    </key>
+
+    <key name="dark-tiles" type="b">
+      <default>false</default>
+      <summary>Style en tuiles sombres (squircle)</summary>
+      <description>Donne à chaque icône d'application, au bouton Arrera, au bouton Show Apps et à l'horloge un fond sombre permanent aux coins arrondis (squircle).</description>
+    </key>
+
+    <key name="island-mode" type="b">
+      <default>false</default>
+      <summary>Mode tuiles détachées (Island mode / fond transparent)</summary>
+      <description>Rend le conteneur du dock complètement transparent (sans fond, sans bordure ni ombre), permettant aux tuiles ou icônes de flotter directement sur le bord de l'écran sous les fenêtres.</description>
+    </key>
+
+    <key name="vertical-alignment" type="s">
+      <choices>
+        <choice value="top"/>
+        <choice value="center"/>
+        <choice value="bottom"/>
+      </choices>
+      <default>'center'</default>
+      <summary>Alignement vertical du dock latéral</summary>
+      <description>Positionnement vertical du dock lorsqu'il est placé à gauche ou à droite de l'écran : top (en haut / haut à gauche ou haut à droite), center (centré verticalement) ou bottom (en bas).</description>
+    </key>
+
+    <key name="disable-overview-at-startup" type="b">
+      <default>false</default>
+      <summary>Désactiver le mode activités au démarrage de GNOME</summary>
+      <description>Empêche l'ouverture automatique de la vue Activités (Overview) lors du démarrage ou de la connexion à GNOME Shell.</description>
+    </key>
+
+    <!-- ========================================== -->
+    <!--  Paramètres Arrera App Menu                -->
+    <!-- ========================================== -->
+
+    <key name="super-key-opens-launcher" type="b">
+      <default>true</default>
+      <summary>Ouvrir le menu d'applications avec la touche Super</summary>
+      <description>Si activé, la touche Super ouvre le menu d'applications Arrera. Si désactivé, elle rétablit le comportement d'origine de GNOME (aperçu des activités).</description>
+    </key>
+
+    <key name="replace-gnome-app-menu" type="b">
+      <default>true</default>
+      <summary>Remplacer totalement le menu d'applications GNOME</summary>
+      <description>Remplace complètement la vue et grille d'applications native de GNOME (Super+A, bouton 9 points du Dash, raccourcis et gestes) par le menu d'applications Arrera.</description>
+    </key>
+
+    <key name="compact-mode" type="b">
+      <default>false</default>
+      <summary>Mode compact au-dessus du dock</summary>
+      <description>Si activé, affiche le menu sous forme de popover vertical compact au-dessus du dock Arrera (selon l'alignement des icônes) ou au centre de l'écran.</description>
+    </key>
+
+    <key name="menu-position" type="s">
+      <choices>
+        <choice value="center"/>
+        <choice value="bottom-left"/>
+        <choice value="top-left"/>
+        <choice value="top-right"/>
+      </choices>
+      <default>'center'</default>
+      <summary>Emplacement du menu d'applications</summary>
+      <description>Définit la position du menu à l'écran : 'center' (au centre), 'bottom-left' (en bas à gauche), 'top-left' (en haut à gauche) ou 'top-right' (en haut à droite).</description>
+    </key>
+
+  </schema>
+</schemalist>
