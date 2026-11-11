@@ -8,11 +8,13 @@
 ## 🎨 1. Général & Thème Visuel
 
 ### `theme-mode` (chaîne)
-* **Description** : Style d'application du thème de couleur pour le dock et le lanceur d'applications.
+* **Description** : Style d'application du thème de couleur unifié pour le dock, le lanceur d'applications et Arrera Spot.
 * **Valeurs possibles** :
   * `'expressive'` *(défaut)* : Surfaces acryliques teintées avec la couleur d'accentuation native GNOME (Material 3 Expressive).
   * `'black-outline'` : Noir profond avec bordure nette de la couleur d'accentuation.
   * `'vanilla-gnome'` : Gris sombre GNOME standard (`#38383b`).
+  * `'black'` : Noir vanilla épuré de la top bar GNOME.
+  * `'white'` : Fond blanc lumineux avec icônes et typographie sombres.
 
 ### `logo-color` (chaîne)
 * **Description** : Style de couleur du logo officiel Arrera Blue (dans la Top Bar et le Dock).
@@ -22,11 +24,12 @@
   * `'black'` : Noir monochrome.
 
 ### `launch-custom-app` (booléen)
-* **Description** : Lance une application au clic sur le logo Arrera au lieu d'ouvrir l'Overview.
+* **Description** : Lance une application au clic sur le logo Arrera au lieu d'ouvrir l'Overview des activités.
 * **Valeurs** : `true`, `false` *(défaut)*.
 
 ### `custom-app-id` (chaîne)
-* **Description** : Identifiant desktop (`.desktop`) ou commande à lancer au clic sur le logo.
+* **Description** : Identifiant du fichier `.desktop` de l'application à lancer lors du clic sur le logo Arrera (ex: `org.gnome.Nautilus.desktop`, `org.gnome.Ptyxis.desktop`, `org.mozilla.firefox.desktop`).
+* **Valeur par défaut** : `''` *(vide : ouvre la Vue Activités GNOME)*.
 
 ---
 
@@ -37,22 +40,27 @@
 * **Valeurs possibles** :
   * `'vanilla'` *(défaut)* : Style GNOME d'origine.
   * `'invisible'` : Entièrement transparente.
-  * `'tinted-dark'` : Sombre teinté.
+  * `'tinted-dark'` : Sombre teinté avec couleur d'accentuation.
   * `'tinted-light'` : Clair teinté.
 
 ### `invisible-elements-color` (chaîne)
-* **Description** : Couleur des textes/icônes en mode invisible : `'auto'` *(défaut)*, `'white'`, `'black'`.
+* **Description** : Couleur des textes, icônes et indicateurs lorsque le thème invisible est actif.
+* **Valeurs possibles** :
+  * `'auto'` *(défaut)* : Adaptation automatique selon la luminosité du fond d'écran.
+  * `'white'` : Forcé en blanc.
+  * `'black'` : Forcé en noir.
 
 ### `hide-top-bar` (booléen)
-* **Description** : Masque totalement la barre supérieure (en transférant les indicateurs et notifications vers le Control Center) et permet aux applications de s'étendre en plein écran vertical.
+* **Description** : Masque totalement la barre supérieure (en transférant les indicateurs et notifications vers le Control Center) et permet aux applications de s'étendre en plein écran vertical immersif.
 * **Valeurs** : `true`, `false` *(défaut)*.
 
 ### `keep-activities-button` (booléen)
-* **Description** : Conserve le bouton Activités natif de GNOME à droite du logo Arrera si `launch-custom-app` est activé.
+* **Description** : Automatiquement synchronisé : affiche le bouton natif Activités de GNOME (indicateur d'espaces de travail virtuels) à droite du logo Arrera dès qu'une application `.desktop` personnalisée est configurée.
 * **Valeurs** : `true`, `false` *(défaut)*.
 
 ### `appindicator-position` (chaîne)
-* **Description** : Emplacement des icônes de la zone de notification : `'right'` *(défaut)* ou `'left'`.
+* **Description** : Emplacement des icônes de la zone de notification (AppIndicator) dans la barre supérieure.
+* **Valeurs possibles** : `'right'` *(défaut)* ou `'left'`.
 
 ---
 
@@ -62,43 +70,56 @@
 * **Description** : Emplacement du dock à l'écran : `'bottom'` *(défaut)*, `'left'`, `'right'`.
 
 ### `autohide` (booléen)
-* **Description** : Masquage automatique intelligent quand une fenêtre chevauche le dock : `true`, `false` *(défaut)*.
+* **Description** : Masquage automatique intelligent quand une fenêtre chevauche le dock ou qu'il n'est pas survolé : `true`, `false` *(défaut)*.
 
 ### `extend-on-maximize` (booléen)
-* **Description** : S'étend en barre pleine largeur/hauteur si une fenêtre est maximisée : `true` *(défaut)*, `false`.
+* **Description** : Transforme automatiquement le dock flottant en barre complète de bord à bord lorsqu'une fenêtre est maximisée sur l'écran : `true` *(défaut)*, `false`.
 
 ### `always-bar-mode` (booléen)
-* **Description** : Force le mode barre permanente : `true`, `false` *(défaut)*.
+* **Description** : Force l'affichage permanent en barre complète de bord à bord : `true`, `false` *(défaut)*.
 
 ### `bar-icons-alignment` (chaîne)
-* **Description** : Alignement des icônes en mode barre : `'center'` *(défaut)*, `'left'`.
+* **Description** : Alignement des icônes en mode barre complète : `'center'` *(défaut)*, `'left'`.
 
 ### `icon-size` (chaîne)
-* **Description** : Taille des icônes d'apps : `'small'` (28px), `'medium'` *(défaut, 36px)*, `'large'` (48px).
+* **Description** : Taille des icônes d'applications dans le dock :
+  * `'small'` : 32px
+  * `'medium'` *(défaut)* : 48px
+  * `'large'` : 64px
 
 ### `dark-tiles` (booléen)
-* **Description** : Affiche chaque icône dans une tuile sombre arrondie permanente (squircle) : `true`, `false` *(défaut)*.
+* **Description** : Affiche chaque icône d'application, le bouton logo et l'horloge dans une tuile sombre arrondie permanente (squircle) : `true`, `false` *(défaut)*.
 
 ### `island-mode` (booléen)
 * **Description** : Active le mode tuiles détachées / fond transparent directement ancré sur le fond d'écran sous les fenêtres (Design 3) : `true`, `false` *(défaut)*.
 
 ### `vertical-alignment` (chaîne)
-* **Description** : Alignement vertical sur bord latéral : `'center'` *(défaut)*, `'top'`, `'bottom'`.
+* **Description** : Alignement vertical du dock lorsqu'il est placé sur un bord latéral (gauche ou droite) : `'center'` *(défaut)*, `'top'`, `'bottom'`.
 
 ### `show-activities-button` (booléen)
-* **Description** : Intègre le bouton Activités avec logo Arrera dans le dock et masque le bouton de la Top Bar : `true`, `false` *(défaut)*.
+* **Description** : Intègre le bouton Activités avec le logo Arrera dans le dock et masque le bouton de la Top Bar : `true`, `false` *(défaut)*.
 
 ### `show-date-menu` (booléen)
-* **Description** : Intègre la date, l'horloge et le calendrier dans le dock : `true`, `false` *(défaut)*.
+* **Description** : Intègre la date, l'horloge et le calendrier directement dans le dock : `true`, `false` *(défaut)*.
 
 ### `show-quick-settings` (booléen)
-* **Description** : Intègre les paramètres rapides (Wi-Fi, son, etc.) et le tiroir AppIndicator dans le dock : `true`, `false` *(défaut)*.
+* **Description** : Intègre les paramètres rapides (Wi-Fi, volume, batterie, etc.) et le tiroir AppIndicator dans le dock : `true`, `false` *(défaut)*.
 
 ### `clock-position` (chaîne)
-* **Description** : Position de l'horloge dans le dock : `'top'`, `'between-logo-and-apps'`, `'bottom'` *(défaut)*.
+* **Description** : Position de l'horloge dans le dock :
+  * `'top'` : En haut / début du dock.
+  * `'between-logo-and-apps'` : Entre le logo/contrôles et les applications.
+  * `'bottom'` *(défaut)* : En bas / fin du dock après les applications.
 
 ### `date-format` (chaîne)
-* **Description** : Format textuel de la date : `'default'`, `'uppercase-date'`, `'uppercase-date-year'`, `'uppercase-datetime'`.
+* **Description** : Format textuel de la date dans le dock :
+  * `'default'` *(défaut)* : Format GNOME standard.
+  * `'uppercase-date'` : Date complète textuelle en majuscules (ex: `MERCREDI 7 OCTOBRE`).
+  * `'uppercase-date-year'` : Date avec année (ex: `MERCREDI 7 OCTOBRE 2026`).
+  * `'uppercase-datetime'` : Date textuelle en majuscules avec heure (ex: `MERCREDI 7 OCTOBRE 10:15`).
+
+### `disable-overview-at-startup` (booléen)
+* **Description** : Empêche l'ouverture automatique de la vue Activités (Overview) lors du démarrage ou de la connexion à GNOME Shell : `true`, `false` *(défaut)*.
 
 ---
 
@@ -108,7 +129,72 @@
 * **Description** : Ouvre le lanceur d'applications Arrera avec la touche Super : `true` *(défaut)*, `false`.
 
 ### `replace-gnome-app-menu` (booléen)
-* **Description** : Remplace la grille native GNOME (Super+A, bouton 9-points, gestes) par Arrera App Menu : `true` *(défaut)*, `false`.
+* **Description** : Remplace complètement la vue et grille native GNOME (Super+A, bouton 9-points, gestes) par le menu Arrera : `true` *(défaut)*, `false`.
 
 ### `compact-mode` (booléen)
 * **Description** : Affiche le lanceur sous forme de popover vertical compact au-dessus du dock ou au centre : `true`, `false` *(défaut)*.
+
+### `menu-position` (chaîne)
+* **Description** : Position du menu à l'écran :
+  * `'center'` *(défaut)* : Centré.
+  * `'bottom-left'` : En bas à gauche.
+  * `'top-left'` : En haut à gauche.
+  * `'top-right'` : En haut à droite.
+
+---
+
+## 🔍 5. Arrera Spot (Barre Spotlight macOS)
+
+### `enable-arrera-spot` (booléen)
+* **Description** : Active ou désactive totalement la barre de recherche rapide Spotlight Arrera Spot : `true` *(défaut)*, `false`.
+* **Comportement** : Lorsqu'Arrera Spot est activé, la barre de recherche du App Menu lui délègue automatiquement les requêtes, et la recherche native de l'Overview GNOME est masquée pour préserver l'espace vertical aux vignettes d'espaces de travail.
+
+### `spotlight-shortcut` (tableau de chaînes `as`)
+* **Description** : Combinaisons de touches configurées pour basculer la barre de recherche Arrera Spot.
+* **Valeur par défaut** : `['<Super>space', '<Ctrl>space', '<Alt>space']`.
+
+---
+
+## 🛠️ 6. Utilisation du Script `config_desktop.sh`
+
+Le script interactif [`bash_file/config_desktop.sh`](bash_file/config_desktop.sh) permet de gérer l'intégralité de ces paramètres sans avoir à saisir manuellement des commandes `gsettings` complexes :
+
+```bash
+# Menu interactif complet
+./bash_file/config_desktop.sh
+
+# Gestion de l'action du bouton Arrera
+./bash_file/config_desktop.sh action                          # Consulter l'application configurée
+./bash_file/config_desktop.sh action overview                 # Rétablir la vue Activités GNOME
+./bash_file/config_desktop.sh action org.gnome.Nautilus.desktop # Lancer Fichiers au clic
+./bash_file/config_desktop.sh action list                     # Lister toutes les apps installées
+
+# Presets officiels
+./bash_file/config_desktop.sh preset 1   # Design 1 : Bureau Moderne
+./bash_file/config_desktop.sh preset 2   # Design 2 : Barre Unique
+./bash_file/config_desktop.sh preset 3   # Design 3 : Island Mode
+
+# Import / Export de saveurs (.txt)
+./bash_file/config_desktop.sh export ma_saveur.txt
+./bash_file/config_desktop.sh import ./saveur/default_saveur.txt
+
+# Liste et consultation directe
+./bash_file/config_desktop.sh list
+./bash_file/config_desktop.sh get theme-mode
+./bash_file/config_desktop.sh set theme-mode expressive
+./bash_file/config_desktop.sh reset
+```
+
+---
+
+## 🌟 7. Saveurs Officielles Préconfigurées (`saveur/`)
+
+Les fichiers `.txt` de saveurs situés dans le dossier [`saveur/`](saveur/) peuvent être appliqués directement avec la commande `./bash_file/config_desktop.sh import <chemin>` :
+
+* **`default_saveur.txt`** : Bureau Moderne standard (Top Bar + Dock flottant en bas + Arrera Spot activé).
+* **`default_no_spotlight.txt`** : Bureau Moderne sans la barre Arrera Spot.
+* **`nextstep_spotlight_saveur.txt`** : Style NeXTSTEP (Island mode vertical à droite, tuiles sombres, Top Bar transparente + Arrera Spot).
+* **`nextstep_saveur.txt`** : Style NeXTSTEP sans Arrera Spot.
+* **`windows_saveur.txt`** : Barre unique inférieure de bord à bord (Top Bar masquée, horloge et contrôles dans le dock).
+* **`windows_activity.txt`** : Barre unique inférieure avec bouton Activités GNOME actif.
+
