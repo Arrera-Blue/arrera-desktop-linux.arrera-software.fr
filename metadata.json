@@ -3,14 +3,10 @@
   "description": "Environnement de bureau unifié de la distribution Arrera Blue (Dock, Top Bar et App Menu) pour GNOME Shell.",
   "uuid": "arrera-desktop@linux.arrera-software.fr",
   "shell-version": [
-    "45",
-    "46",
-    "47",
-    "48",
-    "49",
-    "50"
+    "50",
+    "51"
   ],
   "settings-schema": "org.gnome.shell.extensions.arrera-desktop",
-  "url": "https://github.com/Arrera-Blue/arrera-desktop",
-  "version": 1
+  "url": "https://github.com/Arrera-Blue/arrera-desktop-linux.arrera-software.fr",
+  "version": 2026
 }

@@ -4022,27 +4022,29 @@ export const ArreraDock = GObject.registerClass(
             const thickness = this.getPreferredThickness();
             const pos = this._position || 'bottom';
             const panelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
-            const topY = monitor.y + panelHeight;
-            const availableHeight = Math.max(0, monitor.height - panelHeight);
 
             if (pos === 'left') {
+                // Décalage du pill sous la barre supérieure pour ne pas la chevaucher
+                this._dockPill.margin_top = panelHeight;
                 if (this._autohide && this._isDockHidden) {
-                    this.set_position(monitor.x, topY);
-                    this.set_size(4, availableHeight);
+                    this.set_position(monitor.x, monitor.y);
+                    this.set_size(4, monitor.height);
                 } else {
-                    this.set_position(monitor.x, topY);
-                    this.set_size(thickness, availableHeight);
+                    this.set_position(monitor.x, monitor.y);
+                    this.set_size(thickness, monitor.height);
                 }
             } else if (pos === 'right') {
+                this._dockPill.margin_top = panelHeight;
                 if (this._autohide && this._isDockHidden) {
-                    this.set_position(monitor.x + monitor.width - 4, topY);
-                    this.set_size(4, availableHeight);
+                    this.set_position(monitor.x + monitor.width - 4, monitor.y);
+                    this.set_size(4, monitor.height);
                 } else {
-                    this.set_position(monitor.x + monitor.width - thickness, topY);
-                    this.set_size(thickness, availableHeight);
+                    this.set_position(monitor.x + monitor.width - thickness, monitor.y);
+                    this.set_size(thickness, monitor.height);
                 }
             } else {
                 // Default: bottom
+                this._dockPill.margin_top = 0;
                 if (this._autohide && this._isDockHidden) {
                     this.set_position(monitor.x, monitor.y + monitor.height - 4);
                     this.set_size(monitor.width, 4);

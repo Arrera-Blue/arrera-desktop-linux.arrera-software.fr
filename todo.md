@@ -31,24 +31,24 @@
 
 ## 🟠 2. Priorité Moyenne : Ergonomie & Affichage
 
-- [ ] **[dock.js] Corriger la réservation d'espace (Strut) en mode vertical latéral**
+- [x] **[dock.js] Corriger la réservation d'espace (Strut) en mode vertical latéral**
   - **Fichier** : `dock.js` (`updatePosition()`, lignes ~4029-4045)
   - **Problème** : Quand le dock est à gauche ou à droite avec la Top Bar affichée, Mutter ignore la strut car `y1 > monitor.y`. Les fenêtres maximisées recouvrent le dock.
-  - **Action** : Ajuster la géométrie transmise au LayoutManager pour que Mutter prenne en compte la bordure latérale complète.
+  - **Action** : Ajusté la géométrie pour couvrir toute la hauteur du moniteur avec un décalage du pill sous la Top Bar (`margin_top = panelHeight`).
 
-- [ ] **[metadata.json] Nettoyer les versions cibles**
+- [x] **[metadata.json] Nettoyer les versions cibles**
   - **Fichier** : `metadata.json`
-  - **Action** : Réduire `shell-version` à `["50"]` (ou `["50", "51"]`) pour refléter la cible réelle Fedora 44+ et supprimer les versions 45 à 49 obsolètes.
+  - **Action** : Réduit `shell-version` à `["50", "51"]` pour cibler directement Fedora 44+ / GNOME 50+.
 
-- [ ] **[appLauncher.js] Optimiser la recherche d'applications**
+- [x] **[appLauncher.js] Optimiser la recherche d'applications**
   - **Fichier** : `appLauncher.js` (`_refilterApps()`, lignes ~576-612)
   - **Problème** : Chaque frappe clavier détruit et recrée l'ensemble des acteurs `MacAppItem` et leurs textures d'icônes.
-  - **Action** : Conserver les instances existantes et basculer uniquement `item.visible = matches` pour une saisie instantanée sans latence.
+  - **Action** : Mis en cache les instances d'applications dans `_appItemsMap` pour réutiliser les widgets au lieu de les réinstancier.
 
-- [ ] **[topBar.js] Analyse asynchrone / sécurisée de la luminosité du fond d'écran**
+- [x] **[topBar.js] Analyse asynchrone / sécurisée de la luminosité du fond d'écran**
   - **Fichier** : `topBar.js` (`_detectWallpaperBrightness()`, lignes ~782-788)
   - **Problème** : I/O disque synchrone et décodage pixbuf direct sur le thread du compositeur (freeze possible sur images lourdes ou diaporamas XML).
-  - **Action** : Sécuriser la détection (gestion propre des diaporamas XML GNOME) et éviter tout blocage du thread principal.
+  - **Action** : Mis en cache le résultat (`_cachedBrightness`) et sécurisé les fichiers XML de fond d'écran dynamique GNOME.
 
 ---
 

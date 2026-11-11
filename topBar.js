@@ -538,6 +538,7 @@ export class ArreraTopBar {
         this._sharingCard = null;
         this._recordingCard = null;
         this._menuOpenSignalId = null;
+        this._cachedBrightness = null;
 
         // Écoute des réglages de fond d'écran et d'apparence GNOME
         this._bgSettings = new Gio.Settings({
@@ -758,12 +759,16 @@ export class ArreraTopBar {
     }
 
     _onWallpaperChanged() {
+        this._cachedBrightness = null;
         if (this._getTheme() === 'invisible') {
             this._applyTheme();
         }
     }
 
     _detectWallpaperBrightness() {
+        if (this._cachedBrightness)
+            return this._cachedBrightness;
+
         try {
             if (!this._bgSettings)
                 return 'white';
@@ -777,17 +782,23 @@ export class ArreraTopBar {
                 uri = this._bgSettings.get_string('picture-uri');
 
             if (!uri || !uri.startsWith('file://'))
-                return 'white';
+                return isDark ? 'white' : 'black';
 
             const file = Gio.File.new_for_uri(uri);
             const path = file.get_path();
             if (!path || !file.query_exists(null))
-                return 'white';
+                return isDark ? 'white' : 'black';
+
+            // Sécurité : si c'est un diaporama XML dynamique GNOME, éviter le crash pixbuf
+            if (path.endsWith('.xml')) {
+                this._cachedBrightness = isDark ? 'white' : 'black';
+                return this._cachedBrightness;
+            }
 
             // Charge uniquement une vignette ultra-légère (64x16) pour analyser la barre supérieure
             const pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 64, 16, false);
             if (!pixbuf)
-                return 'white';
+                return isDark ? 'white' : 'black';
 
             const pixels = pixbuf.get_pixels();
             const nChannels = pixbuf.get_n_channels();
@@ -810,11 +821,11 @@ export class ArreraTopBar {
             }
 
             if (count === 0)
-                return 'white';
+                return isDark ? 'white' : 'black';
 
             const avgLuminance = totalLuminance / count;
-            // Si la moyenne est claire (>= 130 sur 255), on privilégie des éléments noirs
-            return avgLuminance >= 130 ? 'black' : 'white';
+            this._cachedBrightness = avgLuminance >= 130 ? 'black' : 'white';
+            return this._cachedBrightness;
         } catch (e) {
             console.warn(`[ArreraTopBar] Erreur lors de la détection de luminosité du fond d'écran: ${e}`);
             return 'white';
