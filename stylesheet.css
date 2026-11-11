@@ -2877,6 +2877,19 @@
     box-shadow: 0 0 0 2px st-transparentize(-st-accent-color, 0.60);
 }
 
+.mac-launcher-search-entry.is-spotlight-bar {
+    cursor: pointer;
+}
+
+.mac-launcher-search-entry.is-spotlight-bar:hover {
+    background-color: rgba(255, 255, 255, 0.13);
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+.mac-launcher-title-icon {
+    cursor: pointer;
+}
+
 /* Header close button */
 .mac-launcher-close-btn {
     background-color: rgba(255, 255, 255, 0.08);
@@ -3659,6 +3672,11 @@
     border: 1px solid rgba(0, 0, 0, 0.35) !important;
     box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.10) !important;
     caret-color: #1a1a1e !important;
+}
+
+.theme-white .mac-launcher-search-entry.is-spotlight-bar:hover {
+    background-color: rgba(0, 0, 0, 0.09) !important;
+    border-color: rgba(0, 0, 0, 0.20) !important;
 }
 
 .theme-white .mac-launcher-close-btn {

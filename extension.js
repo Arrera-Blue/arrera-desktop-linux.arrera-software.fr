@@ -157,6 +157,7 @@ export default class ArreraDesktopExtension extends Extension {
                             this._setupArreraSpot();
                         else
                             this._cleanupArreraSpot();
+                        this._appLauncher?.syncArreraSpotMode?.();
                     }
                 },
                 'changed::spotlight-shortcut', () => {
@@ -218,6 +219,8 @@ export default class ArreraDesktopExtension extends Extension {
     openAppLauncher(appId = null) {
         if (Main.overview.visible)
             Main.overview.hide();
+        if (this._arreraSpot?.isOpen)
+            this._arreraSpot.close();
         this._appLauncher?.open(appId);
     }
 
@@ -234,6 +237,18 @@ export default class ArreraDesktopExtension extends Extension {
 
     get arreraSpot() {
         return this._arreraSpot;
+    }
+
+    get isArreraSpotEnabled() {
+        return (this._settings?.get_boolean('enable-arrera-spot') ?? true) && !!this._arreraSpot;
+    }
+
+    openArreraSpot(initialQuery = '') {
+        if (!this.isArreraSpotEnabled)
+            return;
+        if (this._appLauncher?.isOpen)
+            this._appLauncher.close(true);
+        this._arreraSpot?.open(initialQuery);
     }
 
     toggleArreraSpot() {

@@ -720,12 +720,26 @@ export const ArreraSpot = GObject.registerClass({
         return this._onKeyPress(event);
     }
 
-    open() {
+    open(initialQuery = '') {
         if (Main.overview.visible)
             Main.overview.hide();
 
-        if (this._isOpen)
+        if (this._extension?.isAppLauncherOpen)
+            this._extension.closeAppLauncher();
+        else if (this._extension?._appLauncher?.isOpen)
+            this._extension._appLauncher.close(true);
+
+        const query = typeof initialQuery === 'string' ? initialQuery : '';
+
+        if (this._isOpen) {
+            if (query.length > 0) {
+                this._searchEntry.set_text(query);
+                this._searchEntry.clutter_text.set_cursor_position(-1);
+                this._searchEntry.clutter_text.set_selection(-1, -1);
+                this._onSearchChanged();
+            }
             return;
+        }
 
         this._updateGeometry();
         this.syncThemeMode();
@@ -756,9 +770,17 @@ export const ArreraSpot = GObject.registerClass({
         });
 
         this._isOpen = true;
-        this._searchEntry.set_text('');
-        this._clearResults();
-        this._scrollView.visible = false;
+
+        this._searchEntry.set_text(query);
+        if (query.trim().length > 0) {
+            this._searchEntry.clutter_text.set_cursor_position(-1);
+            this._searchEntry.clutter_text.set_selection(-1, -1);
+            this._onSearchChanged();
+        } else {
+            this._clearResults();
+            this._scrollView.visible = false;
+            this._footerBox.visible = false;
+        }
         this._searchEntry.grab_key_focus();
 
         this.emit('opened');
@@ -804,11 +826,11 @@ export const ArreraSpot = GObject.registerClass({
         });
     }
 
-    toggle() {
+    toggle(initialQuery = '') {
         if (this._isOpen)
             this.close();
         else
-            this.open();
+            this.open(initialQuery);
     }
 
     destroy() {

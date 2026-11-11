@@ -318,8 +318,18 @@ export const AppLauncher = GObject.registerClass({
 
         Main.overview.connectObject('showing', () => this.close(), this);
 
+        // Listen for Arrera Spot changes
+        if (this._extension?.settings?.settings_schema?.has_key('enable-arrera-spot')) {
+            this._extension.settings.connectObject('changed::enable-arrera-spot', () => {
+                this.syncArreraSpotMode();
+            }, this);
+        }
+
         // Synchronize theme mode (expressive, black-outline, vanilla-gnome, black, white)
         this.syncThemeMode();
+
+        // Synchronize Arrera Spot mode (spotlight integration vs classic local app filter)
+        this.syncArreraSpotMode();
 
         // Initial geometry calculation
         this._updateGeometry();
@@ -436,6 +446,33 @@ export const AppLauncher = GObject.registerClass({
         this._updateGeometry();
     }
 
+    get isArreraSpotActive() {
+        if (!this._extension)
+            return false;
+        if (typeof this._extension.isArreraSpotEnabled === 'boolean')
+            return this._extension.isArreraSpotEnabled;
+        return (this._extension.settings?.get_boolean('enable-arrera-spot') ?? true) && !!this._extension.arreraSpot;
+    }
+
+    syncArreraSpotMode() {
+        const spotActive = this.isArreraSpotActive;
+        if (spotActive) {
+            if (this._headerIcon)
+                this._headerIcon.icon_name = 'edit-find-symbolic';
+            if (this._searchEntry) {
+                this._searchEntry.hint_text = 'Recherche';
+                this._searchEntry.add_style_class_name('is-spotlight-bar');
+            }
+        } else {
+            if (this._headerIcon)
+                this._headerIcon.icon_name = 'view-app-grid-symbolic';
+            if (this._searchEntry) {
+                this._searchEntry.hint_text = 'Applications';
+                this._searchEntry.remove_style_class_name('is-spotlight-bar');
+            }
+        }
+    }
+
     _buildHeader() {
         const header = new St.BoxLayout({
             style_class: 'mac-launcher-header',
@@ -444,22 +481,60 @@ export const AppLauncher = GObject.registerClass({
         });
         this._window.add_child(header);
 
-        // Applications icon
-        const appIcon = new St.Icon({
-            icon_name: 'view-app-grid-symbolic',
+        // Header icon (Applications or Search)
+        this._headerIcon = new St.Icon({
+            icon_name: this.isArreraSpotActive ? 'edit-find-symbolic' : 'view-app-grid-symbolic',
             icon_size: 20,
             style_class: 'mac-launcher-title-icon',
+            reactive: true,
         });
-        header.add_child(appIcon);
+        this._headerIcon.connect('button-press-event', () => {
+            if (this.isArreraSpotActive) {
+                this.close(true);
+                this._extension?.arreraSpot?.open();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+        header.add_child(this._headerIcon);
 
         // Search Entry
         this._searchEntry = new St.Entry({
             style_class: 'mac-launcher-search-entry',
-            hint_text: 'Applications',
+            hint_text: this.isArreraSpotActive ? 'Recherche' : 'Applications',
             can_focus: true,
             x_expand: true,
+            track_hover: true,
         });
-        this._searchEntry.clutter_text.connect('text-changed', () => this._refilterApps());
+
+        if (this.isArreraSpotActive)
+            this._searchEntry.add_style_class_name('is-spotlight-bar');
+
+        const onSearchEntryClicked = () => {
+            if (this.isArreraSpotActive) {
+                this.close(true);
+                this._extension?.arreraSpot?.open();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        };
+
+        this._searchEntry.connect('button-press-event', onSearchEntryClicked);
+        this._searchEntry.clutter_text.connect('button-press-event', onSearchEntryClicked);
+
+        this._searchEntry.clutter_text.connect('text-changed', () => {
+            const text = this._searchEntry.get_text();
+            if (this.isArreraSpotActive) {
+                if (text.length > 0) {
+                    this._searchEntry.set_text('');
+                    this.close(true);
+                    this._extension?.arreraSpot?.open(text);
+                }
+                return;
+            }
+            this._refilterApps();
+        });
+
         this._searchEntry.clutter_text.connect('key-press-event', (_actor, event) => {
             const symbol = event.get_key_symbol();
             if (symbol === Clutter.KEY_Escape) {
@@ -474,6 +549,15 @@ export const AppLauncher = GObject.registerClass({
                 return Clutter.EVENT_STOP;
             }
             if (symbol === Clutter.KEY_Return || symbol === Clutter.KEY_KP_Enter || symbol === Clutter.KEY_ISO_Enter) {
+                if (this.isArreraSpotActive) {
+                    const text = this._searchEntry.get_text();
+                    if (text.length > 0) {
+                        this._searchEntry.set_text('');
+                        this.close(true);
+                        this._extension?.arreraSpot?.open(text);
+                        return Clutter.EVENT_STOP;
+                    }
+                }
                 this._launchFirstApp();
                 return Clutter.EVENT_STOP;
             }
@@ -736,6 +820,11 @@ export const AppLauncher = GObject.registerClass({
         if (Main.overview.visible)
             Main.overview.hide();
 
+        if (this._extension?._arreraSpot?.isOpen)
+            this._extension._arreraSpot.close();
+
+        this.syncArreraSpotMode();
+
         const compact = this._extension?.compactMode ?? false;
         if (this._compactMode !== compact) {
             this._compactMode = compact;
@@ -838,7 +927,7 @@ export const AppLauncher = GObject.registerClass({
         this.emit('opened');
     }
 
-    close() {
+    close(skipFocusRestore = false) {
         if (!this._isOpen)
             return;
 
@@ -850,14 +939,17 @@ export const AppLauncher = GObject.registerClass({
         this._isOpen = false;
 
         // Restore previous keyboard focus
-        if (this._prevKeyFocus && !this._prevKeyFocus.is_finalized?.()) {
-            try {
-                this._prevKeyFocus.grab_key_focus();
-            } catch (_e) {
-                // Previous focus actor may have been destroyed
+        const isArreraSpotOpening = skipFocusRestore || !!this._extension?._arreraSpot?.isOpen;
+        if (!isArreraSpotOpening) {
+            if (this._prevKeyFocus && !this._prevKeyFocus.is_finalized?.()) {
+                try {
+                    this._prevKeyFocus.grab_key_focus();
+                } catch (_e) {
+                    // Previous focus actor may have been destroyed
+                }
+            } else {
+                global.stage.set_key_focus(null);
             }
-        } else {
-            global.stage.set_key_focus(null);
         }
         this._prevKeyFocus = null;
 
