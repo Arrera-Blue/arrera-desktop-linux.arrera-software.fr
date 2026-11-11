@@ -1,0 +1,43 @@
+# ==============================================================================
+# Saveur Arrera Desktop (Exporté le 2026-11-11 18:02:54)
+# Schéma : org.gnome.shell.extensions.arrera-desktop
+# ==============================================================================
+
+[general]
+theme-mode=expressive
+logo-color=colored
+launch-custom-app=false
+custom-app-id=
+
+[top-bar]
+topbar-theme=vanilla
+invisible-elements-color=auto
+appindicator-position=right
+hide-top-bar=true
+keep-activities-button=false
+
+[dock]
+position=bottom
+autohide=false
+extend-on-maximize=false
+always-bar-mode=true
+bar-icons-alignment=left
+icon-size=medium
+dark-tiles=false
+island-mode=false
+vertical-alignment=center
+show-activities-button=false
+show-date-menu=true
+show-quick-settings=true
+clock-position=bottom
+date-format=default
+disable-overview-at-startup=false
+
+[app-launcher]
+super-key-opens-launcher=true
+replace-gnome-app-menu=true
+compact-mode=true
+menu-position=bottom-left
+
+[arrera-spot]
+enable-arrera-spot=false
