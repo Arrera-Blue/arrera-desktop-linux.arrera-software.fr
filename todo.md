@@ -1,0 +1,65 @@
+# TODO - Arrera Desktop (GNOME 50 / Fedora 44+)
+
+> **Cible** : GNOME Shell 50+ exclusivement (Fedora 44 minimum).  
+> Pas de rétrocompatibilité requise avec GNOME 45-47 : utilisation native des API modernes (Clutter Gestures, modern ESM).
+
+---
+
+## 🔴 1. Priorité Haute : Bugs Bloquants & Comportement Critique
+
+- [ ] **[extension.js] Corriger l'inversion d'assignation dans `_restoreOverviewControls`**
+  - **Fichier** : `extension.js` (ligne ~620)
+  - **Problème** : `this._origAdjustmentUpper = controls._stateAdjustment.upper;` écrase la sauvegarde au lieu de restaurer la valeur d'origine.
+  - **Action** : Rétablir `controls._stateAdjustment.upper = this._origAdjustmentUpper;` pour ne pas casser la grille d'applications native lors de la désactivation.
+
+- [ ] **[dock.js] Éliminer le triple déclenchement du menu clic-droit**
+  - **Fichier** : `dock.js` (`DockAppIcon`, lignes ~129-142 et 161)
+  - **Problème** : `button-press-event`, `rightClickGesture` et `vfunc_clicked` interceptent tous le clic secondaire et appellent `popupMenu()`, provoquant l'ouverture puis la fermeture instantanée du menu.
+  - **Action** : Unifier la gestion du clic droit via le geste natif GNOME 50 (`Clutter.ClickGesture` dédié) et bloquer les doublons d'événements.
+
+- [ ] **[dock.js] Corriger la fuite mémoire des menus contextuels d'icônes**
+  - **Fichier** : `dock.js` (`DockAppIcon.destroy()`, ligne ~504)
+  - **Problème** : `this._menu` (`AppMenu`) ajouté à `Main.uiGroup` n'est jamais détruit lorsque l'icône est détruite (changement de favoris, fermeture d'app).
+  - **Action** : Ajouter la fermeture et la destruction propre de `this._menu` et le retrait de `Main.uiGroup` dans `destroy()`.
+
+- [ ] **[dock.js / extension.js] Résoudre le "trou noir" dans l'Overview**
+  - **Fichiers** : `extension.js` (ligne ~324) et `dock.js` (lignes ~2833-2843)
+  - **Problème** : Le Dash natif est forcé invisible avec une hauteur réservée de 72px, tandis que le Dock Arrera s'estompe jusqu'à `opacity = 0` dans le sélecteur de fenêtres (`val = 1`). L'utilisateur n'a plus aucun dock dans l'aperçu.
+  - **Action** : Aligner la logique d'affichage du dock Arrera dans l'Overview pour qu'il prenne véritablement la place du Dash natif de façon visible et fluide.
+
+---
+
+## 🟠 2. Priorité Moyenne : Ergonomie & Affichage
+
+- [ ] **[dock.js] Corriger la réservation d'espace (Strut) en mode vertical latéral**
+  - **Fichier** : `dock.js` (`updatePosition()`, lignes ~4029-4045)
+  - **Problème** : Quand le dock est à gauche ou à droite avec la Top Bar affichée, Mutter ignore la strut car `y1 > monitor.y`. Les fenêtres maximisées recouvrent le dock.
+  - **Action** : Ajuster la géométrie transmise au LayoutManager pour que Mutter prenne en compte la bordure latérale complète.
+
+- [ ] **[metadata.json] Nettoyer les versions cibles**
+  - **Fichier** : `metadata.json`
+  - **Action** : Réduire `shell-version` à `["50"]` (ou `["50", "51"]`) pour refléter la cible réelle Fedora 44+ et supprimer les versions 45 à 49 obsolètes.
+
+- [ ] **[appLauncher.js] Optimiser la recherche d'applications**
+  - **Fichier** : `appLauncher.js` (`_refilterApps()`, lignes ~576-612)
+  - **Problème** : Chaque frappe clavier détruit et recrée l'ensemble des acteurs `MacAppItem` et leurs textures d'icônes.
+  - **Action** : Conserver les instances existantes et basculer uniquement `item.visible = matches` pour une saisie instantanée sans latence.
+
+- [ ] **[topBar.js] Analyse asynchrone / sécurisée de la luminosité du fond d'écran**
+  - **Fichier** : `topBar.js` (`_detectWallpaperBrightness()`, lignes ~782-788)
+  - **Problème** : I/O disque synchrone et décodage pixbuf direct sur le thread du compositeur (freeze possible sur images lourdes ou diaporamas XML).
+  - **Action** : Sécuriser la détection (gestion propre des diaporamas XML GNOME) et éviter tout blocage du thread principal.
+
+---
+
+## 🔵 3. Priorité Basse : Scripts & Finitions
+
+- [ ] **[bash_file] Mettre à jour `flavor_builder.sh` et `switch_flavor.sh`**
+  - **Fichiers** : `bash_file/flavor_builder.sh` et `bash_file/switch_flavor.sh`
+  - **Action** : Remplacer les 3 anciens ID de schéma (`org.gnome.shell.extensions.dock`, `top-bar`, `app-menu`) par le schéma unique `org.gnome.shell.extensions.arrera-desktop`.
+
+- [ ] **[bash_file] Corriger la coquille de nommage**
+  - **Action** : Renommer `bash_file/lauch_dev.sh` en `bash_file/launch_dev.sh`.
+
+- [ ] **[prefs.js] Optionnel : Créer une page de paramètres native Adw/GTK4**
+  - **Action** : Ajouter un `prefs.js` moderne permettant de configurer l'extension directement depuis l'application GNOME Extensions / Extension Manager.
