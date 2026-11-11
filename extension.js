@@ -116,6 +116,9 @@ export default class ArreraDesktopExtension extends Extension {
         // Masquage permanent de la barre de recherche native GNOME de l'overview
         this._hideNativeSearchEntry();
 
+        // Affichage permanent des vignettes d'espaces de travail en haut de l'overview
+        this._forceAlwaysShowWorkspacesThumbnails();
+
         // Remplacement de la touche Super / Aperçu
         this._patchOverviewToggle();
 
@@ -670,6 +673,101 @@ export default class ArreraDesktopExtension extends Extension {
     }
 
     // ==========================================
+    // Affichage permanent des vignettes d'espaces de travail (Workspaces Thumbnails)
+    // ==========================================
+
+    _forceAlwaysShowWorkspacesThumbnails() {
+        const controls = Main.overview._overview?.controls || Main.overview._overview?._controls;
+        if (!controls) {
+            if (!this._overviewWaitingThumbnailsHandler) {
+                this._overviewWaitingThumbnailsHandler = Main.overview.connect('showing', () => {
+                    Main.overview.disconnect(this._overviewWaitingThumbnailsHandler);
+                    this._overviewWaitingThumbnailsHandler = 0;
+                    this._forceAlwaysShowWorkspacesThumbnails();
+                });
+            }
+            return;
+        }
+
+        const thumbnailsBox = controls._thumbnailsBox;
+        if (!thumbnailsBox)
+            return;
+
+        if (!this._origThumbnailsBoxUpdateShouldShow) {
+            this._origThumbnailsBoxUpdateShouldShow = thumbnailsBox._updateShouldShow.bind(thumbnailsBox);
+
+            const proto = Object.getPrototypeOf(thumbnailsBox);
+            const desc = Object.getOwnPropertyDescriptor(proto, 'shouldShow') ||
+                         Object.getOwnPropertyDescriptor(thumbnailsBox, 'shouldShow');
+            this._origThumbnailsBoxShouldShowDesc = desc;
+        }
+
+        thumbnailsBox._updateShouldShow = () => {
+            if (thumbnailsBox._shouldShow === true)
+                return;
+            thumbnailsBox._shouldShow = true;
+            thumbnailsBox.notify('should-show');
+        };
+
+        Object.defineProperty(thumbnailsBox, 'shouldShow', {
+            get: () => true,
+            configurable: true,
+        });
+
+        thumbnailsBox._shouldShow = true;
+        thumbnailsBox.visible = true;
+        thumbnailsBox.expandFraction = 1.0;
+        thumbnailsBox.opacity = 255;
+
+        if (!this._thumbnailsOverviewShowingHandler) {
+            this._thumbnailsOverviewShowingHandler = Main.overview.connect('showing', () => {
+                thumbnailsBox._shouldShow = true;
+                thumbnailsBox.visible = true;
+                thumbnailsBox.expandFraction = 1.0;
+                thumbnailsBox.opacity = 255;
+                controls._updateThumbnailsBox?.(false);
+            });
+        }
+
+        controls._updateThumbnailsBox?.(false);
+        controls.queue_relayout();
+    }
+
+    _restoreWorkspacesThumbnails() {
+        if (this._overviewWaitingThumbnailsHandler) {
+            Main.overview.disconnect(this._overviewWaitingThumbnailsHandler);
+            this._overviewWaitingThumbnailsHandler = 0;
+        }
+
+        const controls = Main.overview._overview?.controls || Main.overview._overview?._controls;
+        if (!controls?._thumbnailsBox)
+            return;
+
+        const thumbnailsBox = controls._thumbnailsBox;
+
+        if (this._origThumbnailsBoxUpdateShouldShow) {
+            thumbnailsBox._updateShouldShow = this._origThumbnailsBoxUpdateShouldShow;
+            this._origThumbnailsBoxUpdateShouldShow = null;
+        }
+
+        if (this._origThumbnailsBoxShouldShowDesc) {
+            Object.defineProperty(thumbnailsBox, 'shouldShow', this._origThumbnailsBoxShouldShowDesc);
+            this._origThumbnailsBoxShouldShowDesc = null;
+        } else {
+            delete thumbnailsBox.shouldShow;
+        }
+
+        if (this._thumbnailsOverviewShowingHandler) {
+            Main.overview.disconnect(this._thumbnailsOverviewShowingHandler);
+            this._thumbnailsOverviewShowingHandler = 0;
+        }
+
+        thumbnailsBox._updateShouldShow?.();
+        controls._updateThumbnailsBox?.(false);
+        controls.queue_relayout();
+    }
+
+    // ==========================================
     // Gestion de la touche Super et de l'Overview
     // ==========================================
 
@@ -949,6 +1047,7 @@ export default class ArreraDesktopExtension extends Extension {
         this._restoreOverviewToggle();
         this._restoreNativeDash();
         this._restoreNativeSearchEntry();
+        this._restoreWorkspacesThumbnails();
 
         global.display.disconnectObject(this);
         Main.overview.disconnectObject(this);
