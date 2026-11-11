@@ -1,12 +1,26 @@
 #!/bin/bash
 # ==============================================================================
-# config_desktop.sh - Configuration interactive pour Arrera Desktop
-# Permet de basculer en 1 clic entre les 3 designs ou de régler chaque option.
+# config_desktop.sh - Gestionnaire de Configuration & Saveurs pour Arrera Desktop
+# Distribution Arrera Blue Linux - GNOME 50+
+#
+# Utilisation :
+#   ./config_desktop.sh                     -> Menu interactif complet
+#   ./config_desktop.sh list                -> Lister toutes les options et valeurs
+#   ./config_desktop.sh get <clé>           -> Lire la valeur d'une option
+#   ./config_desktop.sh set <clé> <valeur>  -> Modifier une option
+#   ./config_desktop.sh preset <1|2|3>      -> Appliquer un preset officiel
+#   ./config_desktop.sh export <fichier>    -> Exporter la configuration en .txt
+#   ./config_desktop.sh import <fichier>    -> Charger une saveur depuis un .txt
+#   ./config_desktop.sh reset               -> Réinitialiser les paramètres par défaut
 # ==============================================================================
+
+set -e
 
 SCHEMA="org.gnome.shell.extensions.arrera-desktop"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Détection et compilation locale des schémas si nécessaire
+SCHEMAS_DIR=""
 if [ -d "$SCRIPT_DIR/schemas" ]; then
     SCHEMAS_DIR="$SCRIPT_DIR/schemas"
 elif [ -d "$SCRIPT_DIR/../schemas" ]; then
@@ -17,6 +31,7 @@ if [ -n "$SCHEMAS_DIR" ] && [ -d "$SCHEMAS_DIR" ]; then
     glib-compile-schemas "$SCHEMAS_DIR" 2>/dev/null || true
 fi
 
+# Choix de la commande GSettings (avec schemadir si le schéma n'est pas encore installé dans le système)
 if ! gsettings list-schemas 2>/dev/null | grep -qx "$SCHEMA"; then
     if [ -n "$SCHEMAS_DIR" ] && [ -d "$SCHEMAS_DIR" ]; then
         GSETTINGS_CMD="gsettings --schemadir $SCHEMAS_DIR"
@@ -27,274 +42,596 @@ else
     GSETTINGS_CMD="gsettings"
 fi
 
-apply_preset_design1() {
-    echo ""
-    echo "==> Application du Design 1 : Bureau Moderne (Top Bar en haut + Dock flottant en bas)..."
-    $GSETTINGS_CMD set $SCHEMA hide-top-bar false
-    $GSETTINGS_CMD set $SCHEMA topbar-theme "vanilla"
-    $GSETTINGS_CMD set $SCHEMA position "bottom"
-    $GSETTINGS_CMD set $SCHEMA autohide false
-    $GSETTINGS_CMD set $SCHEMA extend-on-maximize true
-    $GSETTINGS_CMD set $SCHEMA always-bar-mode false
-    $GSETTINGS_CMD set $SCHEMA bar-icons-alignment "center"
-    $GSETTINGS_CMD set $SCHEMA dark-tiles false
-    $GSETTINGS_CMD set $SCHEMA island-mode false
-    $GSETTINGS_CMD set $SCHEMA show-quick-settings false
-    $GSETTINGS_CMD set $SCHEMA show-date-menu false
-    $GSETTINGS_CMD set $SCHEMA show-activities-button false
-    $GSETTINGS_CMD set $SCHEMA compact-mode false
-    $GSETTINGS_CMD set $SCHEMA menu-position "center"
-    echo "✅ Design 1 appliqué !"
-    sleep 1.5
+# Couleurs du terminal
+GREEN="\033[0;32m"
+BLUE="\033[0;34m"
+CYAN="\033[0;36m"
+YELLOW="\033[1;33m"
+RED="\033[0;31m"
+MAGENTA="\033[0;35m"
+BOLD="\033[1m"
+RESET="\033[0m"
+
+# ------------------------------------------------------------------------------
+# FONCTIONS UTILITAIRES GSETTINGS
+# ------------------------------------------------------------------------------
+
+get_val() {
+    local key="$1"
+    local raw
+    raw=$($GSETTINGS_CMD get "$SCHEMA" "$key" 2>/dev/null || echo "null")
+    # Nettoyer les quotes simples entourant les chaînes pour l'affichage
+    echo "$raw" | sed -e "s/^'//" -e "s/'$//"
 }
 
-apply_preset_design2() {
-    echo ""
-    echo "==> Application du Design 2 : Barre Unique Inférieure..."
-    $GSETTINGS_CMD set $SCHEMA hide-top-bar true
-    $GSETTINGS_CMD set $SCHEMA position "bottom"
-    $GSETTINGS_CMD set $SCHEMA autohide false
-    $GSETTINGS_CMD set $SCHEMA extend-on-maximize true
-    $GSETTINGS_CMD set $SCHEMA always-bar-mode true
-    $GSETTINGS_CMD set $SCHEMA bar-icons-alignment "left"
-    $GSETTINGS_CMD set $SCHEMA dark-tiles true
-    $GSETTINGS_CMD set $SCHEMA island-mode false
-    $GSETTINGS_CMD set $SCHEMA show-activities-button true
-    $GSETTINGS_CMD set $SCHEMA show-date-menu true
-    $GSETTINGS_CMD set $SCHEMA show-quick-settings true
-    $GSETTINGS_CMD set $SCHEMA clock-position "bottom"
-    $GSETTINGS_CMD set $SCHEMA date-format "uppercase-datetime"
-    $GSETTINGS_CMD set $SCHEMA compact-mode true
-    $GSETTINGS_CMD set $SCHEMA menu-position "bottom-left"
-    echo "✅ Design 2 appliqué !"
-    sleep 1.5
+set_val() {
+    local key="$1"
+    local val="$2"
+
+    # Détection si c'est un booléen ou une chaîne
+    if [ "$val" = "true" ] || [ "$val" = "false" ]; then
+        $GSETTINGS_CMD set "$SCHEMA" "$key" "$val"
+    else
+        $GSETTINGS_CMD set "$SCHEMA" "$key" "'$val'"
+    fi
 }
 
-apply_preset_design3() {
-    echo ""
-    echo "==> Application du Design 3 : Barre Latérale Droite en Tuiles Décrochées (Island Mode)..."
-    $GSETTINGS_CMD set $SCHEMA hide-top-bar true
-    $GSETTINGS_CMD set $SCHEMA position "right"
-    $GSETTINGS_CMD set $SCHEMA vertical-alignment "top"
-    $GSETTINGS_CMD set $SCHEMA autohide false
-    $GSETTINGS_CMD set $SCHEMA extend-on-maximize false
-    $GSETTINGS_CMD set $SCHEMA always-bar-mode false
-    $GSETTINGS_CMD set $SCHEMA island-mode true
-    $GSETTINGS_CMD set $SCHEMA dark-tiles true
-    $GSETTINGS_CMD set $SCHEMA show-activities-button true
-    $GSETTINGS_CMD set $SCHEMA show-date-menu true
-    $GSETTINGS_CMD set $SCHEMA show-quick-settings true
-    $GSETTINGS_CMD set $SCHEMA clock-position "top"
-    $GSETTINGS_CMD set $SCHEMA compact-mode true
-    $GSETTINGS_CMD set $SCHEMA menu-position "top-right"
-    echo "✅ Design 3 appliqué !"
-    sleep 1.5
+# ------------------------------------------------------------------------------
+# EXPORT & IMPORT DE SAVEURS (FICHIERS .TXT)
+# ------------------------------------------------------------------------------
+
+export_to_file() {
+    local outfile="$1"
+    if [ -z "$outfile" ]; then
+        echo -e "${RED}❌ Erreur : veuillez spécifier un chemin de fichier (ex: ./ma_saveur.txt).${NC}"
+        return 1
+    fi
+
+    # Création du dossier parent si besoin
+    mkdir -p "$(dirname "$outfile")" 2>/dev/null || true
+
+    cat << EOF > "$outfile"
+# ==============================================================================
+# Saveur Arrera Desktop (Exporté le $(date '+%Y-%m-%d %H:%M:%S'))
+# Schéma : org.gnome.shell.extensions.arrera-desktop
+# ==============================================================================
+
+[general]
+theme-mode=$(get_val theme-mode)
+logo-color=$(get_val logo-color)
+launch-custom-app=$(get_val launch-custom-app)
+custom-app-id=$(get_val custom-app-id)
+
+[top-bar]
+topbar-theme=$(get_val topbar-theme)
+invisible-elements-color=$(get_val invisible-elements-color)
+appindicator-position=$(get_val appindicator-position)
+hide-top-bar=$(get_val hide-top-bar)
+keep-activities-button=$(get_val keep-activities-button)
+
+[dock]
+position=$(get_val position)
+autohide=$(get_val autohide)
+extend-on-maximize=$(get_val extend-on-maximize)
+always-bar-mode=$(get_val always-bar-mode)
+bar-icons-alignment=$(get_val bar-icons-alignment)
+icon-size=$(get_val icon-size)
+dark-tiles=$(get_val dark-tiles)
+island-mode=$(get_val island-mode)
+vertical-alignment=$(get_val vertical-alignment)
+show-activities-button=$(get_val show-activities-button)
+show-date-menu=$(get_val show-date-menu)
+show-quick-settings=$(get_val show-quick-settings)
+clock-position=$(get_val clock-position)
+date-format=$(get_val date-format)
+disable-overview-at-startup=$(get_val disable-overview-at-startup)
+
+[app-launcher]
+super-key-opens-launcher=$(get_val super-key-opens-launcher)
+replace-gnome-app-menu=$(get_val replace-gnome-app-menu)
+compact-mode=$(get_val compact-mode)
+menu-position=$(get_val menu-position)
+EOF
+
+    echo -e "${GREEN}✅ Saveur exportée avec succès dans : ${BOLD}${outfile}${RESET}"
 }
 
-while true; do
-    clear
-    THEME_MODE=$($GSETTINGS_CMD get $SCHEMA theme-mode 2>/dev/null | tr -d "'" || echo "expressive")
-    LOGO_COLOR=$($GSETTINGS_CMD get $SCHEMA logo-color 2>/dev/null | tr -d "'" || echo "colored")
-    HIDE_TB=$($GSETTINGS_CMD get $SCHEMA hide-top-bar 2>/dev/null || echo "false")
-    TB_THEME=$($GSETTINGS_CMD get $SCHEMA topbar-theme 2>/dev/null | tr -d "'" || echo "vanilla")
-    AUTOHIDE=$($GSETTINGS_CMD get $SCHEMA autohide 2>/dev/null || echo "false")
-    EXTEND_MAX=$($GSETTINGS_CMD get $SCHEMA extend-on-maximize 2>/dev/null || echo "true")
-    ALWAYS_BAR=$($GSETTINGS_CMD get $SCHEMA always-bar-mode 2>/dev/null || echo "false")
-    ALIGN=$($GSETTINGS_CMD get $SCHEMA bar-icons-alignment 2>/dev/null | tr -d "'" || echo "center")
-    SIZE=$($GSETTINGS_CMD get $SCHEMA icon-size 2>/dev/null | tr -d "'" || echo "medium")
-    POS=$($GSETTINGS_CMD get $SCHEMA position 2>/dev/null | tr -d "'" || echo "bottom")
-    SHOW_QS=$($GSETTINGS_CMD get $SCHEMA show-quick-settings 2>/dev/null || echo "false")
-    SHOW_DATE=$($GSETTINGS_CMD get $SCHEMA show-date-menu 2>/dev/null || echo "false")
-    SHOW_ACT=$($GSETTINGS_CMD get $SCHEMA show-activities-button 2>/dev/null || echo "false")
-    CLOCK_POS=$($GSETTINGS_CMD get $SCHEMA clock-position 2>/dev/null | tr -d "'" || echo "bottom")
-    DATE_FMT=$($GSETTINGS_CMD get $SCHEMA date-format 2>/dev/null | tr -d "'" || echo "default")
-    DARK_TILES=$($GSETTINGS_CMD get $SCHEMA dark-tiles 2>/dev/null || echo "false")
-    ISLAND_MODE=$($GSETTINGS_CMD get $SCHEMA island-mode 2>/dev/null || echo "false")
-    COMPACT=$($GSETTINGS_CMD get $SCHEMA compact-mode 2>/dev/null || echo "false")
-    MENU_POS=$($GSETTINGS_CMD get $SCHEMA menu-position 2>/dev/null | tr -d "'" || echo "center")
-    NO_OVERVIEW=$($GSETTINGS_CMD get $SCHEMA disable-overview-at-startup 2>/dev/null || echo "false")
+import_from_file() {
+    local infile="$1"
+    if [ -z "$infile" ] || [ ! -f "$infile" ]; then
+        echo -e "${RED}❌ Erreur : fichier introuvable (${infile}).${NC}"
+        return 1
+    fi
 
-    echo "=========================================================="
-    echo "            Arrera Desktop - Centre de Contrôle           "
-    echo "=========================================================="
-    echo " [PRESETS EN 1 CLIC]"
-    echo "  p1) Appliquer Design 1 (Bureau Moderne : Top Bar + Dock)"
-    echo "  p2) Appliquer Design 2 (Barre Unique Inférieure)"
-    echo "  p3) Appliquer Design 3 (Island Mode Latéral Droit)"
-    echo "----------------------------------------------------------"
-    echo " [THÈME & COULEURS GLOBALES]"
-    echo "  1) Thème de couleur       : $THEME_MODE"
-    echo "  2) Couleur du logo Arrera : $LOGO_COLOR"
-    echo "  3) Désactiver overview démarrage : $NO_OVERVIEW"
-    echo "----------------------------------------------------------"
-    echo " [PARAMÈTRES TOP BAR]"
-    echo "  4) Masquer la Top Bar     : $HIDE_TB"
-    echo "  5) Thème de la Top Bar    : $TB_THEME"
-    echo "----------------------------------------------------------"
-    echo " [PARAMÈTRES DOCK]"
-    echo "  6) Position               : $POS"
-    echo "  7) Masquage auto (Autohide): $AUTOHIDE"
-    echo "  8) Barre si maximisé      : $EXTEND_MAX"
-    echo "  9) Forcer mode barre      : $ALWAYS_BAR"
-    echo " 10) Alignement des icônes  : $ALIGN"
-    echo " 11) Taille des icônes      : $SIZE"
-    echo " 12) Tuiles sombres (squircle): $DARK_TILES"
-    echo " 13) Island mode (transparent): $ISLAND_MODE"
-    echo " 14) Bouton Activités (Arrera): $SHOW_ACT"
-    echo " 15) Date & Horloge dans dock: $SHOW_DATE"
-    echo " 16) Paramètres rapides dock: $SHOW_QS"
-    echo " 17) Position horloge dock  : $CLOCK_POS"
-    echo " 18) Format de date         : $DATE_FMT"
-    echo "----------------------------------------------------------"
-    echo " [PARAMÈTRES APP MENU]"
-    echo " 19) Mode compact           : $COMPACT"
-    echo " 20) Emplacement du menu    : $MENU_POS"
-    echo "----------------------------------------------------------"
-    echo "  r) Réinitialiser par défaut"
-    echo "  q) Quitter"
-    echo "=========================================================="
-    read -p "Votre choix : " OPTION
+    echo -e "${BLUE}==> Import de la saveur depuis : ${BOLD}${infile}${RESET}..."
+    local count=0
 
-    case "$OPTION" in
-        p1|P1) apply_preset_design1 ;;
-        p2|P2) apply_preset_design2 ;;
-        p3|P3) apply_preset_design3 ;;
-        1)
-            echo "   1) Expressif (expressive)"
-            echo "   2) Contour noir (black-outline)"
-            echo "   3) Vanilla GNOME (vanilla-gnome)"
-            echo "   4) Noir Topbar (black)"
-            echo "   5) Blanc (white)"
-            read -p " Choix [1-5] : " C
-            case "$C" in
-                1) $GSETTINGS_CMD set $SCHEMA theme-mode "expressive" ;;
-                2) $GSETTINGS_CMD set $SCHEMA theme-mode "black-outline" ;;
-                3) $GSETTINGS_CMD set $SCHEMA theme-mode "vanilla-gnome" ;;
-                4) $GSETTINGS_CMD set $SCHEMA theme-mode "black" ;;
-                5) $GSETTINGS_CMD set $SCHEMA theme-mode "white" ;;
-            esac
-            ;;
-        2)
-            echo "   1) Coloré / Accent GNOME (colored)"
-            echo "   2) Blanc (white)"
-            echo "   3) Noir (black)"
-            read -p " Choix [1-3] : " C
-            case "$C" in
-                1) $GSETTINGS_CMD set $SCHEMA logo-color "colored" ;;
-                2) $GSETTINGS_CMD set $SCHEMA logo-color "white" ;;
-                3) $GSETTINGS_CMD set $SCHEMA logo-color "black" ;;
-            esac
-            ;;
-        3) [ "$NO_OVERVIEW" = "true" ] && $GSETTINGS_CMD set $SCHEMA disable-overview-at-startup false || $GSETTINGS_CMD set $SCHEMA disable-overview-at-startup true ;;
-        4) [ "$HIDE_TB" = "true" ] && $GSETTINGS_CMD set $SCHEMA hide-top-bar false || $GSETTINGS_CMD set $SCHEMA hide-top-bar true ;;
-        5)
-            echo "   1) Défaut GNOME (vanilla)"
-            echo "   2) Invisible (invisible)"
-            echo "   3) Sombre teinté (tinted-dark)"
-            echo "   4) Clair teinté (tinted-light)"
-            read -p " Choix [1-4] : " C
-            case "$C" in
-                1) $GSETTINGS_CMD set $SCHEMA topbar-theme "vanilla" ;;
-                2) $GSETTINGS_CMD set $SCHEMA topbar-theme "invisible" ;;
-                3) $GSETTINGS_CMD set $SCHEMA topbar-theme "tinted-dark" ;;
-                4) $GSETTINGS_CMD set $SCHEMA topbar-theme "tinted-light" ;;
-            esac
-            ;;
-        6)
-            echo "   1) En bas (bottom)"
-            echo "   2) À gauche (left)"
-            echo "   3) À droite (right)"
-            read -p " Choix [1-3] : " C
-            case "$C" in
-                1) $GSETTINGS_CMD set $SCHEMA position "bottom" ;;
-                2) $GSETTINGS_CMD set $SCHEMA position "left" ;;
-                3) $GSETTINGS_CMD set $SCHEMA position "right" ;;
-            esac
-            ;;
-        7) [ "$AUTOHIDE" = "true" ] && $GSETTINGS_CMD set $SCHEMA autohide false || $GSETTINGS_CMD set $SCHEMA autohide true ;;
-        8) [ "$EXTEND_MAX" = "true" ] && $GSETTINGS_CMD set $SCHEMA extend-on-maximize false || $GSETTINGS_CMD set $SCHEMA extend-on-maximize true ;;
-        9) [ "$ALWAYS_BAR" = "true" ] && $GSETTINGS_CMD set $SCHEMA always-bar-mode false || $GSETTINGS_CMD set $SCHEMA always-bar-mode true ;;
-        10)
-            echo "   1) Centré (center)"
-            echo "   2) À gauche (left)"
-            read -p " Choix [1-2] : " C
-            case "$C" in
-                1) $GSETTINGS_CMD set $SCHEMA bar-icons-alignment "center" ;;
-                2) $GSETTINGS_CMD set $SCHEMA bar-icons-alignment "left" ;;
-            esac
-            ;;
-        11)
-            echo "   1) Petit (small)"
-            echo "   2) Moyen (medium)"
-            echo "   3) Grand (large)"
-            read -p " Choix [1-3] : " C
-            case "$C" in
-                1) $GSETTINGS_CMD set $SCHEMA icon-size "small" ;;
-                2) $GSETTINGS_CMD set $SCHEMA icon-size "medium" ;;
-                3) $GSETTINGS_CMD set $SCHEMA icon-size "large" ;;
-            esac
-            ;;
-        12) [ "$DARK_TILES" = "true" ] && $GSETTINGS_CMD set $SCHEMA dark-tiles false || $GSETTINGS_CMD set $SCHEMA dark-tiles true ;;
-        13) [ "$ISLAND_MODE" = "true" ] && $GSETTINGS_CMD set $SCHEMA island-mode false || $GSETTINGS_CMD set $SCHEMA island-mode true ;;
-        14) [ "$SHOW_ACT" = "true" ] && $GSETTINGS_CMD set $SCHEMA show-activities-button false || $GSETTINGS_CMD set $SCHEMA show-activities-button true ;;
-        15) [ "$SHOW_DATE" = "true" ] && $GSETTINGS_CMD set $SCHEMA show-date-menu false || $GSETTINGS_CMD set $SCHEMA show-date-menu true ;;
-        16) [ "$SHOW_QS" = "true" ] && $GSETTINGS_CMD set $SCHEMA show-quick-settings false || $GSETTINGS_CMD set $SCHEMA show-quick-settings true ;;
-        17)
-            echo "   1) En haut / sous le logo (top)"
-            echo "   2) Entre logo et apps (between-logo-and-apps)"
-            echo "   3) En bas / fin de dock (bottom)"
-            read -p " Choix [1-3] : " C
-            case "$C" in
-                1) $GSETTINGS_CMD set $SCHEMA clock-position "top" ;;
-                2) $GSETTINGS_CMD set $SCHEMA clock-position "between-logo-and-apps" ;;
-                3) $GSETTINGS_CMD set $SCHEMA clock-position "bottom" ;;
-            esac
-            ;;
-        18)
-            echo "   1) Défaut GNOME (default)"
-            echo "   2) Majuscules (uppercase-date)"
-            echo "   3) Majuscules avec année (uppercase-date-year)"
-            echo "   4) Majuscules avec heure (uppercase-datetime)"
-            read -p " Choix [1-4] : " C
-            case "$C" in
-                1) $GSETTINGS_CMD set $SCHEMA date-format "default" ;;
-                2) $GSETTINGS_CMD set $SCHEMA date-format "uppercase-date" ;;
-                3) $GSETTINGS_CMD set $SCHEMA date-format "uppercase-date-year" ;;
-                4) $GSETTINGS_CMD set $SCHEMA date-format "uppercase-datetime" ;;
-            esac
-            ;;
-        19) [ "$COMPACT" = "true" ] && $GSETTINGS_CMD set $SCHEMA compact-mode false || $GSETTINGS_CMD set $SCHEMA compact-mode true ;;
-        20)
-            echo "   1) Centre (center)"
-            echo "   2) En bas à gauche (bottom-left)"
-            echo "   3) En haut à gauche (top-left)"
-            echo "   4) En haut à droite (top-right)"
-            read -p " Choix [1-4] : " C
-            case "$C" in
-                1) $GSETTINGS_CMD set $SCHEMA menu-position "center" ;;
-                2) $GSETTINGS_CMD set $SCHEMA menu-position "bottom-left" ;;
-                3) $GSETTINGS_CMD set $SCHEMA menu-position "top-left" ;;
-                4) $GSETTINGS_CMD set $SCHEMA menu-position "top-right" ;;
-            esac
-            ;;
-        r|R)
-            read -p " Confirmer la réinitialisation par défaut ? [o/N] : " CONF
-            if [[ "$CONF" =~ ^[oOyY]$ ]]; then
-                for k in theme-mode logo-color launch-custom-app custom-app-id topbar-theme \
-                         invisible-elements-color appindicator-position hide-top-bar keep-activities-button \
-                         autohide extend-on-maximize always-bar-mode bar-icons-alignment icon-size \
-                         position show-quick-settings show-date-menu show-activities-button \
-                         clock-position date-format dark-tiles island-mode vertical-alignment \
-                         disable-overview-at-startup super-key-opens-launcher replace-gnome-app-menu \
-                         compact-mode menu-position; do
-                    $GSETTINGS_CMD reset $SCHEMA "$k" 2>/dev/null
-                done
-                echo " Paramètres réinitialisés !"
-                sleep 1
-            fi
-            ;;
-        q|Q)
-            break
-            ;;
-    esac
-done
+    while IFS='=' read -r key val || [ -n "$key" ]; do
+        # Ignorer les commentaires et lignes vides
+        key="$(echo "$key" | xargs)"
+        val="$(echo "$val" | xargs)"
+        [[ "$key" =~ ^#.*$ ]] && continue
+        [[ "$key" =~ ^\[.*\]$ ]] && continue
+        [ -z "$key" ] && continue
+
+        # Appliquer la clé
+        if set_val "$key" "$val" 2>/dev/null; then
+            count=$((count + 1))
+        fi
+    done < "$infile"
+
+    echo -e "${GREEN}✅ ${count} paramètres appliqués avec succès depuis la saveur !${NC}"
+}
+
+# ------------------------------------------------------------------------------
+# PRESETS OFFICIELS ARRERA BLUE
+# ------------------------------------------------------------------------------
+
+apply_preset_1() {
+    echo -e "${CYAN}==> Application du Design 1 : Bureau Moderne (Top Bar standard + Dock flottant en bas)...${NC}"
+    set_val hide-top-bar false
+    set_val topbar-theme "vanilla"
+    set_val position "bottom"
+    set_val autohide false
+    set_val extend-on-maximize true
+    set_val always-bar-mode false
+    set_val bar-icons-alignment "center"
+    set_val dark-tiles false
+    set_val island-mode false
+    set_val show-quick-settings false
+    set_val show-date-menu false
+    set_val show-activities-button false
+    set_val compact-mode false
+    set_val menu-position "center"
+    echo -e "${GREEN}✅ Design 1 appliqué !${NC}"
+}
+
+apply_preset_2() {
+    echo -e "${CYAN}==> Application du Design 2 : Barre Unique Inférieure (Dock bord à bord, Top Bar masquée)...${NC}"
+    set_val hide-top-bar true
+    set_val position "bottom"
+    set_val autohide false
+    set_val extend-on-maximize true
+    set_val always-bar-mode true
+    set_val bar-icons-alignment "left"
+    set_val dark-tiles true
+    set_val island-mode false
+    set_val show-quick-settings true
+    set_val show-date-menu true
+    set_val show-activities-button true
+    set_val clock-position "between-logo-and-apps"
+    set_val date-format "uppercase-date"
+    set_val compact-mode true
+    set_val menu-position "bottom-left"
+    echo -e "${GREEN}✅ Design 2 appliqué !${NC}"
+}
+
+apply_preset_3() {
+    echo -e "${CYAN}==> Application du Design 3 : Island Mode (Dock transparent vertical en tuiles sombres à droite)...${NC}"
+    set_val hide-top-bar false
+    set_val topbar-theme "invisible"
+    set_val invisible-elements-color "auto"
+    set_val position "right"
+    set_val vertical-alignment "center"
+    set_val autohide false
+    set_val extend-on-maximize false
+    set_val always-bar-mode false
+    set_val dark-tiles true
+    set_val island-mode true
+    set_val show-quick-settings false
+    set_val show-date-menu true
+    set_val show-activities-button false
+    set_val clock-position "top"
+    set_val compact-mode false
+    set_val menu-position "top-right"
+    echo -e "${GREEN}✅ Design 3 appliqué !${NC}"
+}
+
+reset_defaults() {
+    echo -e "${YELLOW}==> Réinitialisation des paramètres aux valeurs d'origine...${NC}"
+    $GSETTINGS_CMD reset-recursively "$SCHEMA"
+    echo -e "${GREEN}✅ Paramètres réinitialisés !${NC}"
+}
+
+# ------------------------------------------------------------------------------
+# LISTAGE DES PARAMÈTRES
+# ------------------------------------------------------------------------------
+
+list_all_settings() {
+    echo -e "${BOLD}${BLUE}==================================================================${NC}"
+    echo -e "${BOLD}       État des Paramètres - Arrera Desktop                      ${NC}"
+    echo -e "${BOLD}${BLUE}==================================================================${NC}"
+    echo ""
+    echo -e "${CYAN}--- 🎨 1. Général & Thème ---${NC}"
+    printf "  %-32s : %s\n" "theme-mode" "$(get_val theme-mode)"
+    printf "  %-32s : %s\n" "logo-color" "$(get_val logo-color)"
+    printf "  %-32s : %s\n" "launch-custom-app" "$(get_val launch-custom-app)"
+    printf "  %-32s : %s\n" "custom-app-id" "$(get_val custom-app-id)"
+    echo ""
+    echo -e "${CYAN}--- 🖥️ 2. Barre Supérieure (Top Bar) ---${NC}"
+    printf "  %-32s : %s\n" "topbar-theme" "$(get_val topbar-theme)"
+    printf "  %-32s : %s\n" "invisible-elements-color" "$(get_val invisible-elements-color)"
+    printf "  %-32s : %s\n" "appindicator-position" "$(get_val appindicator-position)"
+    printf "  %-32s : %s\n" "hide-top-bar" "$(get_val hide-top-bar)"
+    printf "  %-32s : %s\n" "keep-activities-button" "$(get_val keep-activities-button)"
+    echo ""
+    echo -e "${CYAN}--- 🚀 3. Dock Arrera ---${NC}"
+    printf "  %-32s : %s\n" "position" "$(get_val position)"
+    printf "  %-32s : %s\n" "autohide" "$(get_val autohide)"
+    printf "  %-32s : %s\n" "extend-on-maximize" "$(get_val extend-on-maximize)"
+    printf "  %-32s : %s\n" "always-bar-mode" "$(get_val always-bar-mode)"
+    printf "  %-32s : %s\n" "bar-icons-alignment" "$(get_val bar-icons-alignment)"
+    printf "  %-32s : %s\n" "icon-size" "$(get_val icon-size)"
+    printf "  %-32s : %s\n" "dark-tiles" "$(get_val dark-tiles)"
+    printf "  %-32s : %s\n" "island-mode" "$(get_val island-mode)"
+    printf "  %-32s : %s\n" "vertical-alignment" "$(get_val vertical-alignment)"
+    printf "  %-32s : %s\n" "show-activities-button" "$(get_val show-activities-button)"
+    printf "  %-32s : %s\n" "show-date-menu" "$(get_val show-date-menu)"
+    printf "  %-32s : %s\n" "show-quick-settings" "$(get_val show-quick-settings)"
+    printf "  %-32s : %s\n" "clock-position" "$(get_val clock-position)"
+    printf "  %-32s : %s\n" "date-format" "$(get_val date-format)"
+    printf "  %-32s : %s\n" "disable-overview-at-startup" "$(get_val disable-overview-at-startup)"
+    echo ""
+    echo -e "${CYAN}--- 📱 4. Lanceur d'Applications (App Menu) ---${NC}"
+    printf "  %-32s : %s\n" "super-key-opens-launcher" "$(get_val super-key-opens-launcher)"
+    printf "  %-32s : %s\n" "replace-gnome-app-menu" "$(get_val replace-gnome-app-menu)"
+    printf "  %-32s : %s\n" "compact-mode" "$(get_val compact-mode)"
+    printf "  %-32s : %s\n" "menu-position" "$(get_val menu-position)"
+    echo ""
+}
+
+# ------------------------------------------------------------------------------
+# MENU INTERACTIF
+# ------------------------------------------------------------------------------
+
+menu_general() {
+    while true; do
+        clear
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e "${BOLD}       1. Général & Thème Visuel                                  ${NC}"
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e " 1) theme-mode        : [$(get_val theme-mode)]"
+        echo -e "    ${YELLOW}Style acrylique du dock et du lanceur (expressive, black-outline, vanilla-gnome, black, white)${NC}"
+        echo -e " 2) logo-color        : [$(get_val logo-color)]"
+        echo -e "    ${YELLOW}Couleur du logo Arrera (colored: suit l'accentuation GNOME, white, black)${NC}"
+        echo -e " 3) launch-custom-app : [$(get_val launch-custom-app)]"
+        echo -e "    ${YELLOW}Lancer une application précise au clic sur le logo au lieu de l'Overview${NC}"
+        echo -e " 4) custom-app-id     : [$(get_val custom-app-id)]"
+        echo -e "    ${YELLOW}ID desktop (.desktop) ou commande à lancer au clic sur le logo${NC}"
+        echo ""
+        echo -e " 0) Retour au menu principal"
+        echo ""
+        read -rp "Votre choix : " c
+        case "$c" in
+            1)
+                echo -e "Choix : 1=expressive, 2=black-outline, 3=vanilla-gnome, 4=black, 5=white"
+                read -rp "Mode : " v
+                case "$v" in
+                    1) set_val theme-mode "expressive" ;;
+                    2) set_val theme-mode "black-outline" ;;
+                    3) set_val theme-mode "vanilla-gnome" ;;
+                    4) set_val theme-mode "black" ;;
+                    5) set_val theme-mode "white" ;;
+                esac
+                ;;
+            2)
+                echo -e "Choix : 1=colored, 2=white, 3=black"
+                read -rp "Couleur : " v
+                case "$v" in
+                    1) set_val logo-color "colored" ;;
+                    2) set_val logo-color "white" ;;
+                    3) set_val logo-color "black" ;;
+                esac
+                ;;
+            3)
+                [ "$(get_val launch-custom-app)" = "true" ] && set_val launch-custom-app false || set_val launch-custom-app true
+                ;;
+            4)
+                read -rp "Entrez l'ID de l'application (ex: org.gnome.Nautilus.desktop) : " v
+                set_val custom-app-id "$v"
+                ;;
+            0) break ;;
+        esac
+    done
+}
+
+menu_topbar() {
+    while true; do
+        clear
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e "${BOLD}       2. Barre Supérieure (Top Bar)                             ${NC}"
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e " 1) topbar-theme            : [$(get_val topbar-theme)]"
+        echo -e "    ${YELLOW}Apparence de la barre (vanilla, invisible, tinted-dark, tinted-light)${NC}"
+        echo -e " 2) invisible-elements-color : [$(get_val invisible-elements-color)]"
+        echo -e "    ${YELLOW}Couleur des éléments si invisible (auto: selon fond d'écran, white, black)${NC}"
+        echo -e " 3) appindicator-position   : [$(get_val appindicator-position)]"
+        echo -e "    ${YELLOW}Position des icônes de la zone de notification (right, left)${NC}"
+        echo -e " 4) hide-top-bar            : [$(get_val hide-top-bar)]"
+        echo -e "    ${YELLOW}Masquer totalement la barre supérieure (plein écran vertical immersif)${NC}"
+        echo -e " 5) keep-activities-button  : [$(get_val keep-activities-button)]"
+        echo -e "    ${YELLOW}Conserver le bouton Activités natif à droite du logo Arrera${NC}"
+        echo ""
+        echo -e " 0) Retour au menu principal"
+        echo ""
+        read -rp "Votre choix : " c
+        case "$c" in
+            1)
+                echo -e "Choix : 1=vanilla, 2=invisible, 3=tinted-dark, 4=tinted-light"
+                read -rp "Thème : " v
+                case "$v" in
+                    1) set_val topbar-theme "vanilla" ;;
+                    2) set_val topbar-theme "invisible" ;;
+                    3) set_val topbar-theme "tinted-dark" ;;
+                    4) set_val topbar-theme "tinted-light" ;;
+                esac
+                ;;
+            2)
+                echo -e "Choix : 1=auto, 2=white, 3=black"
+                read -rp "Couleur : " v
+                case "$v" in
+                    1) set_val invisible-elements-color "auto" ;;
+                    2) set_val invisible-elements-color "white" ;;
+                    3) set_val invisible-elements-color "black" ;;
+                esac
+                ;;
+            3)
+                [ "$(get_val appindicator-position)" = "right" ] && set_val appindicator-position "left" || set_val appindicator-position "right"
+                ;;
+            4)
+                [ "$(get_val hide-top-bar)" = "true" ] && set_val hide-top-bar false || set_val hide-top-bar true
+                ;;
+            5)
+                [ "$(get_val keep-activities-button)" = "true" ] && set_val keep-activities-button false || set_val keep-activities-button true
+                ;;
+            0) break ;;
+        esac
+    done
+}
+
+menu_dock() {
+    while true; do
+        clear
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e "${BOLD}       3. Dock Arrera                                            ${NC}"
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e " 1) position               : [$(get_val position)] (bottom, left, right)"
+        echo -e " 2) autohide               : [$(get_val autohide)] (masquage automatique intelligent)"
+        echo -e " 3) extend-on-maximize     : [$(get_val extend-on-maximize)] (s'étend en barre complète si maximisé)"
+        echo -e " 4) always-bar-mode        : [$(get_val always-bar-mode)] (barre permanente de bord à bord)"
+        echo -e " 5) bar-icons-alignment    : [$(get_val bar-icons-alignment)] (center, left)"
+        echo -e " 6) icon-size              : [$(get_val icon-size)] (small, medium, large)"
+        echo -e " 7) dark-tiles             : [$(get_val dark-tiles)] (tuiles sombres squircles sous chaque icône)"
+        echo -e " 8) island-mode            : [$(get_val island-mode)] (fond transparent directement ancré au bureau)"
+        echo -e " 9) vertical-alignment     : [$(get_val vertical-alignment)] (top, center, bottom)"
+        echo -e "10) show-activities-button : [$(get_val show-activities-button)] (intégrer le bouton Arrera au dock)"
+        echo -e "11) show-date-menu         : [$(get_val show-date-menu)] (intégrer date et horloge au dock)"
+        echo -e "12) show-quick-settings    : [$(get_val show-quick-settings)] (intégrer Wi-Fi/volume/tiroir au dock)"
+        echo -e "13) clock-position         : [$(get_val clock-position)] (top, between-logo-and-apps, bottom)"
+        echo -e "14) date-format            : [$(get_val date-format)] (default, uppercase-date, uppercase-datetime)"
+        echo -e "15) disable-overview-at-startup : [$(get_val disable-overview-at-startup)] (pas d'overview au login)"
+        echo ""
+        echo -e " 0) Retour au menu principal"
+        echo ""
+        read -rp "Votre choix : " c
+        case "$c" in
+            1)
+                echo -e "Choix : 1=bottom, 2=left, 3=right"
+                read -rp "Position : " v
+                case "$v" in
+                    1) set_val position "bottom" ;;
+                    2) set_val position "left" ;;
+                    3) set_val position "right" ;;
+                esac
+                ;;
+            2) [ "$(get_val autohide)" = "true" ] && set_val autohide false || set_val autohide true ;;
+            3) [ "$(get_val extend-on-maximize)" = "true" ] && set_val extend-on-maximize false || set_val extend-on-maximize true ;;
+            4) [ "$(get_val always-bar-mode)" = "true" ] && set_val always-bar-mode false || set_val always-bar-mode true ;;
+            5) [ "$(get_val bar-icons-alignment)" = "center" ] && set_val bar-icons-alignment "left" || set_val bar-icons-alignment "center" ;;
+            6)
+                echo -e "Choix : 1=small, 2=medium, 3=large"
+                read -rp "Taille : " v
+                case "$v" in
+                    1) set_val icon-size "small" ;;
+                    2) set_val icon-size "medium" ;;
+                    3) set_val icon-size "large" ;;
+                esac
+                ;;
+            7) [ "$(get_val dark-tiles)" = "true" ] && set_val dark-tiles false || set_val dark-tiles true ;;
+            8) [ "$(get_val island-mode)" = "true" ] && set_val island-mode false || set_val island-mode true ;;
+            9)
+                echo -e "Choix : 1=top, 2=center, 3=bottom"
+                read -rp "Alignement : " v
+                case "$v" in
+                    1) set_val vertical-alignment "top" ;;
+                    2) set_val vertical-alignment "center" ;;
+                    3) set_val vertical-alignment "bottom" ;;
+                esac
+                ;;
+            10) [ "$(get_val show-activities-button)" = "true" ] && set_val show-activities-button false || set_val show-activities-button true ;;
+            11) [ "$(get_val show-date-menu)" = "true" ] && set_val show-date-menu false || set_val show-date-menu true ;;
+            12) [ "$(get_val show-quick-settings)" = "true" ] && set_val show-quick-settings false || set_val show-quick-settings true ;;
+            13)
+                echo -e "Choix : 1=top, 2=between-logo-and-apps, 3=bottom"
+                read -rp "Position horloge : " v
+                case "$v" in
+                    1) set_val clock-position "top" ;;
+                    2) set_val clock-position "between-logo-and-apps" ;;
+                    3) set_val clock-position "bottom" ;;
+                esac
+                ;;
+            14)
+                echo -e "Choix : 1=default, 2=uppercase-date, 3=uppercase-date-year, 4=uppercase-datetime"
+                read -rp "Format : " v
+                case "$v" in
+                    1) set_val date-format "default" ;;
+                    2) set_val date-format "uppercase-date" ;;
+                    3) set_val date-format "uppercase-date-year" ;;
+                    4) set_val date-format "uppercase-datetime" ;;
+                esac
+                ;;
+            15) [ "$(get_val disable-overview-at-startup)" = "true" ] && set_val disable-overview-at-startup false || set_val disable-overview-at-startup true ;;
+            0) break ;;
+        esac
+    done
+}
+
+menu_applauncher() {
+    while true; do
+        clear
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e "${BOLD}       4. Lanceur d'Applications (App Menu)                      ${NC}"
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e " 1) super-key-opens-launcher : [$(get_val super-key-opens-launcher)]"
+        echo -e "    ${YELLOW}Ouvrir le menu d'apps avec la touche Super (au lieu de l'Overview)${NC}"
+        echo -e " 2) replace-gnome-app-menu   : [$(get_val replace-gnome-app-menu)]"
+        echo -e "    ${YELLOW}Remplacer la grille d'apps native (Super+A, bouton 9-points, gestes)${NC}"
+        echo -e " 3) compact-mode             : [$(get_val compact-mode)]"
+        echo -e "    ${YELLOW}Mode popover compact au-dessus du dock ou au centre${NC}"
+        echo -e " 4) menu-position            : [$(get_val menu-position)]"
+        echo -e "    ${YELLOW}Position du menu (center, bottom-left, top-left, top-right)${NC}"
+        echo ""
+        echo -e " 0) Retour au menu principal"
+        echo ""
+        read -rp "Votre choix : " c
+        case "$c" in
+            1) [ "$(get_val super-key-opens-launcher)" = "true" ] && set_val super-key-opens-launcher false || set_val super-key-opens-launcher true ;;
+            2) [ "$(get_val replace-gnome-app-menu)" = "true" ] && set_val replace-gnome-app-menu false || set_val replace-gnome-app-menu true ;;
+            3) [ "$(get_val compact-mode)" = "true" ] && set_val compact-mode false || set_val compact-mode true ;;
+            4)
+                echo -e "Choix : 1=center, 2=bottom-left, 3=top-left, 4=top-right"
+                read -rp "Position : " v
+                case "$v" in
+                    1) set_val menu-position "center" ;;
+                    2) set_val menu-position "bottom-left" ;;
+                    3) set_val menu-position "top-left" ;;
+                    4) set_val menu-position "top-right" ;;
+                esac
+                ;;
+            0) break ;;
+        esac
+    done
+}
+
+menu_saveurs() {
+    while true; do
+        clear
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e "${BOLD}       5. Gestion des Saveurs & Presets (.txt)                   ${NC}"
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e " 1) ${CYAN}Appliquer Design 1 : Bureau Moderne${NC} (Top Bar + Dock bas flottant)"
+        echo -e " 2) ${CYAN}Appliquer Design 2 : Barre Unique${NC} (Dock bord à bord, Top Bar cachée)"
+        echo -e " 3) ${CYAN}Appliquer Design 3 : Island Mode${NC} (Dock transparent latéral droit)"
+        echo ""
+        echo -e " 4) ${GREEN}Exporter la configuration actuelle dans un fichier .txt${NC}"
+        echo -e " 5) ${MAGENTA}Importer et appliquer une saveur depuis un fichier .txt${NC}"
+        echo ""
+        echo -e " 0) Retour au menu principal"
+        echo ""
+        read -rp "Votre choix : " c
+        case "$c" in
+            1) apply_preset_1; read -rp "Appuyez sur Entrée pour continuer..." ;;
+            2) apply_preset_2; read -rp "Appuyez sur Entrée pour continuer..." ;;
+            3) apply_preset_3; read -rp "Appuyez sur Entrée pour continuer..." ;;
+            4)
+                read -rp "Nom du fichier d'export (défaut: saveur_export.txt) : " f
+                [ -z "$f" ] && f="saveur_export.txt"
+                export_to_file "$f"
+                read -rp "Appuyez sur Entrée pour continuer..."
+                ;;
+            5)
+                read -rp "Chemin du fichier .txt à importer : " f
+                import_from_file "$f"
+                read -rp "Appuyez sur Entrée pour continuer..."
+                ;;
+            0) break ;;
+        esac
+    done
+}
+
+main_menu() {
+    while true; do
+        clear
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e "${BOLD}      Arrera Desktop - Centre de Configuration & Saveurs         ${NC}"
+        echo -e "${BLUE}==================================================================${NC}"
+        echo ""
+        echo -e " 1) 🎨 Thème & Style Général"
+        echo -e " 2) 🖥️ Barre Supérieure (Top Bar)"
+        echo -e " 3) 🚀 Dock Arrera"
+        echo -e " 4) 📱 Lanceur d'Applications (App Menu)"
+        echo -e " 5) 🌟 Saveurs & Fichiers de Presets (.txt)"
+        echo -e " 6) 📋 Afficher la liste complète des réglages"
+        echo -e " 7) 🔄 Réinitialiser aux valeurs par défaut"
+        echo ""
+        echo -e " 0) Quitter"
+        echo ""
+        read -rp "Votre choix : " choice
+        case "$choice" in
+            1) menu_general ;;
+            2) menu_topbar ;;
+            3) menu_dock ;;
+            4) menu_applauncher ;;
+            5) menu_saveurs ;;
+            6) list_all_settings; read -rp "Appuyez sur Entrée pour revenir au menu..." ;;
+            7) reset_defaults; read -rp "Appuyez sur Entrée pour continuer..." ;;
+            0) exit 0 ;;
+        esac
+    done
+}
+
+# ------------------------------------------------------------------------------
+# ROUTEUR LIGNE DE COMMANDE
+# ------------------------------------------------------------------------------
+
+case "$1" in
+    list)
+        list_all_settings
+        ;;
+    get)
+        if [ -z "$2" ]; then
+            echo -e "${RED}Usage: $0 get <clé>${NC}"
+            exit 1
+        fi
+        get_val "$2"
+        ;;
+    set)
+        if [ -z "$2" ] || [ -z "$3" ]; then
+            echo -e "${RED}Usage: $0 set <clé> <valeur>${NC}"
+            exit 1
+        fi
+        set_val "$2" "$3"
+        echo -e "${GREEN}✅ $2 fixé à $3${NC}"
+        ;;
+    preset)
+        case "$2" in
+            1) apply_preset_1 ;;
+            2) apply_preset_2 ;;
+            3) apply_preset_3 ;;
+            *) echo -e "${RED}Preset invalide. Choix : 1, 2 ou 3.${NC}"; exit 1 ;;
+        esac
+        ;;
+    export)
+        export_to_file "$2"
+        ;;
+    import)
+        import_from_file "$2"
+        ;;
+    reset)
+        reset_defaults
+        ;;
+    help|--help|-h)
+        echo "Usage:"
+        echo "  $0                  -> Menu interactif"
+        echo "  $0 list             -> Lister les clés et valeurs"
+        echo "  $0 get <clé>        -> Obtenir la valeur d'une clé"
+        echo "  $0 set <clé> <val>  -> Modifier une valeur"
+        echo "  $0 preset <1|2|3>   -> Appliquer un preset officiel"
+        echo "  $0 export <fichier> -> Exporter la configuration vers un fichier .txt"
+        echo "  $0 import <fichier> -> Importer une saveur depuis un fichier .txt"
+        echo "  $0 reset            -> Réinitialiser aux valeurs d'origine"
+        ;;
+    *)
+        main_menu
+        ;;
+esac

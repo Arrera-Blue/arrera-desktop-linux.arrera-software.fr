@@ -54,12 +54,12 @@
 
 ## 🔵 3. Priorité Basse : Scripts & Finitions
 
-- [ ] **[bash_file] Mettre à jour `flavor_builder.sh` et `switch_flavor.sh`**
-  - **Fichiers** : `bash_file/flavor_builder.sh` et `bash_file/switch_flavor.sh`
-  - **Action** : Remplacer les 3 anciens ID de schéma (`org.gnome.shell.extensions.dock`, `top-bar`, `app-menu`) par le schéma unique `org.gnome.shell.extensions.arrera-desktop`.
+- [x] **[bash_file] Unification des scripts dans `config_desktop.sh`**
+  - **Fichiers** : `bash_file/config_desktop.sh` (remplace `switch_flavor.sh` et `flavor_builder.sh`)
+  - **Action** : Créé un outil unique en CLI et TUI avec documentation détaillée de chaque paramètre, gestion du schéma unifié `org.gnome.shell.extensions.arrera-desktop`, et support d'export / import de saveurs depuis/vers des fichiers texte `.txt`.
 
 - [ ] **[bash_file] Corriger la coquille de nommage**
-  - **Action** : Renommer `bash_file/lauch_dev.sh` en `bash_file/launch_dev.sh`.
+  - **Action** : Renommer `lauch_dev.sh` en `launch_dev.sh`.
 
 - [ ] **[prefs.js] Optionnel : Créer une page de paramètres native Adw/GTK4**
   - **Action** : Ajouter un `prefs.js` moderne permettant de configurer l'extension directement depuis l'application GNOME Extensions / Extension Manager.
