@@ -213,31 +213,13 @@ class ArreraActivitiesButton extends PanelMenu.Button {
     }
 
     _launchCustomApp() {
-        const appId = this._getCustomAppId().trim();
+        let appId = this._getCustomAppId().trim();
         if (!appId)
             return;
 
         if (appId === 'overview' || appId === 'activities') {
             if (Main.overview.shouldToggleByCornerOrButton?.() ?? true)
                 Main.overview.toggle();
-            return;
-        }
-
-        if (appId === 'app-launcher' || appId === 'launcher' || appId === 'menu') {
-            if (Main.overview.visible)
-                Main.overview.hide();
-            if (this._extension?.toggleAppLauncher)
-                this._extension.toggleAppLauncher();
-            else if (globalThis.arreraAppMenu?.toggle)
-                globalThis.arreraAppMenu.toggle();
-            return;
-        }
-
-        if (appId === 'arrera-spot' || appId === 'spotlight' || appId === 'spot') {
-            if (Main.overview.visible)
-                Main.overview.hide();
-            if (this._extension?.toggleArreraSpot)
-                this._extension.toggleArreraSpot();
             return;
         }
 
@@ -261,13 +243,7 @@ class ArreraActivitiesButton extends PanelMenu.Button {
             }
         }
 
-        // Lancement direct via Gio.AppInfo (commande ou exécutable)
-        try {
-            const appInfo = Gio.AppInfo.create_from_commandline(appId, null, Gio.AppInfoCreateFlags.NONE);
-            appInfo.launch([], null);
-        } catch (e) {
-            console.error(`[ArreraTopBar] Impossible de lancer "${appId}": ${e}`);
-        }
+        console.warn(`[ArreraTopBar] Application .desktop introuvable pour "${appId}"`);
     }
 
     vfunc_key_release_event(event) {

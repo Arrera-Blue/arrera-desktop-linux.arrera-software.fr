@@ -350,25 +350,14 @@ get_button_action_label() {
     local current_id
     current_id="$(get_val custom-app-id)"
 
-    if [ "$launch_custom" != "true" ] || [ -z "$current_id" ]; then
+    if [ "$launch_custom" != "true" ] || [ -z "$current_id" ] || [ "$current_id" = "overview" ] || [ "$current_id" = "activities" ]; then
         echo "Vue Activités GNOME (défaut)"
         return
     fi
 
-    case "$current_id" in
-        app-launcher|launcher|menu)
-            echo "Lanceur d'applications Arrera (App Menu)"
-            ;;
-        arrera-spot|spotlight|spot)
-            echo "Arrera Spot (Recherche Spotlight)"
-            ;;
-        overview|activities)
-            echo "Vue Activités GNOME"
-            ;;
-        *)
-            local human_name=""
-            if command -v python3 >/dev/null 2>&1; then
-                human_name=$(python3 -c "
+    local human_name=""
+    if command -v python3 >/dev/null 2>&1; then
+        human_name=$(python3 -c "
 import glob, configparser, os, sys
 target = '$current_id'
 paths = ['/usr/share/applications', os.path.expanduser('~/.local/share/applications'), '/var/lib/flatpak/exports/share/applications', os.path.expanduser('~/.local/share/flatpak/exports/share/applications')]
@@ -384,14 +373,12 @@ for p in paths:
         except Exception:
             pass
 " 2>/dev/null || true)
-            fi
-            if [ -n "$human_name" ]; then
-                echo "$human_name ($current_id)"
-            else
-                echo "$current_id"
-            fi
-            ;;
-    esac
+    fi
+    if [ -n "$human_name" ]; then
+        echo "$human_name ($current_id)"
+    else
+        echo "$current_id"
+    fi
 }
 
 set_button_action() {
@@ -400,8 +387,11 @@ set_button_action() {
         set_val launch-custom-app false
         set_val custom-app-id ""
         set_val keep-activities-button false
-        echo -e "${GREEN}✅ Bouton Arrera configuré pour ouvrir la Vue Activités GNOME.${RESET}"
+        echo -e "${GREEN}✅ Bouton Arrera configuré pour ouvrir la Vue Activités GNOME (défaut).${RESET}"
     else
+        if [[ ! "$target" =~ \.desktop$ ]]; then
+            target="${target}.desktop"
+        fi
         set_val launch-custom-app true
         set_val custom-app-id "$target"
         set_val keep-activities-button true
@@ -531,23 +521,22 @@ menu_button_action() {
         action_label="$(get_button_action_label)"
 
         echo -e "${BLUE}==================================================================${NC}"
-        echo -e "${BOLD}     🔘 Configuration de l'Action du Bouton Arrera               ${NC}"
+        echo -e "${BOLD}     🔘 Application (.desktop) du Bouton Arrera                  ${NC}"
         echo -e "${BLUE}==================================================================${NC}"
-        echo -e " Action actuelle : ${GREEN}${BOLD}${action_label}${RESET}"
+        echo -e " Application actuelle : ${GREEN}${BOLD}${action_label}${RESET}"
         if [ "$launch_custom" = "true" ] && [ -n "$current_id" ] && [ "$current_id" != "overview" ] && [ "$current_id" != "activities" ]; then
             echo -e " Bouton Activités GNOME : ${CYAN}Réactivé automatiquement sur la Top Bar${RESET}"
         else
             echo -e " Bouton Activités GNOME : ${YELLOW}Fusionné dans le bouton Arrera (défaut)${RESET}"
         fi
         echo -e "------------------------------------------------------------------"
-        echo -e " Choisissez l'action à déclencher au clic sur le logo Arrera :"
+        echo -e " Choisissez l'application (.desktop) à ouvrir au clic sur le logo :"
         echo ""
         echo -e " 1) 🪟 ${BOLD}Vue Activités GNOME${RESET} (Par défaut - Vue d'ensemble des fenêtres)"
-        echo -e " 2) 📱 ${BOLD}Lanceur d'applications Arrera${RESET} (App Menu / Grille Arrera)"
-        echo -e " 3) 🔍 ${BOLD}Arrera Spot${RESET} (Barre de recherche rapide Spotlight macOS)"
-        echo -e " 4) ⚡ ${BOLD}Raccourcis rapides d'applications courantes${RESET} (Fichiers, Terminal...)"
-        echo -e " 5) 📦 ${BOLD}Sélectionner parmi les applications installées${RESET} (liste interactive)"
-        echo -e " 6) ⌨️  ${BOLD}Saisie manuelle personnalisée${RESET} (.desktop ou commande shell)"
+        echo -e " 2) ⚡ ${BOLD}Raccourcis rapides d'applications courantes (.desktop)${RESET}"
+        echo -e "       (Fichiers, Terminal, Firefox, Paramètres, Calculatrice...)"
+        echo -e " 3) 📦 ${BOLD}Sélectionner parmi les applications installées (.desktop)${RESET}"
+        echo -e " 4) ⌨️  ${BOLD}Saisie manuelle d'un fichier .desktop${RESET}"
         echo ""
         echo -e " 0) Retour"
         echo ""
@@ -558,25 +547,38 @@ menu_button_action() {
                 read -rp "Appuyez sur Entrée pour continuer..."
                 ;;
             2)
-                set_button_action "app-launcher"
-                read -rp "Appuyez sur Entrée pour continuer..."
-                ;;
-            3)
-                set_button_action "arrera-spot"
-                read -rp "Appuyez sur Entrée pour continuer..."
-                ;;
-            4)
                 menu_quick_apps
                 ;;
-            5)
+            3)
                 menu_installed_apps
                 ;;
-            6)
+            4)
                 echo ""
-                echo -e "Exemples : org.gnome.Nautilus.desktop, com.visualstudio.code.desktop, ptyxis, htop..."
-                read -rp "Entrez l'ID .desktop ou la commande : " custom_in
+                echo -e "Exemples : org.gnome.Nautilus.desktop, com.visualstudio.code.desktop, org.gnome.Ptyxis.desktop..."
+                read -rp "Entrez l'identifiant .desktop : " custom_in
+                custom_in="$(echo "$custom_in" | xargs)"
                 if [ -n "$custom_in" ]; then
-                    set_button_action "$custom_in"
+                    if [[ ! "$custom_in" =~ \.desktop$ ]]; then
+                        custom_in="${custom_in}.desktop"
+                    fi
+                    local found=false
+                    for p in /usr/share/applications ~/.local/share/applications /var/lib/flatpak/exports/share/applications ~/.local/share/flatpak/exports/share/applications; do
+                        if [ -f "$p/$custom_in" ]; then
+                            found=true
+                            break
+                        fi
+                    done
+                    if [ "$found" = true ]; then
+                        set_button_action "$custom_in"
+                    else
+                        echo -e "${YELLOW}⚠️  Avertissement : le fichier \"$custom_in\" n'a pas été trouvé dans les dossiers standards d'applications.${RESET}"
+                        read -rp "Voulez-vous quand même enregistrer cet identifiant .desktop ? (o/N) : " confirm
+                        if [[ "$confirm" =~ ^[oOyY]$ ]]; then
+                            set_button_action "$custom_in"
+                        else
+                            echo -e "${RED}Configuration annulée.${RESET}"
+                        fi
+                    fi
                 fi
                 read -rp "Appuyez sur Entrée pour continuer..."
                 ;;

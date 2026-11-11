@@ -1056,33 +1056,13 @@ export const ActivitiesButton = GObject.registerClass(
         }
 
         _launchCustomApp() {
-            const appId = this._getCustomAppId().trim();
+            let appId = this._getCustomAppId().trim();
             if (!appId)
                 return;
-
-            const ext = this._dock?._extension || this._extension;
 
             if (appId === 'overview' || appId === 'activities') {
                 if (Main.overview.shouldToggleByCornerOrButton?.() ?? true)
                     Main.overview.toggle();
-                return;
-            }
-
-            if (appId === 'app-launcher' || appId === 'launcher' || appId === 'menu') {
-                if (Main.overview.visible)
-                    Main.overview.hide();
-                if (ext?.toggleAppLauncher)
-                    ext.toggleAppLauncher();
-                else if (globalThis.arreraAppMenu?.toggle)
-                    globalThis.arreraAppMenu.toggle();
-                return;
-            }
-
-            if (appId === 'arrera-spot' || appId === 'spotlight' || appId === 'spot') {
-                if (Main.overview.visible)
-                    Main.overview.hide();
-                if (ext?.toggleArreraSpot)
-                    ext.toggleArreraSpot();
                 return;
             }
 
@@ -1106,13 +1086,7 @@ export const ActivitiesButton = GObject.registerClass(
                 }
             }
 
-            // Lancement direct via Gio.AppInfo (commande ou exécutable)
-            try {
-                const appInfo = Gio.AppInfo.create_from_commandline(appId, null, Gio.AppInfoCreateFlags.NONE);
-                appInfo.launch([], null);
-            } catch (e) {
-                console.error(`[ArreraDock] Impossible de lancer "${appId}": ${e}`);
-            }
+            console.warn(`[ArreraDock] Application .desktop introuvable pour "${appId}"`);
         }
 
         _onClicked(button) {
@@ -1159,10 +1133,6 @@ export const ActivitiesButton = GObject.registerClass(
         _getTooltipText() {
             if (this._shouldLaunchCustomApp()) {
                 const appId = this._getCustomAppId().trim();
-                if (appId === 'app-launcher' || appId === 'launcher' || appId === 'menu')
-                    return _('Applications');
-                if (appId === 'arrera-spot' || appId === 'spotlight' || appId === 'spot')
-                    return _('Arrera Spot');
                 if (appId === 'overview' || appId === 'activities')
                     return _('Activities');
                 const appSystem = Shell.AppSystem.get_default();

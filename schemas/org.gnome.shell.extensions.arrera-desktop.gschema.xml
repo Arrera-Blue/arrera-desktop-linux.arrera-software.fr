@@ -39,7 +39,7 @@
     <key name="custom-app-id" type="s">
       <default>''</default>
       <summary>Application personnalisée à lancer</summary>
-      <description>Identifiant de l'application (.desktop) ou commande à lancer lors du clic sur le logo Arrera.</description>
+      <description>Identifiant du fichier .desktop de l'application à lancer lors du clic sur le logo Arrera.</description>
     </key>
 
     <!-- ========================================== -->
