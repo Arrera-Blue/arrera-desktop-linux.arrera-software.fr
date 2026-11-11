@@ -144,7 +144,6 @@ export default class ArreraDesktopExtension extends Extension {
         }
     }
 
-
     _setupStartupOverview() {
         if (!Main.layoutManager._startingUp)
             return;
@@ -325,6 +324,9 @@ export default class ArreraDesktopExtension extends Extension {
         nativeDash.opacity = 0;
 
         nativeDash.get_preferred_height = (_forWidth) => {
+            const isVertical = this._dock?._position === 'left' || this._dock?._position === 'right';
+            if (isVertical)
+                return [0, 0];
             const dockHeight = this._dock ? this._dock.getPreferredHeight() : 72;
             return [dockHeight, dockHeight];
         };
@@ -616,6 +618,7 @@ export default class ArreraDesktopExtension extends Extension {
             this._origUpdateAppDisplayVisibility = null;
         }
 
+        // CORRECTION MAJEURE : Restauration correcte de upper vers sa valeur d'origine
         if (this._origAdjustmentUpper !== undefined && controls._stateAdjustment) {
             controls._stateAdjustment.upper = this._origAdjustmentUpper;
             this._origAdjustmentUpper = undefined;

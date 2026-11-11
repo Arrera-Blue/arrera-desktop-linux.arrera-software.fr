@@ -125,20 +125,14 @@ export const DockAppIcon = GObject.registerClass(
                 this._dock?._onMenuStateChanged?.(opened);
             });
 
-            // Right-click event handler
-            this.connect('button-press-event', (_actor, event) => {
-                if (event.get_button() === Clutter.BUTTON_SECONDARY) {
-                    this.popupMenu();
-                    return Clutter.EVENT_STOP;
-                }
-                return Clutter.EVENT_PROPAGATE;
-            });
-
+            // Geste natif moderne GNOME 50 pour le clic droit
             const rightClickGesture = new Clutter.ClickGesture({
                 required_button: Clutter.BUTTON_SECONDARY,
                 recognize_on_press: true,
             });
-            rightClickGesture.connect('recognize', () => this.popupMenu());
+            rightClickGesture.connect('recognize', () => {
+                this.popupMenu();
+            });
             this.add_action(rightClickGesture);
 
             this.connect('scroll-event', (_actor, event) => {
@@ -150,16 +144,14 @@ export const DockAppIcon = GObject.registerClass(
             });
 
             this.connect('destroy', () => {
-                this._cleanupTooltip();
+                this._onDestroy();
             });
         }
 
         vfunc_clicked(button) {
-            if (button === Clutter.BUTTON_SECONDARY) {
-                this.popupMenu();
-                return;
-            }
-            this.activate(button);
+            // Seul le clic gauche active l'application ; le clic droit est géré par rightClickGesture
+            if (button === Clutter.BUTTON_PRIMARY)
+                this.activate(button);
         }
 
         setIconSize(size) {
@@ -499,8 +491,25 @@ export const DockAppIcon = GObject.registerClass(
             this._updateDotStyle();
         }
 
-        destroy() {
+        _onDestroy() {
             this._cleanupTooltip();
+            if (this._menu) {
+                try {
+                    this._menu.close();
+                    if (Main.uiGroup.contains(this._menu.actor))
+                        Main.uiGroup.remove_child(this._menu.actor);
+                    this._menu.destroy();
+                } catch (_e) {
+                } finally {
+                    this._menu = null;
+                    this._menuManager = null;
+                }
+            }
+            Main.overview.disconnectObject?.(this);
+        }
+
+        destroy() {
+            this._onDestroy();
             super.destroy();
         }
     });
@@ -2829,18 +2838,8 @@ export const ArreraDock = GObject.registerClass(
             const val = stateAdjustment.value;
             const { initialState, finalState } = stateAdjustment.getStateTransitionParams();
 
-            let factor;
-            // Direct transition between Desktop (0) and App Grid (2): keep fully visible without flickering
-            if ((initialState === OverviewControls.ControlsState.HIDDEN && finalState === OverviewControls.ControlsState.APP_GRID) ||
-                (initialState === OverviewControls.ControlsState.APP_GRID && finalState === OverviewControls.ControlsState.HIDDEN)) {
-                factor = 1.0;
-            } else if (val <= 1.0) {
-                // Between Desktop (0) and Activities/Window Picker (1): fade out towards Activities
-                factor = Math.max(0, Math.min(1, 1.0 - val));
-            } else {
-                // Between Activities/Window Picker (1) and App Grid (2): fade in towards App Grid
-                factor = Math.max(0, Math.min(1, val - 1.0));
-            }
+            // Le dock Arrera remplace le Dash natif : il reste pleinement visible dans l'Overview
+            const factor = 1.0;
 
             const pos = this._position || 'bottom';
             if (factor <= 0.01) {

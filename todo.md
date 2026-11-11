@@ -7,25 +7,25 @@
 
 ## 🔴 1. Priorité Haute : Bugs Bloquants & Comportement Critique
 
-- [ ] **[extension.js] Corriger l'inversion d'assignation dans `_restoreOverviewControls`**
+- [x] **[extension.js] Corriger l'inversion d'assignation dans `_restoreOverviewControls`**
   - **Fichier** : `extension.js` (ligne ~620)
   - **Problème** : `this._origAdjustmentUpper = controls._stateAdjustment.upper;` écrase la sauvegarde au lieu de restaurer la valeur d'origine.
-  - **Action** : Rétablir `controls._stateAdjustment.upper = this._origAdjustmentUpper;` pour ne pas casser la grille d'applications native lors de la désactivation.
+  - **Action** : Rétabli `controls._stateAdjustment.upper = this._origAdjustmentUpper;` pour ne pas casser la grille d'applications native lors de la désactivation.
 
-- [ ] **[dock.js] Éliminer le triple déclenchement du menu clic-droit**
+- [x] **[dock.js] Éliminer le triple déclenchement du menu clic-droit**
   - **Fichier** : `dock.js` (`DockAppIcon`, lignes ~129-142 et 161)
   - **Problème** : `button-press-event`, `rightClickGesture` et `vfunc_clicked` interceptent tous le clic secondaire et appellent `popupMenu()`, provoquant l'ouverture puis la fermeture instantanée du menu.
-  - **Action** : Unifier la gestion du clic droit via le geste natif GNOME 50 (`Clutter.ClickGesture` dédié) et bloquer les doublons d'événements.
+  - **Action** : Unifié la gestion du clic droit via le geste natif GNOME 50 (`Clutter.ClickGesture` dédié) et bloqué les doublons d'événements.
 
-- [ ] **[dock.js] Corriger la fuite mémoire des menus contextuels d'icônes**
+- [x] **[dock.js] Corriger la fuite mémoire des menus contextuels d'icônes**
   - **Fichier** : `dock.js` (`DockAppIcon.destroy()`, ligne ~504)
   - **Problème** : `this._menu` (`AppMenu`) ajouté à `Main.uiGroup` n'est jamais détruit lorsque l'icône est détruite (changement de favoris, fermeture d'app).
-  - **Action** : Ajouter la fermeture et la destruction propre de `this._menu` et le retrait de `Main.uiGroup` dans `destroy()`.
+  - **Action** : Ajouté la fermeture et la destruction propre de `this._menu` et le retrait de `Main.uiGroup` dans `_onDestroy()`.
 
-- [ ] **[dock.js / extension.js] Résoudre le "trou noir" dans l'Overview**
+- [x] **[dock.js / extension.js] Résoudre le "trou noir" dans l'Overview**
   - **Fichiers** : `extension.js` (ligne ~324) et `dock.js` (lignes ~2833-2843)
   - **Problème** : Le Dash natif est forcé invisible avec une hauteur réservée de 72px, tandis que le Dock Arrera s'estompe jusqu'à `opacity = 0` dans le sélecteur de fenêtres (`val = 1`). L'utilisateur n'a plus aucun dock dans l'aperçu.
-  - **Action** : Aligner la logique d'affichage du dock Arrera dans l'Overview pour qu'il prenne véritablement la place du Dash natif de façon visible et fluide.
+  - **Action** : Aligné la logique d'affichage du dock Arrera dans l'Overview pour qu'il prenne véritablement la place du Dash natif de façon visible et fluide (`factor = 1.0`).
 
 ---
 
