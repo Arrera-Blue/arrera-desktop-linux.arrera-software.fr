@@ -1060,6 +1060,32 @@ export const ActivitiesButton = GObject.registerClass(
             if (!appId)
                 return;
 
+            const ext = this._dock?._extension || this._extension;
+
+            if (appId === 'overview' || appId === 'activities') {
+                if (Main.overview.shouldToggleByCornerOrButton?.() ?? true)
+                    Main.overview.toggle();
+                return;
+            }
+
+            if (appId === 'app-launcher' || appId === 'launcher' || appId === 'menu') {
+                if (Main.overview.visible)
+                    Main.overview.hide();
+                if (ext?.toggleAppLauncher)
+                    ext.toggleAppLauncher();
+                else if (globalThis.arreraAppMenu?.toggle)
+                    globalThis.arreraAppMenu.toggle();
+                return;
+            }
+
+            if (appId === 'arrera-spot' || appId === 'spotlight' || appId === 'spot') {
+                if (Main.overview.visible)
+                    Main.overview.hide();
+                if (ext?.toggleArreraSpot)
+                    ext.toggleArreraSpot();
+                return;
+            }
+
             // Fermer l'Overview si elle est actuellement ouverte
             if (Main.overview.visible)
                 Main.overview.hide();
@@ -1133,6 +1159,12 @@ export const ActivitiesButton = GObject.registerClass(
         _getTooltipText() {
             if (this._shouldLaunchCustomApp()) {
                 const appId = this._getCustomAppId().trim();
+                if (appId === 'app-launcher' || appId === 'launcher' || appId === 'menu')
+                    return _('Applications');
+                if (appId === 'arrera-spot' || appId === 'spotlight' || appId === 'spot')
+                    return _('Arrera Spot');
+                if (appId === 'overview' || appId === 'activities')
+                    return _('Activities');
                 const appSystem = Shell.AppSystem.get_default();
                 let app = appSystem?.lookup_app(appId);
                 if (!app && !appId.endsWith('.desktop'))
@@ -3202,8 +3234,13 @@ export const ArreraDock = GObject.registerClass(
             const showActivities = this._settings?.get_boolean('show-activities-button') ?? false;
             const topbarSettings = this._getTopbarSettings();
             const topbarLaunchApp = topbarSettings?.get_boolean('launch-custom-app') ?? false;
-            const topbarKeepActivities = topbarSettings?.get_boolean('keep-activities-button') ?? false;
-            const showNativeActivities = showActivities && topbarLaunchApp && topbarKeepActivities;
+            let isCustom = topbarLaunchApp;
+            if (topbarLaunchApp && topbarSettings?.settings_schema?.has_key('custom-app-id')) {
+                const id = topbarSettings.get_string('custom-app-id').trim();
+                if (id === '' || id === 'overview' || id === 'activities')
+                    isCustom = false;
+            }
+            const showNativeActivities = showActivities && isCustom;
 
             if (this._activitiesButton) {
                 this._activitiesButton.visible = showActivities;
@@ -3339,8 +3376,13 @@ export const ArreraDock = GObject.registerClass(
             const showActivities = this._settings?.get_boolean('show-activities-button') ?? false;
             const topbarSettings = this._getTopbarSettings();
             const topbarLaunchApp = topbarSettings?.get_boolean('launch-custom-app') ?? false;
-            const topbarKeepActivities = topbarSettings?.get_boolean('keep-activities-button') ?? false;
-            const showNativeActivities = showActivities && topbarLaunchApp && topbarKeepActivities;
+            let isCustom = topbarLaunchApp;
+            if (topbarLaunchApp && topbarSettings?.settings_schema?.has_key('custom-app-id')) {
+                const id = topbarSettings.get_string('custom-app-id').trim();
+                if (id === '' || id === 'overview' || id === 'activities')
+                    isCustom = false;
+            }
+            const showNativeActivities = showActivities && isCustom;
 
             if (this._activitiesButton) {
                 this._activitiesButton.visible = showActivities;

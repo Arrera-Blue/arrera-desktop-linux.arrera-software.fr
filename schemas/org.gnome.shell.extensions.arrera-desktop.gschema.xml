@@ -88,7 +88,7 @@
     <key name="keep-activities-button" type="b">
       <default>false</default>
       <summary>Conserver le bouton Activités de GNOME</summary>
-      <description>Si activé et que le lancement d'application personnalisée est actif, affiche le bouton natif Activités de GNOME à droite du logo Arrera.</description>
+      <description>Automatiquement synchronisé : affiche le bouton natif Activités de GNOME à droite du logo Arrera dès qu'une action personnalisée autre que la vue activités est définie.</description>
     </key>
 
     <!-- ========================================== -->

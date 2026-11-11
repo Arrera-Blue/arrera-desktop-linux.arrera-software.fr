@@ -217,6 +217,30 @@ class ArreraActivitiesButton extends PanelMenu.Button {
         if (!appId)
             return;
 
+        if (appId === 'overview' || appId === 'activities') {
+            if (Main.overview.shouldToggleByCornerOrButton?.() ?? true)
+                Main.overview.toggle();
+            return;
+        }
+
+        if (appId === 'app-launcher' || appId === 'launcher' || appId === 'menu') {
+            if (Main.overview.visible)
+                Main.overview.hide();
+            if (this._extension?.toggleAppLauncher)
+                this._extension.toggleAppLauncher();
+            else if (globalThis.arreraAppMenu?.toggle)
+                globalThis.arreraAppMenu.toggle();
+            return;
+        }
+
+        if (appId === 'arrera-spot' || appId === 'spotlight' || appId === 'spot') {
+            if (Main.overview.visible)
+                Main.overview.hide();
+            if (this._extension?.toggleArreraSpot)
+                this._extension.toggleArreraSpot();
+            return;
+        }
+
         // Fermer l'Overview si elle est actuellement ouverte
         if (Main.overview.visible)
             Main.overview.hide();
@@ -584,6 +608,7 @@ export class ArreraTopBar {
             const themeKey = this._settings.settings_schema?.has_key('topbar-theme') ? 'topbar-theme' : 'theme';
             this._signalIds.push(
                 this._settings.connect('changed::launch-custom-app', () => this._updateNativeActivitiesVisibility()),
+                this._settings.connect('changed::custom-app-id', () => this._updateNativeActivitiesVisibility()),
                 this._settings.connect('changed::keep-activities-button', () => this._updateNativeActivitiesVisibility()),
                 this._settings.connect('changed::show-activities-button', () => this._updateNativeActivitiesVisibility()),
                 this._settings.connect(`changed::${themeKey}`, () => this._applyTheme()),
@@ -1182,16 +1207,24 @@ export class ArreraTopBar {
         }
 
         const launchApp = this._settings?.get_boolean('launch-custom-app') ?? false;
-        const keepActivities = this._settings?.get_boolean('keep-activities-button') ?? false;
-
-        // Si le lancement personnalisé est désactivé, s'assurer que keep-activities-button est à false
-        if (!launchApp && keepActivities) {
-            this._settings?.set_boolean('keep-activities-button', false);
+        let isCustom = launchApp;
+        if (launchApp && this._settings?.settings_schema?.has_key('custom-app-id')) {
+            const id = this._settings.get_string('custom-app-id').trim();
+            if (id === '' || id === 'overview' || id === 'activities')
+                isCustom = false;
         }
 
-        // Le bouton Activités natif de GNOME (indicateur d'espaces de travail) est affiché à droite du logo
-        // uniquement si le lancement personnalisé est actif ET que l'utilisateur a choisi de conserver le bouton.
-        nativeActivities.container.visible = launchApp && keepActivities;
+        // Lorsque le bouton Arrera est configuré pour lancer une action autre que la vue activités,
+        // réactiver automatiquement le bouton Activités natif de GNOME dans la barre supérieure
+        nativeActivities.container.visible = isCustom;
+
+        // Synchroniser keep-activities-button
+        if (this._settings?.settings_schema?.has_key('keep-activities-button')) {
+            const currentKeep = this._settings.get_boolean('keep-activities-button');
+            if (currentKeep !== isCustom) {
+                this._settings.set_boolean('keep-activities-button', isCustom);
+            }
+        }
     }
 
     destroy() {

@@ -250,6 +250,7 @@ list_all_settings() {
     printf "  %-32s : %s\n" "logo-color" "$(get_val logo-color)"
     printf "  %-32s : %s\n" "launch-custom-app" "$(get_val launch-custom-app)"
     printf "  %-32s : %s\n" "custom-app-id" "$(get_val custom-app-id)"
+    printf "  %-32s : %s\n" "action-bouton-arrera" "$(get_button_action_label)"
     echo ""
     echo -e "${CYAN}--- 🖥️ 2. Barre Supérieure (Top Bar) ---${NC}"
     printf "  %-32s : %s\n" "topbar-theme" "$(get_val topbar-theme)"
@@ -288,6 +289,303 @@ list_all_settings() {
 }
 
 # ------------------------------------------------------------------------------
+# GESTION DES APPLICATIONS & ACTION DU BOUTON ARRERA
+# ------------------------------------------------------------------------------
+
+get_installed_apps_list() {
+    if command -v python3 >/dev/null 2>&1; then
+        python3 -c "
+import glob, configparser, os
+
+paths = [
+    '/usr/share/applications',
+    os.path.expanduser('~/.local/share/applications'),
+    '/var/lib/flatpak/exports/share/applications',
+    os.path.expanduser('~/.local/share/flatpak/exports/share/applications')
+]
+apps = []
+seen = set()
+
+for p in paths:
+    if not os.path.isdir(p):
+        continue
+    for f in sorted(glob.glob(os.path.join(p, '*.desktop'))):
+        base = os.path.basename(f)
+        if base in seen:
+            continue
+        seen.add(base)
+        cp = configparser.ConfigParser(interpolation=None)
+        try:
+            cp.read(f, encoding='utf-8')
+            if 'Desktop Entry' in cp:
+                entry = cp['Desktop Entry']
+                if entry.get('NoDisplay', 'false').lower() == 'true':
+                    continue
+                if entry.get('Type', 'Application') != 'Application':
+                    continue
+                name = entry.get('Name', '').strip()
+                if name:
+                    apps.append((name, base))
+        except Exception:
+            pass
+
+apps = sorted(apps, key=lambda x: x[0].lower())
+for name, base in apps:
+    print(f'{name}\t{base}')
+" 2>/dev/null
+    else
+        for f in /usr/share/applications/*.desktop ~/.local/share/applications/*.desktop; do
+            [ -f "$f" ] || continue
+            grep -q '^NoDisplay=true' "$f" && continue
+            local name
+            name=$(grep -m1 '^Name=' "$f" | cut -d= -f2-)
+            [ -n "$name" ] && echo -e "${name}\t$(basename "$f")"
+        done | sort -u
+    fi
+}
+
+get_button_action_label() {
+    local launch_custom
+    launch_custom="$(get_val launch-custom-app)"
+    local current_id
+    current_id="$(get_val custom-app-id)"
+
+    if [ "$launch_custom" != "true" ] || [ -z "$current_id" ]; then
+        echo "Vue Activités GNOME (défaut)"
+        return
+    fi
+
+    case "$current_id" in
+        app-launcher|launcher|menu)
+            echo "Lanceur d'applications Arrera (App Menu)"
+            ;;
+        arrera-spot|spotlight|spot)
+            echo "Arrera Spot (Recherche Spotlight)"
+            ;;
+        overview|activities)
+            echo "Vue Activités GNOME"
+            ;;
+        *)
+            local human_name=""
+            if command -v python3 >/dev/null 2>&1; then
+                human_name=$(python3 -c "
+import glob, configparser, os, sys
+target = '$current_id'
+paths = ['/usr/share/applications', os.path.expanduser('~/.local/share/applications'), '/var/lib/flatpak/exports/share/applications', os.path.expanduser('~/.local/share/flatpak/exports/share/applications')]
+for p in paths:
+    fp = os.path.join(p, target if target.endswith('.desktop') else target + '.desktop')
+    if os.path.isfile(fp):
+        cp = configparser.ConfigParser(interpolation=None)
+        try:
+            cp.read(fp, encoding='utf-8')
+            if 'Desktop Entry' in cp and 'Name' in cp['Desktop Entry']:
+                print(cp['Desktop Entry']['Name'])
+                sys.exit(0)
+        except Exception:
+            pass
+" 2>/dev/null || true)
+            fi
+            if [ -n "$human_name" ]; then
+                echo "$human_name ($current_id)"
+            else
+                echo "$current_id"
+            fi
+            ;;
+    esac
+}
+
+set_button_action() {
+    local target="$1"
+    if [ -z "$target" ] || [ "$target" = "overview" ] || [ "$target" = "activities" ]; then
+        set_val launch-custom-app false
+        set_val custom-app-id ""
+        set_val keep-activities-button false
+        echo -e "${GREEN}✅ Bouton Arrera configuré pour ouvrir la Vue Activités GNOME.${RESET}"
+    else
+        set_val launch-custom-app true
+        set_val custom-app-id "$target"
+        set_val keep-activities-button true
+        echo -e "${GREEN}✅ Bouton Arrera configuré pour : ${BOLD}${target}${RESET}"
+        echo -e "${CYAN}ℹ️  Le bouton Activités natif de GNOME est automatiquement réactivé sur la Top Bar.${RESET}"
+    fi
+}
+
+menu_quick_apps() {
+    while true; do
+        clear
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e "${BOLD}       ⚡ Raccourcis Rapides d'Applications                       ${NC}"
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e " 1) 📁 Fichiers / Nautilus          (org.gnome.Nautilus.desktop)"
+        echo -e " 2) 💻 Terminal / Ptyxis / Console  (org.gnome.Ptyxis.desktop)"
+        echo -e " 3) 🌐 Navigateur Web Firefox       (org.mozilla.firefox.desktop)"
+        echo -e " 4) ⚙️  Paramètres GNOME             (org.gnome.Settings.desktop)"
+        echo -e " 5) 📝 Éditeur de texte             (org.gnome.TextEditor.desktop)"
+        echo -e " 6) 🛍️  Centre de Logiciels          (org.gnome.Software.desktop)"
+        echo -e " 7) 📊 Moniteur du Système          (org.gnome.SystemMonitor.desktop)"
+        echo -e " 8) 🔢 Calculatrice                 (org.gnome.Calculator.desktop)"
+        echo -e " 9) 📅 Calendrier                   (org.gnome.Calendar.desktop)"
+        echo -e "10) 🛠️  Ajustements GNOME (Tweaks)   (org.gnome.tweaks.desktop)"
+        echo ""
+        echo -e " 0) Annuler et revenir"
+        echo ""
+        read -rp "Votre choix : " q
+        case "$q" in
+            1) set_button_action "org.gnome.Nautilus.desktop"; read -rp "Appuyez sur Entrée pour continuer..."; break ;;
+            2)
+                if [ -f "/usr/share/applications/org.gnome.Ptyxis.desktop" ]; then
+                    set_button_action "org.gnome.Ptyxis.desktop"
+                elif [ -f "/usr/share/applications/org.gnome.Console.desktop" ]; then
+                    set_button_action "org.gnome.Console.desktop"
+                elif [ -f "/usr/share/applications/org.gnome.Terminal.desktop" ]; then
+                    set_button_action "org.gnome.Terminal.desktop"
+                else
+                    set_button_action "org.gnome.Ptyxis.desktop"
+                fi
+                read -rp "Appuyez sur Entrée pour continuer..."
+                break ;;
+            3)
+                if [ -f "/usr/share/applications/org.mozilla.firefox.desktop" ]; then
+                    set_button_action "org.mozilla.firefox.desktop"
+                else
+                    set_button_action "firefox.desktop"
+                fi
+                read -rp "Appuyez sur Entrée pour continuer..."
+                break ;;
+            4) set_button_action "org.gnome.Settings.desktop"; read -rp "Appuyez sur Entrée pour continuer..."; break ;;
+            5) set_button_action "org.gnome.TextEditor.desktop"; read -rp "Appuyez sur Entrée pour continuer..."; break ;;
+            6) set_button_action "org.gnome.Software.desktop"; read -rp "Appuyez sur Entrée pour continuer..."; break ;;
+            7) set_button_action "org.gnome.SystemMonitor.desktop"; read -rp "Appuyez sur Entrée pour continuer..."; break ;;
+            8) set_button_action "org.gnome.Calculator.desktop"; read -rp "Appuyez sur Entrée pour continuer..."; break ;;
+            9) set_button_action "org.gnome.Calendar.desktop"; read -rp "Appuyez sur Entrée pour continuer..."; break ;;
+            10) set_button_action "org.gnome.tweaks.desktop"; read -rp "Appuyez sur Entrée pour continuer..."; break ;;
+            0) break ;;
+        esac
+    done
+}
+
+menu_installed_apps() {
+    local filter=""
+    while true; do
+        clear
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e "${BOLD}       📦 Applications Installées sur le Système                  ${NC}"
+        echo -e "${BLUE}==================================================================${NC}"
+        [ -n "$filter" ] && echo -e " ${YELLOW}Filtre actif : \"$filter\"${RESET} (entrez 'all' pour réinitialiser)"
+        echo ""
+
+        local names=()
+        local ids=()
+        local count=0
+
+        while IFS=$'\t' read -r app_name app_id; do
+            [ -z "$app_name" ] && continue
+            if [ -n "$filter" ]; then
+                if ! echo "$app_name $app_id" | grep -qi "$filter"; then
+                    continue
+                fi
+            fi
+            names+=("$app_name")
+            ids+=("$app_id")
+            count=$((count + 1))
+            printf " %2d) %-28s ${CYAN}(%s)${RESET}\n" "$count" "$app_name" "$app_id"
+        done < <(get_installed_apps_list)
+
+        local total=${#names[@]}
+        if [ "$total" -eq 0 ]; then
+            echo -e " ${RED}Aucune application ne correspond au filtre \"$filter\".${RESET}"
+        fi
+
+        echo ""
+        echo -e " - Entrez le ${BOLD}numéro${RESET} de l'application (ex: 1)"
+        echo -e " - Ou un ${BOLD}mot-clé${RESET} pour filtrer la liste (ex: term, code, web)"
+        echo -e " 0) Retour"
+        echo ""
+        read -rp "Votre choix : " ans
+
+        if [ "$ans" = "0" ] || [ "$ans" = "q" ] || [ "$ans" = "retour" ]; then
+            break
+        elif [ "$ans" = "all" ] || [ "$ans" = "tout" ]; then
+            filter=""
+        elif [[ "$ans" =~ ^[0-9]+$ ]] && [ "$ans" -ge 1 ] && [ "$ans" -le "$total" ]; then
+            local idx=$((ans - 1))
+            local sel_name="${names[$idx]}"
+            local sel_id="${ids[$idx]}"
+            set_button_action "$sel_id"
+            read -rp "Appuyez sur Entrée pour continuer..."
+            break
+        elif [ -n "$ans" ]; then
+            filter="$ans"
+        fi
+    done
+}
+
+menu_button_action() {
+    while true; do
+        clear
+        local launch_custom
+        launch_custom="$(get_val launch-custom-app)"
+        local current_id
+        current_id="$(get_val custom-app-id)"
+        local action_label
+        action_label="$(get_button_action_label)"
+
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e "${BOLD}     🔘 Configuration de l'Action du Bouton Arrera               ${NC}"
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e " Action actuelle : ${GREEN}${BOLD}${action_label}${RESET}"
+        if [ "$launch_custom" = "true" ] && [ -n "$current_id" ] && [ "$current_id" != "overview" ] && [ "$current_id" != "activities" ]; then
+            echo -e " Bouton Activités GNOME : ${CYAN}Réactivé automatiquement sur la Top Bar${RESET}"
+        else
+            echo -e " Bouton Activités GNOME : ${YELLOW}Fusionné dans le bouton Arrera (défaut)${RESET}"
+        fi
+        echo -e "------------------------------------------------------------------"
+        echo -e " Choisissez l'action à déclencher au clic sur le logo Arrera :"
+        echo ""
+        echo -e " 1) 🪟 ${BOLD}Vue Activités GNOME${RESET} (Par défaut - Vue d'ensemble des fenêtres)"
+        echo -e " 2) 📱 ${BOLD}Lanceur d'applications Arrera${RESET} (App Menu / Grille Arrera)"
+        echo -e " 3) 🔍 ${BOLD}Arrera Spot${RESET} (Barre de recherche rapide Spotlight macOS)"
+        echo -e " 4) ⚡ ${BOLD}Raccourcis rapides d'applications courantes${RESET} (Fichiers, Terminal...)"
+        echo -e " 5) 📦 ${BOLD}Sélectionner parmi les applications installées${RESET} (liste interactive)"
+        echo -e " 6) ⌨️  ${BOLD}Saisie manuelle personnalisée${RESET} (.desktop ou commande shell)"
+        echo ""
+        echo -e " 0) Retour"
+        echo ""
+        read -rp "Votre choix : " c
+        case "$c" in
+            1)
+                set_button_action "overview"
+                read -rp "Appuyez sur Entrée pour continuer..."
+                ;;
+            2)
+                set_button_action "app-launcher"
+                read -rp "Appuyez sur Entrée pour continuer..."
+                ;;
+            3)
+                set_button_action "arrera-spot"
+                read -rp "Appuyez sur Entrée pour continuer..."
+                ;;
+            4)
+                menu_quick_apps
+                ;;
+            5)
+                menu_installed_apps
+                ;;
+            6)
+                echo ""
+                echo -e "Exemples : org.gnome.Nautilus.desktop, com.visualstudio.code.desktop, ptyxis, htop..."
+                read -rp "Entrez l'ID .desktop ou la commande : " custom_in
+                if [ -n "$custom_in" ]; then
+                    set_button_action "$custom_in"
+                fi
+                read -rp "Appuyez sur Entrée pour continuer..."
+                ;;
+            0) break ;;
+        esac
+    done
+}
+
+# ------------------------------------------------------------------------------
 # MENU INTERACTIF
 # ------------------------------------------------------------------------------
 
@@ -297,14 +595,12 @@ menu_general() {
         echo -e "${BLUE}==================================================================${NC}"
         echo -e "${BOLD}       1. Général & Thème Visuel                                  ${NC}"
         echo -e "${BLUE}==================================================================${NC}"
-        echo -e " 1) theme-mode        : [$(get_val theme-mode)]"
+        echo -e " 1) theme-mode         : [$(get_val theme-mode)]"
         echo -e "    ${YELLOW}Style visuel du dock, du lanceur et d'Arrera Spot (expressive, black-outline, vanilla-gnome, black, white)${NC}"
-        echo -e " 2) logo-color        : [$(get_val logo-color)]"
+        echo -e " 2) logo-color         : [$(get_val logo-color)]"
         echo -e "    ${YELLOW}Couleur du logo Arrera (colored: suit l'accentuation GNOME, white, black)${NC}"
-        echo -e " 3) launch-custom-app : [$(get_val launch-custom-app)]"
-        echo -e "    ${YELLOW}Lancer une application précise au clic sur le logo au lieu de l'Overview${NC}"
-        echo -e " 4) custom-app-id     : [$(get_val custom-app-id)]"
-        echo -e "    ${YELLOW}ID desktop (.desktop) ou commande à lancer au clic sur le logo${NC}"
+        echo -e " 3) Action bouton logo : [$(get_button_action_label)]"
+        echo -e "    ${YELLOW}Action au clic sur le logo Arrera (Vue Activités, App Menu, Spot, Application...)${NC}"
         echo ""
         echo -e " 0) Retour au menu principal"
         echo ""
@@ -331,11 +627,7 @@ menu_general() {
                 esac
                 ;;
             3)
-                [ "$(get_val launch-custom-app)" = "true" ] && set_val launch-custom-app false || set_val launch-custom-app true
-                ;;
-            4)
-                read -rp "Entrez l'ID de l'application (ex: org.gnome.Nautilus.desktop) : " v
-                set_val custom-app-id "$v"
+                menu_button_action
                 ;;
             0) break ;;
         esac
@@ -589,26 +881,28 @@ main_menu() {
         echo -e "${BLUE}==================================================================${NC}"
         echo ""
         echo -e " 1) 🎨 Thème & Style Général"
-        echo -e " 2) 🖥️ Barre Supérieure (Top Bar)"
-        echo -e " 3) 🚀 Dock Arrera"
-        echo -e " 4) 📱 Lanceur d'Applications (App Menu)"
-        echo -e " 5) 🔍 Arrera Spot (Barre Spotlight)"
-        echo -e " 6) 🌟 Saveurs & Fichiers de Presets (.txt)"
-        echo -e " 7) 📋 Afficher la liste complète des réglages"
-        echo -e " 8) 🔄 Réinitialiser aux valeurs par défaut"
+        echo -e " 2) 🔘 Action du bouton Arrera : [${GREEN}$(get_button_action_label)${RESET}]"
+        echo -e " 3) 🖥️  Barre Supérieure (Top Bar)"
+        echo -e " 4) 🚀 Dock Arrera"
+        echo -e " 5) 📱 Lanceur d'Applications (App Menu)"
+        echo -e " 6) 🔍 Arrera Spot (Barre Spotlight)"
+        echo -e " 7) 🌟 Saveurs & Fichiers de Presets (.txt)"
+        echo -e " 8) 📋 Afficher la liste complète des réglages"
+        echo -e " 9) 🔄 Réinitialiser aux valeurs par défaut"
         echo ""
         echo -e " 0) Quitter"
         echo ""
         read -rp "Votre choix : " choice
         case "$choice" in
             1) menu_general ;;
-            2) menu_topbar ;;
-            3) menu_dock ;;
-            4) menu_applauncher ;;
-            5) menu_spotlight ;;
-            6) menu_saveurs ;;
-            7) list_all_settings; read -rp "Appuyez sur Entrée pour revenir au menu..." ;;
-            8) reset_defaults; read -rp "Appuyez sur Entrée pour continuer..." ;;
+            2) menu_button_action ;;
+            3) menu_topbar ;;
+            4) menu_dock ;;
+            5) menu_applauncher ;;
+            6) menu_spotlight ;;
+            7) menu_saveurs ;;
+            8) list_all_settings; read -rp "Appuyez sur Entrée pour revenir au menu..." ;;
+            9) reset_defaults; read -rp "Appuyez sur Entrée pour continuer..." ;;
             0) exit 0 ;;
         esac
     done
@@ -637,6 +931,18 @@ case "$1" in
         set_val "$2" "$3"
         echo -e "${GREEN}✅ $2 fixé à $3${NC}"
         ;;
+    action)
+        if [ -z "$2" ]; then
+            echo -e "Action actuelle du bouton Arrera : ${BOLD}$(get_button_action_label)${RESET}"
+        elif [ "$2" = "list" ]; then
+            echo -e "${BOLD}Applications installées :${RESET}"
+            get_installed_apps_list | while IFS=$'\t' read -r name id; do
+                printf "  %-28s (%s)\n" "$name" "$id"
+            done
+        else
+            set_button_action "$2"
+        fi
+        ;;
     preset)
         case "$2" in
             1) apply_preset_1 ;;
@@ -660,6 +966,7 @@ case "$1" in
         echo "  $0 list             -> Lister les clés et valeurs"
         echo "  $0 get <clé>        -> Obtenir la valeur d'une clé"
         echo "  $0 set <clé> <val>  -> Modifier une valeur"
+        echo "  $0 action [id|list] -> Consulter ou définir l'action du bouton Arrera"
         echo "  $0 preset <1|2|3>   -> Appliquer un preset officiel"
         echo "  $0 export <fichier> -> Exporter la configuration vers un fichier .txt"
         echo "  $0 import <fichier> -> Importer une saveur depuis un fichier .txt"
