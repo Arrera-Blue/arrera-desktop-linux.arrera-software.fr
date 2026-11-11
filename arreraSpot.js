@@ -1,0 +1,736 @@
+/* arreraSpot.js
+ *
+ * Arrera Spot - Barre de recherche rapide style Spotlight
+ * Distribution Arrera Blue
+ * Recherche dans les applications et fichiers avec activation Super + Espace.
+ *
+ * SPDX-License-Identifier: GPL-2.0-or-later
+ */
+
+import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import GObject from 'gi://GObject';
+import Pango from 'gi://Pango';
+import Shell from 'gi://Shell';
+import St from 'gi://St';
+
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
+
+const SPOTLIGHT_WIDTH = 640;
+const MAX_APP_RESULTS = 5;
+const MAX_FILE_RESULTS = 5;
+
+/**
+ * Évaluation mathématique sécurisée pour les calculs instantanés (type Spotlight)
+ */
+function safeEvalMath(expr) {
+    if (!expr)
+        return null;
+    const clean = expr.trim().replace(/\s+/g, '');
+    // Uniquement chiffres, virgules, points et opérateurs arithmétiques standards
+    if (!/^[\d\.\,\+\-\*\/\%\^\(\)]+$/.test(clean))
+        return null;
+    // Remplacer virgule décimale par point
+    let normalized = clean.replace(/,/g, '.').replace(/\^/g, '**');
+    // Vérifier la présence d'au moins un opérateur
+    if (!/[\+\-\*\/\%\*]/.test(normalized))
+        return null;
+
+    try {
+        const result = Function(`"use strict"; return (${normalized});`)();
+        if (typeof result === 'number' && !Number.isNaN(result) && Number.isFinite(result)) {
+            return Math.round(result * 1000000) / 1000000;
+        }
+    } catch (_e) {
+        return null;
+    }
+    return null;
+}
+
+/**
+ * Recherche instantanée dans les applications installées
+ */
+function searchApplications(query, maxResults = MAX_APP_RESULTS) {
+    if (!query)
+        return [];
+
+    const lowerQuery = query.toLowerCase();
+    const appSys = Shell.AppSystem.get_default();
+    const installed = appSys.get_installed();
+    const matches = [];
+
+    for (const app of installed) {
+        if (!app || !app.should_show())
+            continue;
+
+        const name = (app.get_name() || '').toLowerCase();
+        const desc = (app.get_description() || '').toLowerCase();
+        const id = (app.get_id() || '').toLowerCase();
+        const keywords = (app.get_keywords() || []).map(k => k.toLowerCase());
+
+        let score = 0;
+        if (name === lowerQuery)
+            score = 100;
+        else if (name.startsWith(lowerQuery))
+            score = 80;
+        else if (name.includes(lowerQuery))
+            score = 60;
+        else if (keywords.some(k => k.startsWith(lowerQuery)))
+            score = 40;
+        else if (desc.includes(lowerQuery) || id.includes(lowerQuery))
+            score = 20;
+
+        if (score > 0)
+            matches.push({ app, score });
+    }
+
+    matches.sort((a, b) => b.score - a.score);
+    return matches.slice(0, maxResults).map(m => m.app);
+}
+
+/**
+ * Recherche asynchrone non-bloquante de fichiers dans les dossiers utilisateur
+ */
+async function searchFilesAsync(query, cancellable, maxResults = MAX_FILE_RESULTS) {
+    if (!query || query.length < 2)
+        return [];
+
+    const lowerQuery = query.toLowerCase();
+    const searchDirs = [
+        GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOCUMENTS),
+        GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DOWNLOAD),
+        GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP),
+        GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES),
+        GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS),
+        GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_MUSIC),
+        GLib.get_home_dir(),
+    ].filter(Boolean);
+
+    const uniqueDirs = [...new Set(searchDirs)];
+    const results = [];
+
+    for (const dirPath of uniqueDirs) {
+        if (cancellable.is_cancelled() || results.length >= maxResults)
+            break;
+
+        const dirFile = Gio.File.new_for_path(dirPath);
+        if (!dirFile.query_exists(null))
+            continue;
+
+        try {
+            const enumerator = await dirFile.enumerate_children_async(
+                'standard::name,standard::display-name,standard::icon,standard::type',
+                Gio.FileQueryInfoFlags.NONE,
+                GLib.PRIORITY_DEFAULT,
+                cancellable
+            );
+
+            let fileInfos;
+            while ((fileInfos = await enumerator.next_files_async(25, GLib.PRIORITY_DEFAULT, cancellable)) && fileInfos.length > 0) {
+                for (const info of fileInfos) {
+                    if (cancellable.is_cancelled() || results.length >= maxResults)
+                        break;
+
+                    const name = info.get_display_name() || info.get_name();
+                    if (!name || name.startsWith('.'))
+                        continue;
+
+                    if (name.toLowerCase().includes(lowerQuery)) {
+                        const childFile = dirFile.get_child(info.get_name());
+                        results.push({
+                            name,
+                            path: childFile.get_path(),
+                            uri: childFile.get_uri(),
+                            icon: info.get_icon(),
+                            isDir: info.get_file_type() === Gio.FileType.DIRECTORY,
+                            parentDir: GLib.path_get_basename(dirPath),
+                        });
+                    }
+                }
+                if (results.length >= maxResults)
+                    break;
+            }
+            await enumerator.close_async(GLib.PRIORITY_DEFAULT, cancellable);
+        } catch (_e) {
+            if (cancellable.is_cancelled())
+                return results;
+        }
+    }
+
+    return results;
+}
+
+/**
+ * Élément de résultat individuel (Application, Fichier ou Calcul)
+ */
+export const ArreraSpotItem = GObject.registerClass({
+    GTypeName: 'ArreraSpotItem',
+}, class ArreraSpotItem extends St.Button {
+    _init(params) {
+        const { title, subtitle, icon, badgeText, onActivate, spot } = params;
+        super._init({
+            style_class: 'arrera-spot-item',
+            reactive: true,
+            can_focus: true,
+            track_hover: true,
+            x_expand: true,
+        });
+
+        this._spot = spot;
+        this._onActivate = onActivate;
+
+        const box = new St.BoxLayout({
+            orientation: Clutter.Orientation.HORIZONTAL,
+            style_class: 'arrera-spot-item-box',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+
+        if (icon) {
+            const iconBin = new St.Bin({
+                style_class: 'arrera-spot-item-icon-bin',
+                child: icon,
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            box.add_child(iconBin);
+        }
+
+        const textCol = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'arrera-spot-item-text-box',
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+
+        const titleLabel = new St.Label({
+            text: title,
+            style_class: 'arrera-spot-item-title',
+        });
+        titleLabel.clutter_text.set_ellipsize(Pango.EllipsizeMode.END);
+        textCol.add_child(titleLabel);
+
+        if (subtitle) {
+            const subLabel = new St.Label({
+                text: subtitle,
+                style_class: 'arrera-spot-item-subtitle',
+            });
+            subLabel.clutter_text.set_ellipsize(Pango.EllipsizeMode.MIDDLE);
+            textCol.add_child(subLabel);
+        }
+
+        box.add_child(textCol);
+
+        if (badgeText) {
+            const badge = new St.Label({
+                text: badgeText,
+                style_class: 'arrera-spot-badge',
+                y_align: Clutter.ActorAlign.CENTER,
+            });
+            box.add_child(badge);
+        }
+
+        this.set_child(box);
+        this.connect('clicked', () => this.activate());
+    }
+
+    activate() {
+        if (this._onActivate)
+            this._onActivate();
+        if (this._spot)
+            this._spot.close();
+    }
+
+    setSelected(selected) {
+        if (selected) {
+            this.add_style_pseudo_class('selected');
+            this.add_style_class_name('selected');
+        } else {
+            this.remove_style_pseudo_class('selected');
+            this.remove_style_class_name('selected');
+        }
+    }
+});
+
+/**
+ * Composant principal de la barre de recherche Arrera Spot
+ */
+export const ArreraSpot = GObject.registerClass({
+    GTypeName: 'ArreraSpot',
+    Signals: {
+        'opened': {},
+        'closed': {},
+    },
+}, class ArreraSpot extends St.Widget {
+    _init(extension) {
+        super._init({
+            name: 'ArreraSpot',
+            style_class: 'arrera-spot-root',
+            visible: false,
+            reactive: true,
+        });
+
+        this._extension = extension;
+        this._isOpen = false;
+        this._prevKeyFocus = null;
+        this._items = [];
+        this._selectedIndex = -1;
+        this._cancellable = null;
+        this._searchDebounceId = 0;
+
+        // 1. Fond sombre plein écran (Backdrop)
+        this._backdrop = new Clutter.Actor({
+            reactive: true,
+            x_expand: true,
+            y_expand: true,
+        });
+        this._backdrop.connect('button-press-event', (_actor, event) => {
+            if (event.get_source() === this._backdrop) {
+                this.close();
+                return Clutter.EVENT_STOP;
+            }
+            return Clutter.EVENT_PROPAGATE;
+        });
+        this.add_child(this._backdrop);
+
+        // 2. Fenêtre flottante centrale Spotlight
+        this._window = new St.BoxLayout({
+            style_class: 'arrera-spot-window',
+            orientation: Clutter.Orientation.VERTICAL,
+            reactive: true,
+            can_focus: true,
+        });
+        this.add_child(this._window);
+
+        // 3. Barre de recherche principale
+        this._searchBox = new St.BoxLayout({
+            style_class: 'arrera-spot-search-box',
+            orientation: Clutter.Orientation.HORIZONTAL,
+            y_align: Clutter.ActorAlign.CENTER,
+            x_expand: true,
+        });
+        this._window.add_child(this._searchBox);
+
+        // Icône de loupe
+        const searchIcon = new St.Icon({
+            icon_name: 'edit-find-symbolic',
+            icon_size: 22,
+            style_class: 'arrera-spot-search-icon',
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        this._searchBox.add_child(searchIcon);
+
+        // Champ texte
+        this._searchEntry = new St.Entry({
+            style_class: 'arrera-spot-entry',
+            hint_text: 'Rechercher des applications ou des fichiers...',
+            can_focus: true,
+            x_expand: true,
+        });
+        this._searchEntry.clutter_text.connect('text-changed', () => this._onSearchChanged());
+        this._searchBox.add_child(this._searchEntry);
+
+        // Bouton effacer (croix)
+        this._clearBtn = new St.Button({
+            style_class: 'arrera-spot-clear-btn',
+            child: new St.Icon({
+                icon_name: 'edit-clear-symbolic',
+                icon_size: 16,
+            }),
+            can_focus: true,
+            y_align: Clutter.ActorAlign.CENTER,
+            visible: false,
+        });
+        this._clearBtn.connect('clicked', () => {
+            this._searchEntry.set_text('');
+            this._searchEntry.grab_key_focus();
+        });
+        this._searchBox.add_child(this._clearBtn);
+
+        // 4. Conteneur défilant des résultats
+        this._scrollView = new St.ScrollView({
+            style_class: 'arrera-spot-scroll',
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            x_expand: true,
+            visible: false,
+        });
+        this._resultsBox = new St.BoxLayout({
+            style_class: 'arrera-spot-results-box',
+            orientation: Clutter.Orientation.VERTICAL,
+            x_expand: true,
+        });
+        this._scrollView.set_child(this._resultsBox);
+        this._window.add_child(this._scrollView);
+
+        // 5. Pied de page avec astuces de raccourcis
+        this._footerBox = new St.BoxLayout({
+            style_class: 'arrera-spot-footer',
+            orientation: Clutter.Orientation.HORIZONTAL,
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+
+        const shortcutsHint = new St.Label({
+            text: '↑ ↓ Naviguer   •   ↵ Ouvrir   •   Échap Fermer',
+            style_class: 'arrera-spot-footer-text',
+            x_expand: true,
+        });
+        this._footerBox.add_child(shortcutsHint);
+        this._window.add_child(this._footerBox);
+
+        // Synchroniser le thème visuel
+        this.syncThemeMode();
+
+        // Ajout à Main.uiGroup
+        Main.uiGroup.add_child(this);
+    }
+
+    syncThemeMode() {
+        const theme = this._extension?.settings?.get_string('theme-mode') || 'expressive';
+        for (const t of ['expressive', 'black-outline', 'vanilla-gnome', 'black', 'white']) {
+            this._window.remove_style_class_name(`theme-${t}`);
+        }
+        this._window.add_style_class_name(`theme-${theme}`);
+    }
+
+    _updateGeometry() {
+        const monitor = Main.layoutManager.primaryMonitor;
+        if (!monitor)
+            return;
+
+        this.set_position(monitor.x, monitor.y);
+        this.set_size(monitor.width, monitor.height);
+
+        const w = Math.min(SPOTLIGHT_WIDTH, monitor.width - 40);
+        this._window.set_width(w);
+
+        const posX = Math.round((monitor.width - w) / 2);
+        const posY = Math.round(monitor.height * 0.18);
+        this._window.set_position(posX, posY);
+    }
+
+    _onSearchChanged() {
+        const text = this._searchEntry.get_text().trim();
+        this._clearBtn.visible = text.length > 0;
+
+        if (this._searchDebounceId > 0) {
+            GLib.source_remove(this._searchDebounceId);
+            this._searchDebounceId = 0;
+        }
+
+        if (this._cancellable) {
+            this._cancellable.cancel();
+            this._cancellable = null;
+        }
+
+        if (!text) {
+            this._clearResults();
+            this._scrollView.visible = false;
+            return;
+        }
+
+        this._searchDebounceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 40, () => {
+            this._searchDebounceId = 0;
+            this._executeSearch(text);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _clearResults() {
+        this._resultsBox.destroy_all_children();
+        this._items = [];
+        this._selectedIndex = -1;
+    }
+
+    async _executeSearch(query) {
+        this._clearResults();
+        this._cancellable = new Gio.Cancellable();
+        const cancellable = this._cancellable;
+
+        let hasAnyResults = false;
+
+        // 1. Calculatrice instantanée
+        const mathResult = safeEvalMath(query);
+        if (mathResult !== null) {
+            this._addCategoryHeader('Calculatrice');
+            const item = new ArreraSpotItem({
+                title: `= ${mathResult}`,
+                subtitle: `Résultat pour "${query}"`,
+                icon: new St.Icon({
+                    icon_name: 'accessories-calculator-symbolic',
+                    icon_size: 24,
+                }),
+                badgeText: 'Calcul',
+                onActivate: () => {
+                    const clipboard = St.Clipboard.get_default();
+                    clipboard.set_text(St.ClipboardType.CLIPBOARD, String(mathResult));
+                },
+                spot: this,
+            });
+            this._resultsBox.add_child(item);
+            this._items.push(item);
+            hasAnyResults = true;
+        }
+
+        // 2. Applications installées
+        const appResults = searchApplications(query);
+        if (appResults.length > 0) {
+            this._addCategoryHeader('Applications');
+            for (const app of appResults) {
+                const item = new ArreraSpotItem({
+                    title: app.get_name(),
+                    subtitle: app.get_description() || app.get_id(),
+                    icon: app.create_icon_texture(28),
+                    badgeText: 'Application',
+                    onActivate: () => {
+                        try {
+                            if (app.can_open_new_window() && app.state === Shell.AppState.RUNNING)
+                                app.open_new_window(-1);
+                            else
+                                app.activate();
+                        } catch (_e) {
+                            app.get_app_info()?.launch([], null);
+                        }
+                    },
+                    spot: this,
+                });
+                this._resultsBox.add_child(item);
+                this._items.push(item);
+            }
+            hasAnyResults = true;
+        }
+
+        // 3. Fichiers & Documents personnels (recherche asynchrone)
+        try {
+            const fileResults = await searchFilesAsync(query, cancellable);
+            if (cancellable.is_cancelled())
+                return;
+
+            if (fileResults.length > 0) {
+                this._addCategoryHeader('Fichiers & Documents');
+                for (const file of fileResults) {
+                    const item = new ArreraSpotItem({
+                        title: file.name,
+                        subtitle: file.parentDir ? `Dans ${file.parentDir}` : file.path,
+                        icon: new St.Icon({
+                            gicon: file.icon || Gio.ThemedIcon.new('text-x-generic'),
+                            icon_size: 26,
+                        }),
+                        badgeText: file.isDir ? 'Dossier' : 'Fichier',
+                        onActivate: () => {
+                            try {
+                                Gio.AppInfo.launch_default_for_uri(file.uri, null);
+                            } catch (e) {
+                                console.error(`[ArreraSpot] Impossible d'ouvrir ${file.uri}: ${e}`);
+                            }
+                        },
+                        spot: this,
+                    });
+                    this._resultsBox.add_child(item);
+                    this._items.push(item);
+                }
+                hasAnyResults = true;
+            }
+        } catch (_e) {
+            // Recherche annulée ou erreur silencieuse
+        }
+
+        if (cancellable.is_cancelled())
+            return;
+
+        if (hasAnyResults) {
+            this._scrollView.visible = true;
+            this._selectIndex(0);
+        } else {
+            this._addEmptyState(query);
+            this._scrollView.visible = true;
+        }
+    }
+
+    _addCategoryHeader(title) {
+        const header = new St.Label({
+            text: title.toUpperCase(),
+            style_class: 'arrera-spot-category-label',
+        });
+        this._resultsBox.add_child(header);
+    }
+
+    _addEmptyState(query) {
+        const emptyBox = new St.BoxLayout({
+            orientation: Clutter.Orientation.VERTICAL,
+            style_class: 'arrera-spot-empty-box',
+            x_align: Clutter.ActorAlign.CENTER,
+            y_align: Clutter.ActorAlign.CENTER,
+            x_expand: true,
+        });
+        const label = new St.Label({
+            text: `Aucun résultat pour "${query}"`,
+            style_class: 'arrera-spot-empty-label',
+        });
+        emptyBox.add_child(label);
+        this._resultsBox.add_child(emptyBox);
+    }
+
+    _selectIndex(index) {
+        if (this._items.length === 0) {
+            this._selectedIndex = -1;
+            return;
+        }
+
+        if (this._selectedIndex >= 0 && this._selectedIndex < this._items.length) {
+            this._items[this._selectedIndex].setSelected(false);
+        }
+
+        this._selectedIndex = Math.max(0, Math.min(index, this._items.length - 1));
+        const activeItem = this._items[this._selectedIndex];
+        activeItem.setSelected(true);
+
+        // Auto-scroll pour garder l'élément sélectionné visible
+        const adj = this._scrollView.vadjustment;
+        if (adj) {
+            const itemY = activeItem.get_transformed_position()[1];
+            const scrollY = this._scrollView.get_transformed_position()[1];
+            const relY = itemY - scrollY;
+
+            if (relY < 0) {
+                adj.value = Math.max(adj.lower, adj.value + relY);
+            } else if (relY + activeItem.height > this._scrollView.height) {
+                adj.value = Math.min(adj.upper - adj.page_size, adj.value + (relY + activeItem.height - this._scrollView.height));
+            }
+        }
+    }
+
+    vfunc_key_press_event(event) {
+        const symbol = event.get_key_symbol();
+
+        if (symbol === Clutter.KEY_Escape) {
+            if (this._searchEntry.get_text().length > 0) {
+                this._searchEntry.set_text('');
+            } else {
+                this.close();
+            }
+            return Clutter.EVENT_STOP;
+        }
+
+        if (symbol === Clutter.KEY_Down) {
+            if (this._items.length > 0) {
+                this._selectIndex(this._selectedIndex + 1);
+                return Clutter.EVENT_STOP;
+            }
+        }
+
+        if (symbol === Clutter.KEY_Up) {
+            if (this._items.length > 0) {
+                this._selectIndex(this._selectedIndex - 1);
+                return Clutter.EVENT_STOP;
+            }
+        }
+
+        if (symbol === Clutter.KEY_Return || symbol === Clutter.KEY_KP_Enter || symbol === Clutter.KEY_ISO_Enter) {
+            if (this._selectedIndex >= 0 && this._selectedIndex < this._items.length) {
+                this._items[this._selectedIndex].activate();
+                return Clutter.EVENT_STOP;
+            }
+        }
+
+        return Clutter.EVENT_PROPAGATE;
+    }
+
+    open() {
+        if (Main.overview.visible)
+            Main.overview.hide();
+
+        if (this._isOpen)
+            return;
+
+        this._updateGeometry();
+        this.syncThemeMode();
+
+        this._prevKeyFocus = global.stage.get_key_focus();
+        this.opacity = 0;
+        this.visible = true;
+        this._window.scale_x = 0.96;
+        this._window.scale_y = 0.96;
+
+        this.ease({
+            opacity: 255,
+            duration: 150,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+
+        this._window.ease({
+            scale_x: 1.0,
+            scale_y: 1.0,
+            duration: 150,
+            mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+        });
+
+        this._isOpen = true;
+        this._searchEntry.set_text('');
+        this._clearResults();
+        this._scrollView.visible = false;
+        this._searchEntry.grab_key_focus();
+
+        this.emit('opened');
+    }
+
+    close() {
+        if (!this._isOpen)
+            return;
+
+        if (this._searchDebounceId > 0) {
+            GLib.source_remove(this._searchDebounceId);
+            this._searchDebounceId = 0;
+        }
+
+        if (this._cancellable) {
+            this._cancellable.cancel();
+            this._cancellable = null;
+        }
+
+        this.ease({
+            opacity: 0,
+            duration: 120,
+            mode: Clutter.AnimationMode.EASE_IN_QUAD,
+            onComplete: () => {
+                this.visible = false;
+                this._clearResults();
+                if (this._prevKeyFocus) {
+                    this._prevKeyFocus.grab_key_focus();
+                    this._prevKeyFocus = null;
+                }
+                this._isOpen = false;
+                this.emit('closed');
+            },
+        });
+
+        this._window.ease({
+            scale_x: 0.96,
+            scale_y: 0.96,
+            duration: 120,
+            mode: Clutter.AnimationMode.EASE_IN_QUAD,
+        });
+    }
+
+    toggle() {
+        if (this._isOpen)
+            this.close();
+        else
+            this.open();
+    }
+
+    destroy() {
+        if (this._searchDebounceId > 0) {
+            GLib.source_remove(this._searchDebounceId);
+            this._searchDebounceId = 0;
+        }
+        if (this._cancellable) {
+            this._cancellable.cancel();
+            this._cancellable = null;
+        }
+        if (Main.uiGroup.contains(this))
+            Main.uiGroup.remove_child(this);
+        super.destroy();
+    }
+});

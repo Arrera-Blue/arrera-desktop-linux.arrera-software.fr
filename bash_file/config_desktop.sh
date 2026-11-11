@@ -131,6 +131,9 @@ super-key-opens-launcher=$(get_val super-key-opens-launcher)
 replace-gnome-app-menu=$(get_val replace-gnome-app-menu)
 compact-mode=$(get_val compact-mode)
 menu-position=$(get_val menu-position)
+
+[arrera-spot]
+enable-arrera-spot=$(get_val enable-arrera-spot)
 EOF
 
     echo -e "${GREEN}✅ Saveur exportée avec succès dans : ${BOLD}${outfile}${RESET}"
@@ -277,6 +280,10 @@ list_all_settings() {
     printf "  %-32s : %s\n" "replace-gnome-app-menu" "$(get_val replace-gnome-app-menu)"
     printf "  %-32s : %s\n" "compact-mode" "$(get_val compact-mode)"
     printf "  %-32s : %s\n" "menu-position" "$(get_val menu-position)"
+    echo ""
+    echo -e "${CYAN}--- 🔍 5. Arrera Spot (Barre Spotlight) ---${NC}"
+    printf "  %-32s : %s\n" "enable-arrera-spot" "$(get_val enable-arrera-spot)"
+    printf "  %-32s : %s\n" "spotlight-shortcut" "$(get_val spotlight-shortcut)"
     echo ""
 }
 
@@ -513,11 +520,36 @@ menu_applauncher() {
     done
 }
 
+menu_spotlight() {
+    while true; do
+        clear
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e "${BOLD}       5. Arrera Spot (Barre Spotlight Super+Espace)              ${NC}"
+        echo -e "${BLUE}==================================================================${NC}"
+        echo -e " 1) enable-arrera-spot : [$(get_val enable-arrera-spot)]"
+        echo -e "    ${YELLOW}Activer la barre de recherche rapide Spotlight${NC}"
+        echo -e " 2) spotlight-shortcut : [$(get_val spotlight-shortcut)]"
+        echo -e "    ${YELLOW}Raccourci clavier (par défaut ['<Super>space'])${NC}"
+        echo ""
+        echo -e " 0) Retour au menu principal"
+        echo ""
+        read -rp "Votre choix : " c
+        case "$c" in
+            1) [ "$(get_val enable-arrera-spot)" = "true" ] && set_val enable-arrera-spot false || set_val enable-arrera-spot true ;;
+            2)
+                read -rp "Nouveau raccourci (ex: ['<Super>space'] ou ['<Alt>space']) : " v
+                [ -n "$v" ] && $GSETTINGS_CMD set "$SCHEMA" spotlight-shortcut "$v"
+                ;;
+            0) break ;;
+        esac
+    done
+}
+
 menu_saveurs() {
     while true; do
         clear
         echo -e "${BLUE}==================================================================${NC}"
-        echo -e "${BOLD}       5. Gestion des Saveurs & Presets (.txt)                   ${NC}"
+        echo -e "${BOLD}       6. Gestion des Saveurs & Presets (.txt)                   ${NC}"
         echo -e "${BLUE}==================================================================${NC}"
         echo -e " 1) ${CYAN}Appliquer Design 1 : Bureau Moderne${NC} (Top Bar + Dock bas flottant)"
         echo -e " 2) ${CYAN}Appliquer Design 2 : Barre Unique${NC} (Dock bord à bord, Top Bar cachée)"
@@ -560,9 +592,10 @@ main_menu() {
         echo -e " 2) 🖥️ Barre Supérieure (Top Bar)"
         echo -e " 3) 🚀 Dock Arrera"
         echo -e " 4) 📱 Lanceur d'Applications (App Menu)"
-        echo -e " 5) 🌟 Saveurs & Fichiers de Presets (.txt)"
-        echo -e " 6) 📋 Afficher la liste complète des réglages"
-        echo -e " 7) 🔄 Réinitialiser aux valeurs par défaut"
+        echo -e " 5) 🔍 Arrera Spot (Barre Spotlight)"
+        echo -e " 6) 🌟 Saveurs & Fichiers de Presets (.txt)"
+        echo -e " 7) 📋 Afficher la liste complète des réglages"
+        echo -e " 8) 🔄 Réinitialiser aux valeurs par défaut"
         echo ""
         echo -e " 0) Quitter"
         echo ""
@@ -572,9 +605,10 @@ main_menu() {
             2) menu_topbar ;;
             3) menu_dock ;;
             4) menu_applauncher ;;
-            5) menu_saveurs ;;
-            6) list_all_settings; read -rp "Appuyez sur Entrée pour revenir au menu..." ;;
-            7) reset_defaults; read -rp "Appuyez sur Entrée pour continuer..." ;;
+            5) menu_spotlight ;;
+            6) menu_saveurs ;;
+            7) list_all_settings; read -rp "Appuyez sur Entrée pour revenir au menu..." ;;
+            8) reset_defaults; read -rp "Appuyez sur Entrée pour continuer..." ;;
             0) exit 0 ;;
         esac
     done

@@ -19,6 +19,7 @@ import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewContro
 import { ArreraTopBar } from './topBar.js';
 import { ArreraDock } from './dock.js';
 import { AppLauncher } from './appLauncher.js';
+import { ArreraSpot } from './arreraSpot.js';
 
 export default class ArreraDesktopExtension extends Extension {
     enable() {
@@ -45,6 +46,11 @@ export default class ArreraDesktopExtension extends Extension {
 
         this._appLauncher = new AppLauncher(this);
         globalThis.arreraAppMenu = this._appLauncher;
+
+        // 4. Initialiser Arrera Spot (barre de recherche rapide Spotlight)
+        this._enableArreraSpot = this._settings?.get_boolean('enable-arrera-spot') ?? true;
+        if (this._enableArreraSpot)
+            this._setupArreraSpot();
 
         // Synchroniser l'état du lanceur avec les boutons d'applications
         this._appLauncher.connectObject(
@@ -76,7 +82,10 @@ export default class ArreraDesktopExtension extends Extension {
 
         // Réaction aux changements de résolution et moniteurs
         Main.layoutManager.connectObject(
-            'monitors-changed', () => this._updateDockPosition(),
+            'monitors-changed', () => {
+                this._updateDockPosition();
+                this._arreraSpot?._updateGeometry?.();
+            },
             this
         );
 
@@ -138,6 +147,21 @@ export default class ArreraDesktopExtension extends Extension {
                 'changed::theme-mode', () => {
                     this._appLauncher?.syncThemeMode?.();
                     this._dock?._syncThemeMode?.();
+                    this._arreraSpot?.syncThemeMode?.();
+                },
+                'changed::enable-arrera-spot', () => {
+                    const enabled = this._settings.get_boolean('enable-arrera-spot');
+                    if (enabled !== this._enableArreraSpot) {
+                        this._enableArreraSpot = enabled;
+                        if (this._enableArreraSpot)
+                            this._setupArreraSpot();
+                        else
+                            this._cleanupArreraSpot();
+                    }
+                },
+                'changed::spotlight-shortcut', () => {
+                    if (this._enableArreraSpot)
+                        this._rebindSpotlightShortcut();
                 },
                 this
             );
@@ -206,6 +230,81 @@ export default class ArreraDesktopExtension extends Extension {
             this.closeAppLauncher();
         else
             this.openAppLauncher();
+    }
+
+    get arreraSpot() {
+        return this._arreraSpot;
+    }
+
+    toggleArreraSpot() {
+        this._arreraSpot?.toggle();
+    }
+
+    _setupArreraSpot() {
+        if (this._arreraSpot)
+            return;
+
+        this._arreraSpot = new ArreraSpot(this);
+        globalThis.arreraSpot = this._arreraSpot;
+
+        // Libérer le raccourci Super+space de switch-input-source si configuré ainsi
+        try {
+            const wmSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.wm.keybindings' });
+            const currentBindings = wmSettings.get_strv('switch-input-source');
+            if (currentBindings.includes('<Super>space')) {
+                this._origSwitchInputSource = currentBindings;
+                const filtered = currentBindings.filter(k => k !== '<Super>space');
+                wmSettings.set_strv('switch-input-source', filtered);
+            }
+        } catch (e) {
+            console.warn(`[ArreraDesktop] Impossible d'ajuster switch-input-source: ${e}`);
+        }
+
+        // Enregistrer le raccourci dans le gestionnaire de fenêtres
+        Main.wm.addKeybinding(
+            'spotlight-shortcut',
+            this._settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+            () => {
+                this._arreraSpot?.toggle();
+            }
+        );
+    }
+
+    _cleanupArreraSpot() {
+        Main.wm.removeKeybinding('spotlight-shortcut');
+
+        // Rétablir le raccourci GNOME d'origine pour switch-input-source
+        if (this._origSwitchInputSource) {
+            try {
+                const wmSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.wm.keybindings' });
+                wmSettings.set_strv('switch-input-source', this._origSwitchInputSource);
+            } catch (_e) {
+                // Ignore
+            }
+            this._origSwitchInputSource = null;
+        }
+
+        if (this._arreraSpot) {
+            if (globalThis.arreraSpot === this._arreraSpot)
+                delete globalThis.arreraSpot;
+            this._arreraSpot.destroy();
+            this._arreraSpot = null;
+        }
+    }
+
+    _rebindSpotlightShortcut() {
+        Main.wm.removeKeybinding('spotlight-shortcut');
+        Main.wm.addKeybinding(
+            'spotlight-shortcut',
+            this._settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+            () => {
+                this._arreraSpot?.toggle();
+            }
+        );
     }
 
     // ==========================================
@@ -631,6 +730,8 @@ export default class ArreraDesktopExtension extends Extension {
     // ==========================================
 
     disable() {
+        this._cleanupArreraSpot();
+
         if (this._replaceGnomeAppMenu)
             this._disableGnomeAppMenuReplacement();
 

@@ -249,5 +249,21 @@
       <description>Définit la position du menu à l'écran : 'center' (au centre), 'bottom-left' (en bas à gauche), 'top-left' (en haut à gauche) ou 'top-right' (en haut à droite).</description>
     </key>
 
+    <!-- ========================================== -->
+    <!--  Paramètres Arrera Spot (Spotlight)        -->
+    <!-- ========================================== -->
+
+    <key name="enable-arrera-spot" type="b">
+      <default>true</default>
+      <summary>Activer la barre de recherche Arrera Spot</summary>
+      <description>Active la barre de recherche rapide style Spotlight avec Windows + Espace pour chercher des applications et des fichiers.</description>
+    </key>
+
+    <key name="spotlight-shortcut" type="as">
+      <default>['&lt;Super&gt;space']</default>
+      <summary>Raccourci pour ouvrir Arrera Spot</summary>
+      <description>Combinaison de touches pour basculer l'affichage de la barre de recherche Arrera Spot (par défaut Windows + Espace).</description>
+    </key>
+
   </schema>
 </schemalist>

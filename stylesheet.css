@@ -3686,3 +3686,234 @@
     color: #1a1a1e !important;
     text-shadow: none !important;
 }
+
+/* ==========================================================================
+   SECTION 4 : ARRERA SPOT (Barre de recherche rapide style Spotlight)
+   ========================================================================== */
+
+.arrera-spot-root {
+    background-color: transparent;
+}
+
+.arrera-spot-window {
+    background-color: rgba(26, 26, 30, 0.88);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.60), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    padding: 0;
+}
+
+.arrera-spot-search-box {
+    padding: 14px 18px;
+    spacing: 14px;
+}
+
+.arrera-spot-search-icon {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+.arrera-spot-entry {
+    background-color: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 15pt;
+    font-weight: 500;
+    caret-color: #ffffff;
+    padding: 0;
+}
+
+.arrera-spot-entry:focus {
+    box-shadow: none;
+    border: none;
+}
+
+.arrera-spot-clear-btn {
+    padding: 6px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.85);
+    border: none;
+}
+
+.arrera-spot-clear-btn:hover {
+    background-color: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.arrera-spot-scroll {
+    max-height: 430px;
+    border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.arrera-spot-results-box {
+    padding: 8px 10px;
+    spacing: 3px;
+}
+
+.arrera-spot-category-label {
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    color: rgba(255, 255, 255, 0.45);
+    padding: 8px 10px 4px 10px;
+}
+
+.arrera-spot-item {
+    border-radius: 10px;
+    padding: 7px 12px;
+    transition-duration: 80ms;
+}
+
+.arrera-spot-item:hover,
+.arrera-spot-item.selected {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+.arrera-spot-item:active {
+    background-color: rgba(255, 255, 255, 0.25);
+}
+
+.arrera-spot-item-box {
+    spacing: 12px;
+}
+
+.arrera-spot-item-icon-bin {
+    min-width: 30px;
+    min-height: 30px;
+}
+
+.arrera-spot-item-text-box {
+    spacing: 2px;
+}
+
+.arrera-spot-item-title {
+    font-size: 11pt;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.arrera-spot-item-subtitle {
+    font-size: 9pt;
+    color: rgba(255, 255, 255, 0.55);
+}
+
+.arrera-spot-badge {
+    font-size: 8pt;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.60);
+}
+
+.arrera-spot-empty-box {
+    padding: 28px 16px;
+}
+
+.arrera-spot-empty-label {
+    color: rgba(255, 255, 255, 0.50);
+    font-size: 11pt;
+}
+
+.arrera-spot-footer {
+    padding: 8px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.arrera-spot-footer-text {
+    font-size: 8.5pt;
+    color: rgba(255, 255, 255, 0.40);
+}
+
+/* Thème Expressive */
+.theme-expressive.arrera-spot-window {
+    background-color: rgba(30, 32, 40, 0.90);
+    border: 1px solid rgba(53, 132, 228, 0.28);
+}
+
+.theme-expressive .arrera-spot-item.selected {
+    background-color: rgba(53, 132, 228, 0.35);
+}
+
+/* Thème Black Outline */
+.theme-black-outline.arrera-spot-window {
+    background-color: #000000;
+    border: 1.5px solid rgba(53, 132, 228, 0.85);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.90);
+}
+
+.theme-black-outline .arrera-spot-item.selected {
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(53, 132, 228, 0.60);
+}
+
+/* Thème Noir Pur */
+.theme-black.arrera-spot-window {
+    background-color: #121214;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Thème Blanc Moderne */
+.theme-white.arrera-spot-window {
+    background-color: rgba(255, 255, 255, 0.96);
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.20), 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+.theme-white .arrera-spot-search-icon {
+    color: rgba(0, 0, 0, 0.60);
+}
+
+.theme-white .arrera-spot-entry {
+    color: #1a1a1e;
+    caret-color: #1a1a1e;
+}
+
+.theme-white .arrera-spot-clear-btn {
+    background-color: rgba(0, 0, 0, 0.08);
+    color: rgba(0, 0, 0, 0.70);
+}
+
+.theme-white .arrera-spot-clear-btn:hover {
+    background-color: rgba(0, 0, 0, 0.16);
+    color: #000000;
+}
+
+.theme-white .arrera-spot-scroll {
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.theme-white .arrera-spot-category-label {
+    color: rgba(0, 0, 0, 0.45);
+}
+
+.theme-white .arrera-spot-item:hover,
+.theme-white .arrera-spot-item.selected {
+    background-color: rgba(0, 0, 0, 0.08);
+}
+
+.theme-white .arrera-spot-item-title {
+    color: #1a1a1e;
+}
+
+.theme-white .arrera-spot-item-subtitle {
+    color: rgba(0, 0, 0, 0.55);
+}
+
+.theme-white .arrera-spot-badge {
+    background-color: rgba(0, 0, 0, 0.06);
+    color: rgba(0, 0, 0, 0.65);
+}
+
+.theme-white .arrera-spot-empty-label {
+    color: rgba(0, 0, 0, 0.45);
+}
+
+.theme-white .arrera-spot-footer {
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.theme-white .arrera-spot-footer-text {
+    color: rgba(0, 0, 0, 0.40);
+}
+

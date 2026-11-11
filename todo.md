@@ -50,6 +50,16 @@
   - **Problème** : I/O disque synchrone et décodage pixbuf direct sur le thread du compositeur (freeze possible sur images lourdes ou diaporamas XML).
   - **Action** : Mis en cache le résultat (`_cachedBrightness`) et sécurisé les fichiers XML de fond d'écran dynamique GNOME.
 
+- [x] **[arreraSpot.js] Implémentation d'Arrera Spot (Spotlight macOS)**
+  - **Fichiers** : `arreraSpot.js`, `extension.js`, `stylesheet.css`, `schemas/`, `bash_file/config_desktop.sh`
+  - **Fonctionnalités** :
+    - Activation par raccourci clavier `Windows + Espace` (`<Super>space`) avec libération automatique du conflit GNOME `switch-input-source`.
+    - Recherche instantanée d'applications (`Shell.AppSystem`).
+    - Recherche asynchrone non-bloquante de fichiers dans les dossiers personnels (`Documents`, `Téléchargements`, etc.).
+    - Évaluation arithmétique instantanée (calculatrice intégrée).
+    - Navigation intégrale au clavier (`↑`, `↓`, `Entrée`, `Échap`).
+    - Adaptation dynamique aux thèmes Arrera (`expressive`, `black-outline`, `white`, etc.).
+
 ---
 
 ## 🔵 3. Priorité Basse : Scripts & Finitions
