@@ -40,10 +40,10 @@
   - **Fichier** : `metadata.json`
   - **Action** : Réduit `shell-version` à `["50", "51"]` pour cibler directement Fedora 44+ / GNOME 50+.
 
-- [x] **[appLauncher.js] Optimiser la recherche d'applications**
-  - **Fichier** : `appLauncher.js` (`_refilterApps()`, lignes ~576-612)
-  - **Problème** : Chaque frappe clavier détruit et recrée l'ensemble des acteurs `MacAppItem` et leurs textures d'icônes.
-  - **Action** : Mis en cache les instances d'applications dans `_appItemsMap` pour réutiliser les widgets au lieu de les réinstancier.
+- [x] **[appLauncher.js / dock.js / extension.js] Fiabilisation du cycle de vie des widgets et Z-Order**
+  - **Fichiers** : `appLauncher.js`, `dock.js`, `extension.js`
+  - **Problème** : Crash compositeur lié à la mise en cache d'acteurs Clutter (`MacAppItem disposed`) et échecs d'assertions sur `set_child_above_sibling` avec des conteneurs non-directs.
+  - **Action** : Gestion saine du cycle de vie sans mise en cache d'acteurs C volatils, et vérification stricte de parent direct (`get_parent() === container`) avant tout réordonnancement Z-Order.
 
 - [x] **[topBar.js] Analyse asynchrone / sécurisée de la luminosité du fond d'écran**
   - **Fichier** : `topBar.js` (`_detectWallpaperBrightness()`, lignes ~782-788)

@@ -231,7 +231,6 @@ export const AppLauncher = GObject.registerClass({
         this._isOpen = false;
         this._prevKeyFocus = null;
         this._allApps = [];
-        this._appItemsMap = new Map();
         this._activeMenu = null;
 
         // Backdrop to catch outside clicks and dismiss
@@ -542,12 +541,6 @@ export const AppLauncher = GObject.registerClass({
     }
 
     _reloadApps() {
-        // Nettoyer le cache d'éléments existants
-        for (const item of this._appItemsMap.values()) {
-            item.destroy();
-        }
-        this._appItemsMap.clear();
-
         const appSys = this._appSystem;
         const installed = appSys.get_installed();
         const apps = [];
@@ -571,13 +564,6 @@ export const AppLauncher = GObject.registerClass({
 
         apps.sort((a, b) => a.get_name().localeCompare(b.get_name()));
         this._allApps = apps;
-
-        // Pré-créer les instances réutilisables
-        for (const app of apps) {
-            const id = app.get_id();
-            this._appItemsMap.set(id, new MacAppItem(app, this, this._compactMode));
-        }
-
         this._refilterApps();
     }
 
@@ -587,8 +573,7 @@ export const AppLauncher = GObject.registerClass({
             this._activeMenu = null;
         }
 
-        // Détacher les enfants de la grille sans détruire les items en cache
-        this._gridBox.remove_all_children();
+        this._gridBox.destroy_all_children();
 
         const query = this._searchEntry.get_text().trim().toLowerCase();
 
@@ -616,12 +601,8 @@ export const AppLauncher = GObject.registerClass({
             });
             const slice = filtered.slice(r, r + columns);
             for (const app of slice) {
-                const item = this._appItemsMap.get(app.get_id());
-                if (item) {
-                    if (item.get_parent())
-                        item.get_parent().remove_child(item);
-                    rowBox.add_child(item);
-                }
+                const item = new MacAppItem(app, this, this._compactMode);
+                rowBox.add_child(item);
             }
             for (let pad = slice.length; pad < columns; pad++) {
                 const dummy = new St.Widget({ x_expand: true });
@@ -795,11 +776,12 @@ export const AppLauncher = GObject.registerClass({
         if (adj)
             adj.value = 0;
 
-        // Keep panel and dock above launcher in uiGroup if present
-        if (Main.panel && Main.uiGroup.contains(Main.panel))
-            Main.uiGroup.set_child_above_sibling(Main.panel, this);
+        // Keep panelBox above launcher in uiGroup if present
+        const panelBox = Main.layoutManager.panelBox;
+        if (panelBox && panelBox.get_parent() === Main.uiGroup && this.get_parent() === Main.uiGroup)
+            Main.uiGroup.set_child_above_sibling(panelBox, this);
 
-        if (dock && Main.uiGroup.contains(dock))
+        if (dock && dock.get_parent() === Main.uiGroup && this.get_parent() === Main.uiGroup)
             Main.uiGroup.set_child_above_sibling(dock, this);
 
         // Save previous key focus
@@ -956,12 +938,6 @@ export const AppLauncher = GObject.registerClass({
             this._dockSettings = null;
         }
         this._appSystem.disconnectObject(this);
-        if (this._appItemsMap) {
-            for (const item of this._appItemsMap.values()) {
-                item.destroy();
-            }
-            this._appItemsMap.clear();
-        }
         if (Main.uiGroup.contains(this))
             Main.uiGroup.remove_child(this);
         super.destroy();

@@ -222,8 +222,9 @@ export default class ArreraDesktopExtension extends Extension {
             return;
 
         const isIslandMode = this._settings?.get_boolean('island-mode') ?? false;
-        if (isIslandMode && this._dock.get_parent() === global.window_group && Main.layoutManager._backgroundGroup) {
-            global.window_group.set_child_above_sibling(this._dock, Main.layoutManager._backgroundGroup);
+        const bgGroup = Main.layoutManager._backgroundGroup;
+        if (isIslandMode && this._dock.get_parent() === global.window_group && bgGroup && bgGroup.get_parent() === global.window_group) {
+            global.window_group.set_child_above_sibling(this._dock, bgGroup);
         }
     }
 

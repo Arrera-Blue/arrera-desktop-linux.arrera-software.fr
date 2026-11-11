@@ -2244,8 +2244,9 @@ export const DockTrayFlyout = GObject.registerClass(
                 this.set_size(monitor.width, monitor.height);
             }
 
-            if (Main.layoutManager.panelBox && Main.uiGroup.contains(Main.layoutManager.panelBox)) {
-                Main.uiGroup.set_child_below_sibling(this, Main.layoutManager.panelBox);
+            const panelBox = Main.layoutManager.panelBox;
+            if (panelBox && panelBox.get_parent() === Main.uiGroup && this.get_parent() === Main.uiGroup) {
+                Main.uiGroup.set_child_below_sibling(this, panelBox);
             }
 
             this.visible = true;
@@ -2800,8 +2801,9 @@ export const ArreraDock = GObject.registerClass(
                         this.get_parent().remove_child(this);
                     global.window_group.add_child(this);
                 }
-                if (Main.layoutManager._backgroundGroup) {
-                    global.window_group.set_child_above_sibling(this, Main.layoutManager._backgroundGroup);
+                const bgGroup = Main.layoutManager._backgroundGroup;
+                if (bgGroup && bgGroup.get_parent() === global.window_group) {
+                    global.window_group.set_child_above_sibling(this, bgGroup);
                 }
             }
 
