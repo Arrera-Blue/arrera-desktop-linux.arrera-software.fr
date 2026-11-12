@@ -20,6 +20,7 @@ import { ArreraTopBar } from './topBar.js';
 import { ArreraDock } from './dock.js';
 import { AppLauncher } from './appLauncher.js';
 import { ArreraSpot } from './arreraSpot.js';
+import { MouseShakeDetector } from './mouseShake.js';
 
 export default class ArreraDesktopExtension extends Extension {
     enable() {
@@ -51,6 +52,9 @@ export default class ArreraDesktopExtension extends Extension {
         this._enableArreraSpot = this._settings?.get_boolean('enable-arrera-spot') ?? true;
         if (this._enableArreraSpot)
             this._setupArreraSpot();
+
+        // 5. Initialiser le détecteur de secouement de souris (capture d'écran)
+        this._mouseShakeDetector = new MouseShakeDetector(this);
 
         // Synchroniser l'état du lanceur avec les boutons d'applications
         this._appLauncher.connectObject(
@@ -1050,6 +1054,11 @@ export default class ArreraDesktopExtension extends Extension {
     // ==========================================
 
     disable() {
+        if (this._mouseShakeDetector) {
+            this._mouseShakeDetector.destroy();
+            this._mouseShakeDetector = null;
+        }
+
         this._cleanupArreraSpot();
 
         if (this._replaceGnomeAppMenu)

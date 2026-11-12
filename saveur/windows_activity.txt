@@ -39,3 +39,6 @@ menu-position=bottom-left
 
 [arrera-spot]
 enable-arrera-spot=false
+
+[gestures]
+enable-shake-to-screenshot=false

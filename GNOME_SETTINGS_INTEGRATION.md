@@ -149,7 +149,16 @@
 
 ---
 
-## 🛠️ 6. Utilisation du Script `config_desktop.sh`
+## ⚡ 6. Gestes & Utilitaires Rapides
+
+### `enable-shake-to-screenshot` (booléen)
+* **Description** : Lancer l'outil interactif de capture d'écran natif de GNOME (`Main.screenshotUI`) en secouant rapidement le curseur de la souris (mouvements vifs de va-et-vient).
+* **Valeurs** : `true` *(défaut)*, `false` *(désactivé)*.
+* **Fonctionnement** : Détecte automatiquement les inversions rapides de direction du pointeur via `PointerWatcher` de GNOME Shell. Bloqué intelligemment si la session est verrouillée, si une opération de glisser-déposer / redimensionnement est en cours ou si l'outil de capture est déjà ouvert.
+
+---
+
+## 🛠️ 7. Utilisation du Script `config_desktop.sh`
 
 Le script interactif [`bash_file/config_desktop.sh`](bash_file/config_desktop.sh) permet de gérer l'intégralité de ces paramètres sans avoir à saisir manuellement des commandes `gsettings` complexes :
 
@@ -181,7 +190,7 @@ Le script interactif [`bash_file/config_desktop.sh`](bash_file/config_desktop.sh
 
 ---
 
-## 🌟 7. Saveurs Officielles Préconfigurées (`saveur/`)
+## 🌟 8. Saveurs Officielles Préconfigurées (`saveur/`)
 
 Les fichiers `.txt` de saveurs situés dans le dossier [`saveur/`](saveur/) peuvent être appliqués directement avec la commande `./bash_file/config_desktop.sh import <chemin>` :
 

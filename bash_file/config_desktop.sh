@@ -132,6 +132,9 @@ menu-position=$(get_val menu-position)
 
 [arrera-spot]
 enable-arrera-spot=$(get_val enable-arrera-spot)
+
+[gestures]
+enable-shake-to-screenshot=$(get_val enable-shake-to-screenshot)
 EOF
 
     echo -e "${GREEN}✅ Saveur exportée avec succès dans : ${BOLD}${outfile}${RESET}"
@@ -278,6 +281,9 @@ list_all_settings() {
     echo -e "${CYAN}--- 🔍 5. Arrera Spot (Barre Spotlight) ---${NC}"
     printf "  %-32s : %s\n" "enable-arrera-spot" "$(get_val enable-arrera-spot)"
     printf "  %-32s : %s\n" "spotlight-shortcut" "$(get_val spotlight-shortcut)"
+    echo ""
+    echo -e "${CYAN}--- ⚡ 6. Gestes & Utilitaires Rapides ---${NC}"
+    printf "  %-32s : %s\n" "enable-shake-to-screenshot" "$(get_val enable-shake-to-screenshot)"
     echo ""
 }
 
@@ -596,6 +602,8 @@ menu_general() {
         echo -e "    ${YELLOW}Couleur du logo Arrera (colored: suit l'accentuation GNOME, white, black)${NC}"
         echo -e " 3) Action bouton logo : [$(get_button_action_label)]"
         echo -e "    ${YELLOW}Action au clic sur le logo Arrera (Vue Activités, App Menu, Spot, Application...)${NC}"
+        echo -e " 4) enable-shake-to-screenshot : [$(get_val enable-shake-to-screenshot)]"
+        echo -e "    ${YELLOW}Capture d'écran en secouant le curseur de la souris (true/false)${NC}"
         echo ""
         echo -e " 0) Retour au menu principal"
         echo ""
@@ -623,6 +631,9 @@ menu_general() {
                 ;;
             3)
                 menu_button_action
+                ;;
+            4)
+                [ "$(get_val enable-shake-to-screenshot)" = "true" ] && set_val enable-shake-to-screenshot false || set_val enable-shake-to-screenshot true
                 ;;
             0) break ;;
         esac

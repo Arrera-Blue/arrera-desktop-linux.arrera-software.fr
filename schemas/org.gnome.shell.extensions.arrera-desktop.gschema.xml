@@ -249,5 +249,15 @@
       <description>Combinaison de touches pour basculer l'affichage de la barre de recherche Arrera Spot (par défaut Windows + Espace, ou Ctrl + Espace / Alt + Espace en fenêtre imbriquée).</description>
     </key>
 
+    <!-- ========================================== -->
+    <!--  Paramètres Gestes & Utilitaires           -->
+    <!-- ========================================== -->
+
+    <key name="enable-shake-to-screenshot" type="b">
+      <default>true</default>
+      <summary>Lancer la capture d'écran en secouant la souris</summary>
+      <description>Si activé, secouer rapidement le curseur de la souris (mouvements de va-et-vient vifs) déclenche l'outil interactif de capture d'écran de GNOME.</description>
+    </key>
+
   </schema>
 </schemalist>

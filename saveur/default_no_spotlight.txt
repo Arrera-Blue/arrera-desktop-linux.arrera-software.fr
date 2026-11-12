@@ -39,3 +39,6 @@ menu-position=center
 
 [arrera-spot]
 enable-arrera-spot=false
+
+[gestures]
+enable-shake-to-screenshot=false
