@@ -148,10 +148,14 @@ export default class ArreraDesktopExtension extends Extension {
                     const replace = this._settings.get_boolean('replace-gnome-app-menu');
                     if (replace !== this._replaceGnomeAppMenu) {
                         this._replaceGnomeAppMenu = replace;
-                        if (this._replaceGnomeAppMenu)
+                        if (this._replaceGnomeAppMenu) {
                             this._enableGnomeAppMenuReplacement();
-                        else
+                        } else {
                             this._disableGnomeAppMenuReplacement();
+                            if (this.isAppLauncherOpen)
+                                this.closeAppLauncher();
+                        }
+                        this._dock?._showAppsButton?._updateState?.();
                     }
                 },
                 'changed::compact-mode', () => {
@@ -235,6 +239,10 @@ export default class ArreraDesktopExtension extends Extension {
     }
 
     openAppLauncher(appId = null) {
+        if (!this._replaceGnomeAppMenu) {
+            Main.overview.show(OverviewControls.ControlsState.APP_GRID);
+            return;
+        }
         if (Main.overview.visible)
             Main.overview.hide();
         if (this._arreraSpot?.isOpen)
@@ -243,10 +251,29 @@ export default class ArreraDesktopExtension extends Extension {
     }
 
     closeAppLauncher() {
+        if (!this._replaceGnomeAppMenu) {
+            if (Main.overview.visible)
+                Main.overview.hide();
+            return;
+        }
         this._appLauncher?.close();
     }
 
     toggleAppLauncher() {
+        if (!this._replaceGnomeAppMenu) {
+            const controls = Main.overview._overview?._controls;
+            if (Main.overview.visible) {
+                if (controls && Math.round(controls._stateAdjustment.value) === OverviewControls.ControlsState.APP_GRID)
+                    Main.overview.hide();
+                else if (controls)
+                    controls._stateAdjustment.ease(OverviewControls.ControlsState.APP_GRID);
+                else
+                    Main.overview.hide();
+            } else {
+                Main.overview.show(OverviewControls.ControlsState.APP_GRID);
+            }
+            return;
+        }
         if (this.isAppLauncherOpen)
             this.closeAppLauncher();
         else
@@ -812,7 +839,7 @@ export default class ArreraDesktopExtension extends Extension {
                 return;
             }
 
-            if (!fromCornerOrButton && this._superKeyOpensLauncher) {
+            if (!fromCornerOrButton && this._superKeyOpensLauncher && this._replaceGnomeAppMenu) {
                 this.toggleAppLauncher();
             } else {
                 if (this.isAppLauncherOpen)

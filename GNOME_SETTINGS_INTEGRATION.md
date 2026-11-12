@@ -123,7 +123,9 @@
 * **Description** : Ouvre le lanceur d'applications Arrera avec la touche Super : `true` *(défaut)*, `false`.
 
 ### `replace-gnome-app-menu` (booléen)
-* **Description** : Remplace complètement la vue et grille native GNOME (Super+A, bouton 9-points, gestes) par le menu Arrera : `true` *(défaut)*, `false`.
+* **Description** : Bascule entre le menu d'applications Arrera et le menu d'applications GNOME par défaut :
+  * `true` *(défaut)* : Remplace complètement la vue et grille native GNOME (Super+A, bouton 9-points du dock et gestes) par le menu Arrera.
+  * `false` : Rétablit entièrement le menu et la grille d'applications native de GNOME Shell (le bouton d'applications du dock et les raccourcis ouvrent la grille native de GNOME).
 
 ### `compact-mode` (booléen)
 * **Description** : Affiche le lanceur sous forme de popover vertical compact au-dessus du dock ou au centre : `true`, `false` *(défaut)*.
@@ -165,6 +167,10 @@ Le script interactif [`bash_file/config_desktop.sh`](bash_file/config_desktop.sh
 ```bash
 # Menu interactif complet
 ./bash_file/config_desktop.sh
+
+# Gestion du menu d'applications (Arrera vs GNOME par défaut)
+./bash_file/config_desktop.sh appmenu gnome  # Rétablir le menu d'applications GNOME par défaut
+./bash_file/config_desktop.sh appmenu arrera # Activer le menu d'applications Arrera
 
 # Gestion de l'action du bouton Arrera
 ./bash_file/config_desktop.sh action                          # Consulter l'application configurée

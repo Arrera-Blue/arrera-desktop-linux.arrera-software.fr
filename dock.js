@@ -547,11 +547,19 @@ export const ShowAppsButton = GObject.registerClass(
 
             this.connect('destroy', () => {
                 this._cleanupTooltip();
+                this._dock?._settings?.disconnectObject(this);
                 Main.overview.disconnectObject(this);
                 const controls = Main.overview._overview?._controls;
                 if (controls?._stateAdjustment)
                     controls._stateAdjustment.disconnectObject(this);
             });
+
+            if (this._dock?._settings) {
+                this._dock._settings.connectObject(
+                    'changed::replace-gnome-app-menu', () => this._updateState(),
+                    this
+                );
+            }
 
             // Sync with overview state
             Main.overview.connectObject(
@@ -625,20 +633,23 @@ export const ShowAppsButton = GObject.registerClass(
         _onClicked() {
             this._hideTooltip();
 
-            // Si l'extension Arrera App Menu est active (mode unifié ou autonome), l'ouvrir / fermer
-            const appLauncher = this._dock?._extension?.appLauncher;
-            if (appLauncher && typeof appLauncher.toggle === 'function') {
-                appLauncher.toggle();
-                return;
+            const replaceGnome = this._dock?._settings?.get_boolean('replace-gnome-app-menu') ?? true;
+            if (replaceGnome) {
+                // Si l'extension Arrera App Menu est active, l'ouvrir / fermer
+                const appLauncher = this._dock?._extension?.appLauncher;
+                if (appLauncher && typeof appLauncher.toggle === 'function') {
+                    appLauncher.toggle();
+                    return;
+                }
+
+                const appMenu = globalThis.arreraAppMenu || Main.extensionManager?.lookup('app-menu@linux.arrera-software.fr')?.stateObj;
+                if (appMenu && typeof appMenu.toggle === 'function') {
+                    appMenu.toggle();
+                    return;
+                }
             }
 
-            const appMenu = globalThis.arreraAppMenu || Main.extensionManager?.lookup('app-menu@linux.arrera-software.fr')?.stateObj;
-            if (appMenu && typeof appMenu.toggle === 'function') {
-                appMenu.toggle();
-                return;
-            }
-
-            // Comportement standard : basculer l'aperçu GNOME Shell vers la grille d'applications
+            // Comportement standard GNOME : basculer l'aperçu GNOME Shell vers la grille d'applications
             const controls = Main.overview._overview?._controls;
             if (Main.overview.visible) {
                 if (controls && Math.round(controls._stateAdjustment.value) === OverviewControls.ControlsState.APP_GRID) {
@@ -654,10 +665,13 @@ export const ShowAppsButton = GObject.registerClass(
         }
 
         _updateState() {
-            const appLauncher = this._dock?._extension?.appLauncher || globalThis.arreraAppMenu;
-            if (appLauncher?.isOpen) {
-                this.add_style_pseudo_class('checked');
-                return;
+            const replaceGnome = this._dock?._settings?.get_boolean('replace-gnome-app-menu') ?? true;
+            if (replaceGnome) {
+                const appLauncher = this._dock?._extension?.appLauncher || globalThis.arreraAppMenu;
+                if (appLauncher?.isOpen) {
+                    this.add_style_pseudo_class('checked');
+                    return;
+                }
             }
 
             const controls = Main.overview._overview?._controls;
