@@ -187,8 +187,8 @@ Les fichiers `.txt` de saveurs situés dans le dossier [`saveur/`](saveur/) peuv
 
 * **`default_saveur.txt`** : Bureau Moderne standard (Top Bar + Dock flottant en bas + Arrera Spot activé).
 * **`default_no_spotlight.txt`** : Bureau Moderne sans la barre Arrera Spot.
-* **`nextstep_spotlight_saveur.txt`** : Style NeXTSTEP (Island mode vertical à droite, Top Bar masquée, AppIndicator et GPaste dans la tuile déployable du dock + Arrera Spot).
-* **`nextstep_saveur.txt`** : Style NeXTSTEP sans Arrera Spot.
+* **`nextstep_spotlight_saveur.txt`** : Style NeXTSTEP (Thème Vanilla GNOME pour l'App Menu, Island mode vertical à droite, Top Bar masquée, AppIndicator et GPaste dans la tuile déployable du dock + Arrera Spot).
+* **`nextstep_saveur.txt`** : Style NeXTSTEP sans Arrera Spot (Thème Vanilla GNOME pour l'App Menu).
 * **`windows_saveur.txt`** : Barre unique inférieure de bord à bord (Top Bar masquée, horloge et contrôles dans le dock).
 * **`windows_activity.txt`** : Barre unique inférieure avec bouton Activités GNOME actif.
 
