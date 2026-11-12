@@ -38,7 +38,7 @@ compact-mode=false
 menu-position=center
 
 [arrera-spot]
-enable-arrera-spot=false
+enable-arrera-spot=true
 
 [gestures]
 enable-shake-to-screenshot=false

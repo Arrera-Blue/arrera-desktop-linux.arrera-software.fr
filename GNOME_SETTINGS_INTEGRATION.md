@@ -201,7 +201,7 @@ Le script interactif [`bash_file/config_desktop.sh`](bash_file/config_desktop.sh
 Les fichiers `.txt` de saveurs situés dans le dossier [`saveur/`](saveur/) peuvent être appliqués directement avec la commande `./bash_file/config_desktop.sh import <chemin>` :
 
 * **`default_saveur.txt`** : Bureau Moderne standard (Top Bar + Dock flottant en bas + Arrera Spot activé).
-* **`default_no_spotlight.txt`** : Bureau Moderne sans la barre Arrera Spot.
+* **`default_no_spotlight.txt`** : Bureau Moderne avec Arrera Spot et le menu d'applications GNOME par défaut (au lieu du menu Arrera).
 * **`nextstep_spotlight_saveur.txt`** : Style NeXTSTEP (Thème Vanilla GNOME pour l'App Menu, Island mode vertical à droite, Top Bar masquée, AppIndicator et GPaste dans la tuile déployable du dock + Arrera Spot).
 * **`nextstep_saveur.txt`** : Style NeXTSTEP sans Arrera Spot (Thème Vanilla GNOME pour l'App Menu).
 * **`windows_saveur.txt`** : Barre unique inférieure de bord à bord (Top Bar masquée, horloge et contrôles dans le dock).
