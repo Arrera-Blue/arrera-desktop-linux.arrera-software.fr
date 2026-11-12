@@ -623,8 +623,19 @@ export class ArreraTopBar {
                 if (!this._settings)
                     return GLib.SOURCE_REMOVE;
                 this._applyAppIndicatorPosition();
+                this.ensurePanelZOrder();
                 return GLib.SOURCE_REMOVE;
             });
+        }
+
+        // Maintien du panelBox ancré sous les fenêtres en mode barre masquée
+        try {
+            global.display.connectObject(
+                'restacked', () => this.ensurePanelZOrder(),
+                this
+            );
+        } catch (e) {
+            console.warn(`[ArreraTopBar] Erreur connexion signal restacked: ${e}`);
         }
 
         // Écoute de l'Overview pour garantir que le panneau reste masqué lors de l'ouverture/fermeture
@@ -1067,6 +1078,22 @@ export class ArreraTopBar {
         return parent === panel || parent === panel?._leftBox || parent === panel?._centerBox || parent === panel?._rightBox;
     }
 
+    ensurePanelZOrder() {
+        const panelBox = Main.layoutManager.panelBox;
+        if (!panelBox || !this._isBarHidden())
+            return;
+
+        const bgGroup = Main.layoutManager._backgroundGroup;
+        if (panelBox.get_parent() === global.window_group && bgGroup && bgGroup.get_parent() === global.window_group) {
+            const dock = this._extension?.dock;
+            if (dock && dock.get_parent() === global.window_group) {
+                global.window_group.set_child_above_sibling(panelBox, dock);
+            } else {
+                global.window_group.set_child_above_sibling(panelBox, bgGroup);
+            }
+        }
+    }
+
     _updateBarVisibility() {
         const hidden = this._isBarHidden();
         const panel = Main.panel;
@@ -1084,8 +1111,19 @@ export class ArreraTopBar {
             }
 
             // 3. Panneau transparent en mode pilule flottante pour AppIndicator et GPaste
+            // Ancrer panelBox sous les fenêtres (dans global.window_group au-dessus du fond d'écran)
             if (panelBox) {
-                panelBox.visible = true;
+                if (Main.overview.visible) {
+                    panelBox.visible = false;
+                } else {
+                    if (panelBox.get_parent() !== global.window_group) {
+                        if (panelBox.get_parent())
+                            panelBox.get_parent().remove_child(panelBox);
+                        global.window_group.add_child(panelBox);
+                    }
+                    this.ensurePanelZOrder();
+                    panelBox.visible = true;
+                }
                 panelBox.set_height(-1);
             }
             if (panel) {
@@ -1124,8 +1162,13 @@ export class ArreraTopBar {
             // 2. Rétablir les struts pour que les fenêtres maximisées respectent la barre
             this._setAffectsStruts(true);
 
-            // 3. Rétablir la visibilité normale de panelBox et panel
+            // 3. Rétablir la couche et la visibilité normale de panelBox et panel
             if (panelBox) {
+                if (panelBox.get_parent() !== Main.layoutManager.uiGroup) {
+                    if (panelBox.get_parent())
+                        panelBox.get_parent().remove_child(panelBox);
+                    Main.layoutManager.uiGroup.add_child(panelBox);
+                }
                 panelBox.visible = true;
                 panelBox.set_height(-1);
             }
@@ -1223,6 +1266,11 @@ export class ArreraTopBar {
             console.warn(`[ArreraTopBar] Erreur déconnexion signaux overview: ${e}`);
         }
 
+        // Déconnexion de global.display (signal restacked)
+        try {
+            global.display?.disconnectObject(this);
+        } catch (e) {}
+
         // Rétablir inconditionnellement les indicateurs rattachés à Quick Settings
         try {
             this._restoreIndicatorsFromQuickSettings();
@@ -1231,10 +1279,16 @@ export class ArreraTopBar {
         // Rétablir inconditionnellement les struts natifs de GNOME Shell
         this._setAffectsStruts(true);
 
-        // Rétablir inconditionnellement la visibilité de panelBox et panel
+        // Rétablir inconditionnellement la couche et visibilité de panelBox et panel
         if (Main.layoutManager.panelBox) {
-            Main.layoutManager.panelBox.visible = true;
-            Main.layoutManager.panelBox.set_height(-1);
+            const panelBox = Main.layoutManager.panelBox;
+            if (panelBox.get_parent() !== Main.layoutManager.uiGroup) {
+                if (panelBox.get_parent())
+                    panelBox.get_parent().remove_child(panelBox);
+                Main.layoutManager.uiGroup.add_child(panelBox);
+            }
+            panelBox.visible = true;
+            panelBox.set_height(-1);
         }
         if (Main.panel) {
             Main.panel.visible = true;

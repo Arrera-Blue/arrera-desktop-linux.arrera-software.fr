@@ -2409,6 +2409,11 @@ export const ArreraDock = GObject.registerClass(
             this._openMenusCount = 0;
             this._isDockHidden = false;
 
+            // Island mode Edge reveal state
+            this._isIslandRevealed = false;
+            this._edgeLeaveTimeoutId = 0;
+            this._edgeTrigger = null;
+
             // Bar mode state (full width/height when a window is maximized/fullscreen & always shown)
             this._isBarMode = false;
             this._extendOnMaximize = true;
@@ -2460,17 +2465,30 @@ export const ArreraDock = GObject.registerClass(
 
             this._dockPill.connect('notify::hover', () => {
                 if (this._dockPill.hover) {
-                    this._onEnter();
+                    if (this._islandMode)
+                        this._onIslandEnter();
+                    else
+                        this._onEnter();
                 } else {
-                    this._onLeave();
+                    if (this._islandMode)
+                        this._onIslandLeave();
+                    else
+                        this._onLeave();
                 }
             });
 
             this.connect('notify::hover', () => {
-                if (this.hover)
-                    this._onEnter();
-                else
-                    this._onLeave();
+                if (this.hover) {
+                    if (this._islandMode)
+                        this._onIslandEnter();
+                    else
+                        this._onEnter();
+                } else {
+                    if (this._islandMode)
+                        this._onIslandLeave();
+                    else
+                        this._onLeave();
+                }
             });
 
             this._clockPosition = this._settings?.get_string('clock-position') || 'bottom';
@@ -2737,6 +2755,7 @@ export const ArreraDock = GObject.registerClass(
             this._hasConnectedAdjustment = false;
             this._bindOverview();
 
+            this._updateEdgeTrigger();
             this._redisplay();
         }
 
@@ -2785,9 +2804,16 @@ export const ArreraDock = GObject.registerClass(
         }
 
         _onOverviewShowing() {
+            if (this._edgeTrigger)
+                this._edgeTrigger.visible = false;
+            this._isIslandRevealed = false;
+
             if (this._islandMode) {
                 if (global.window_group.contains(this)) {
                     global.window_group.remove_child(this);
+                    Main.layoutManager.overviewGroup.add_child(this);
+                } else if (Main.layoutManager.uiGroup.contains(this)) {
+                    Main.layoutManager.removeChrome(this);
                     Main.layoutManager.overviewGroup.add_child(this);
                 }
             }
@@ -2798,6 +2824,9 @@ export const ArreraDock = GObject.registerClass(
                 if (Main.layoutManager.overviewGroup?.contains(this)) {
                     Main.layoutManager.overviewGroup.remove_child(this);
                 }
+                if (Main.layoutManager.uiGroup.contains(this)) {
+                    Main.layoutManager.removeChrome(this);
+                }
                 if (this.get_parent() !== global.window_group) {
                     if (this.get_parent())
                         this.get_parent().remove_child(this);
@@ -2807,6 +2836,7 @@ export const ArreraDock = GObject.registerClass(
                 if (bgGroup && bgGroup.get_parent() === global.window_group) {
                     global.window_group.set_child_above_sibling(this, bgGroup);
                 }
+                this._updateEdgeTrigger();
             }
 
             this.show();
@@ -2899,10 +2929,194 @@ export const ArreraDock = GObject.registerClass(
                 this._openMenusCount++;
                 if (this._autohide)
                     this._showDock();
+                if (this._islandMode)
+                    this._onIslandEnter();
             } else {
                 this._openMenusCount = Math.max(0, this._openMenusCount - 1);
                 if (this._autohide && !this.hover && !this._dockPill.hover)
                     this._onLeave();
+                if (this._islandMode && !this.hover && !this._dockPill.hover)
+                    this._onIslandLeave();
+            }
+        }
+
+        _onIslandEnter() {
+            if (!this._islandMode)
+                return;
+
+            if (this._edgeLeaveTimeoutId) {
+                GLib.source_remove(this._edgeLeaveTimeoutId);
+                this._edgeLeaveTimeoutId = 0;
+            }
+        }
+
+        _onIslandLeave() {
+            if (!this._islandMode || !this._isIslandRevealed)
+                return;
+
+            const appMenu = this._dock?._extension?.appLauncher || this._extension?.appLauncher || globalThis.arreraAppMenu;
+            if (Main.overview.visible || appMenu?.isOpen || this._openMenusCount > 0 || this._trayFlyout?.isOpen)
+                return;
+
+            if (this._edgeLeaveTimeoutId)
+                GLib.source_remove(this._edgeLeaveTimeoutId);
+
+            this._edgeLeaveTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, () => {
+                this._edgeLeaveTimeoutId = 0;
+                const menu = this._dock?._extension?.appLauncher || this._extension?.appLauncher || globalThis.arreraAppMenu;
+                if (!this.hover && !this._dockPill.hover && !this._edgeTrigger?.hover &&
+                    !this._openMenusCount && !menu?.isOpen && !this._trayFlyout?.isOpen &&
+                    !Main.overview.visible) {
+                    this._lowerIslandDock();
+                }
+                return GLib.SOURCE_REMOVE;
+            });
+        }
+
+        _onEdgeTriggered() {
+            if (!this._islandMode || Main.overview.visible)
+                return;
+
+            if (this._edgeLeaveTimeoutId) {
+                GLib.source_remove(this._edgeLeaveTimeoutId);
+                this._edgeLeaveTimeoutId = 0;
+            }
+
+            this._revealIslandDock();
+        }
+
+        _revealIslandDock() {
+            if (!this._islandMode || Main.overview.visible)
+                return;
+
+            if (this._isIslandRevealed)
+                return;
+
+            this._isIslandRevealed = true;
+
+            // Déplacer temporairement le dock dans uiGroup au-dessus des fenêtres
+            if (global.window_group.contains(this))
+                global.window_group.remove_child(this);
+
+            if (!Main.layoutManager.uiGroup.contains(this)) {
+                Main.layoutManager.addTopChrome(this, {
+                    affectsStruts: false,
+                    trackFullscreen: true,
+                });
+            }
+
+            this.show();
+            this.reactive = true;
+            this._dockPill.reactive = true;
+
+            this._dockPill.remove_all_transitions();
+            const pos = this._position || 'bottom';
+            if (pos === 'right') {
+                this._dockPill.translation_x = 24;
+                this._dockPill.translation_y = 0;
+            } else if (pos === 'left') {
+                this._dockPill.translation_x = -24;
+                this._dockPill.translation_y = 0;
+            } else {
+                this._dockPill.translation_x = 0;
+                this._dockPill.translation_y = 24;
+            }
+            this._dockPill.opacity = 220;
+
+            this._dockPill.ease({
+                translation_x: 0,
+                translation_y: 0,
+                opacity: 255,
+                duration: 220,
+                mode: Clutter.AnimationMode.EASE_OUT_QUAD,
+            });
+        }
+
+        _lowerIslandDock() {
+            if (!this._isIslandRevealed || !this._islandMode)
+                return;
+
+            this._isIslandRevealed = false;
+            this._hideTooltips();
+
+            const pos = this._position || 'bottom';
+            let targetX = 0;
+            let targetY = 0;
+            if (pos === 'right')
+                targetX = 16;
+            else if (pos === 'left')
+                targetX = -16;
+            else
+                targetY = 16;
+
+            this._dockPill.remove_all_transitions();
+            this._dockPill.ease({
+                translation_x: targetX,
+                translation_y: targetY,
+                opacity: 220,
+                duration: 200,
+                mode: Clutter.AnimationMode.EASE_IN_QUAD,
+                onComplete: () => {
+                    if (!this._isIslandRevealed && this._islandMode) {
+                        if (Main.layoutManager.uiGroup.contains(this))
+                            Main.layoutManager.removeChrome(this);
+
+                        if (!Main.overview.visible) {
+                            if (this.get_parent() !== global.window_group) {
+                                if (this.get_parent())
+                                    this.get_parent().remove_child(this);
+                                global.window_group.add_child(this);
+                            }
+                            this._extension?.ensureDockZOrder?.();
+                        }
+                        this._dockPill.translation_x = 0;
+                        this._dockPill.translation_y = 0;
+                        this._dockPill.opacity = 255;
+                    }
+                },
+            });
+        }
+
+        _updateEdgeTrigger() {
+            if (!this._islandMode) {
+                if (this._edgeTrigger)
+                    this._edgeTrigger.visible = false;
+                return;
+            }
+
+            const monitor = Main.layoutManager.primaryMonitor;
+            if (!monitor)
+                return;
+
+            if (!this._edgeTrigger) {
+                this._edgeTrigger = new Clutter.Actor({
+                    name: 'arrera-dock-edge-trigger',
+                    reactive: true,
+                });
+                this._edgeTrigger.connect('enter-event', () => this._onEdgeTriggered());
+                this._edgeTrigger.connect('notify::hover', () => {
+                    if (this._edgeTrigger?.hover)
+                        this._onEdgeTriggered();
+                    else if (!this.hover && !this._dockPill?.hover)
+                        this._onIslandLeave();
+                });
+                Main.layoutManager.addTopChrome(this._edgeTrigger, { affectsStruts: false });
+            }
+
+            this._edgeTrigger.visible = !Main.overview.visible;
+
+            const TRIGGER_WIDTH = 4;
+            const pos = this._position || 'bottom';
+
+            if (pos === 'right') {
+                this._edgeTrigger.set_position(monitor.x + monitor.width - TRIGGER_WIDTH, monitor.y);
+                this._edgeTrigger.set_size(TRIGGER_WIDTH, monitor.height);
+            } else if (pos === 'left') {
+                this._edgeTrigger.set_position(monitor.x, monitor.y);
+                this._edgeTrigger.set_size(TRIGGER_WIDTH, monitor.height);
+            } else {
+                this._edgeTrigger.set_position(monitor.x, monitor.y + monitor.height - TRIGGER_WIDTH);
+                this._edgeTrigger.set_size(monitor.width, TRIGGER_WIDTH);
             }
         }
 
@@ -3969,12 +4183,19 @@ export const ArreraDock = GObject.registerClass(
             } else {
                 this.remove_style_class_name('island-mode');
                 this._dockPill?.remove_style_class_name('island-mode');
+                if (this._isIslandRevealed) {
+                    this._isIslandRevealed = false;
+                    this._dockPill.translation_x = 0;
+                    this._dockPill.translation_y = 0;
+                    this._dockPill.opacity = 255;
+                }
             }
 
             this._extension?.updateDockLayer?.(this._islandMode);
             this._updateBarMode();
             this.updatePosition();
             this._applyBarMode();
+            this._updateEdgeTrigger();
             this._trayFlyout?.syncTheme();
         }
 
@@ -4073,6 +4294,8 @@ export const ArreraDock = GObject.registerClass(
                 this._applyBarMode();
             else
                 this._updateIconsScroll();
+
+            this._updateEdgeTrigger();
         }
 
         _redisplay() {
@@ -4847,6 +5070,18 @@ export const ArreraDock = GObject.registerClass(
                 this._barModeUpdateId = 0;
             }
 
+            if (this._edgeLeaveTimeoutId) {
+                GLib.source_remove(this._edgeLeaveTimeoutId);
+                this._edgeLeaveTimeoutId = 0;
+            }
+
+            if (this._edgeTrigger) {
+                if (Main.layoutManager.uiGroup.contains(this._edgeTrigger))
+                    Main.layoutManager.removeChrome(this._edgeTrigger);
+                this._edgeTrigger.destroy();
+                this._edgeTrigger = null;
+            }
+
             Main.overview.disconnectObject(this);
             const controls = Main.overview._overview?._controls;
             if (controls?._stateAdjustment)
@@ -4945,6 +5180,8 @@ export const ArreraDock = GObject.registerClass(
                 global.window_group.remove_child(this);
             } else if (Main.layoutManager.overviewGroup?.contains(this)) {
                 Main.layoutManager.overviewGroup.remove_child(this);
+            } else if (Main.layoutManager.uiGroup.contains(this)) {
+                Main.layoutManager.removeChrome(this);
             }
 
             super.destroy();

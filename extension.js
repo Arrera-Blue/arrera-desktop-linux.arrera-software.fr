@@ -59,6 +59,8 @@ export default class ArreraDesktopExtension extends Extension {
                     this._dock._showAppsButton.add_style_pseudo_class('checked');
                 if (this._dock?._autohide)
                     this._dock._showDock?.();
+                if (this._dock?._islandMode)
+                    this._dock._revealIslandDock?.();
 
                 const dash = Main.overview?.dash;
                 if (dash?.showAppsButton)
@@ -69,6 +71,8 @@ export default class ArreraDesktopExtension extends Extension {
                     this._dock._showAppsButton.remove_style_pseudo_class('checked');
                 if (this._dock?._autohide && !this._dock.hover && !this._dock._dockPill?.hover)
                     this._dock._onLeave?.();
+                if (this._dock?._islandMode && !this._dock.hover && !this._dock._dockPill?.hover)
+                    this._dock._onIslandLeave?.();
 
                 const dash = Main.overview?.dash;
                 if (dash?.showAppsButton)
@@ -91,7 +95,10 @@ export default class ArreraDesktopExtension extends Extension {
 
         // Maintien du dock ancré au fond d'écran sous les fenêtres en island mode
         global.display.connectObject(
-            'restacked', () => this.ensureDockZOrder(),
+            'restacked', () => {
+                this.ensureDockZOrder();
+                this._topBar?.ensurePanelZOrder?.();
+            },
             this
         );
 
@@ -104,6 +111,7 @@ export default class ArreraDesktopExtension extends Extension {
             'hidden', () => {
                 if (this._settings?.get_boolean('island-mode'))
                     this.updateDockLayer(true, false);
+                this._topBar?.ensurePanelZOrder?.();
             },
             this
         );
@@ -382,7 +390,7 @@ export default class ArreraDesktopExtension extends Extension {
     }
 
     ensureDockZOrder() {
-        if (!this._dock)
+        if (!this._dock || this._dock._isIslandRevealed)
             return;
 
         const isIslandMode = this._settings?.get_boolean('island-mode') ?? false;
@@ -405,6 +413,9 @@ export default class ArreraDesktopExtension extends Extension {
         const autohide = this._settings?.get_boolean('autohide') ?? false;
 
         if (isIslandMode) {
+            if (this._dock._isIslandRevealed)
+                this._dock._isIslandRevealed = false;
+
             if (Main.layoutManager.uiGroup.contains(this._dock)) {
                 Main.layoutManager.removeChrome(this._dock);
             }

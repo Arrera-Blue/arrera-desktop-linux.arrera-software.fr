@@ -12,7 +12,7 @@ custom-app-id=
 [top-bar]
 topbar-theme=vanilla
 invisible-elements-color=auto
-appindicator-position=right
+appindicator-position=left
 hide-top-bar=true
 keep-activities-button=false
 
