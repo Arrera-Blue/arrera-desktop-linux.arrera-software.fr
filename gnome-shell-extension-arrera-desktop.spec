@@ -14,6 +14,8 @@ BuildArch:      noarch
 BuildRequires:  glib2-devel
 Requires:       gnome-shell >= 45
 Requires:       glib2
+Requires:       gpaste
+Requires:       gnome-shell-extension-gpaste
 
 Provides:       arrera-desktop = %{version}-%{release}
 Provides:       gnome-shell-extension-dock = %{version}-%{release}

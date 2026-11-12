@@ -39,7 +39,7 @@ echo ""
 
 install_fedora() {
     echo -e "==> Installation des paquets via ${GREEN}dnf${NC}..."
-    echo -e "Paquets requis : dbus-daemon (pour dbus-run-session), mutter-devkit (fenêtre de test), glib2-devel, gnome-shell, gjs, rpm-build, rpmdevtools, rsync"
+    echo -e "Paquets requis : dbus-daemon (pour dbus-run-session), mutter-devkit (fenêtre de test), glib2-devel, gnome-shell, gjs, gpaste, gnome-shell-extension-gpaste, rpm-build, rpmdevtools, rsync"
     echo ""
     $SUDO dnf install -y \
         dbus-daemon \
@@ -47,6 +47,8 @@ install_fedora() {
         glib2-devel \
         gnome-shell \
         gjs \
+        gpaste \
+        gnome-shell-extension-gpaste \
         rpm-build \
         rpmdevtools \
         rsync
@@ -135,6 +137,7 @@ check_cmd "glib-compile-schemas" "Compilation des schémas GSettings"
 check_cmd "gnome-shell" "Compositor et environnement GNOME Shell"
 check_cmd "gjs" "Moteur JavaScript GNOME"
 check_cmd "gsettings" "Configuration des paramètres GNOME"
+check_cmd "gpaste-client" "Démon et client GPaste (presse-papiers)"
 check_cmd "rpmbuild" "Construction des paquets RPM (optionnel pour build.sh)"
 check_cmd "rpmspec" "Lecture des specs RPM (optionnel pour build.sh)"
 
