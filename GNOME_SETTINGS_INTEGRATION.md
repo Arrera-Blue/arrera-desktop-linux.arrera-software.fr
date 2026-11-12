@@ -51,16 +51,12 @@
   * `'black'` : Forcé en noir.
 
 ### `hide-top-bar` (booléen)
-* **Description** : Masque totalement la barre supérieure (en transférant les indicateurs et notifications vers le Control Center) et permet aux applications de s'étendre en plein écran vertical immersif.
+* **Description** : Masque totalement la barre supérieure (les indicateurs AppIndicator et GPaste étant automatiquement intégrés dans le dock) et permet aux applications de s'étendre en plein écran vertical immersif.
 * **Valeurs** : `true`, `false` *(défaut)*.
 
 ### `keep-activities-button` (booléen)
 * **Description** : Automatiquement synchronisé : affiche le bouton natif Activités de GNOME (indicateur d'espaces de travail virtuels) à droite du logo Arrera dès qu'une application `.desktop` personnalisée est configurée.
 * **Valeurs** : `true`, `false` *(défaut)*.
-
-### `appindicator-position` (chaîne)
-* **Description** : Emplacement des icônes de la zone de notification (AppIndicator) dans la barre supérieure.
-* **Valeurs possibles** : `'right'` *(défaut)* ou `'left'`.
 
 ---
 
@@ -87,11 +83,9 @@
   * `'medium'` *(défaut)* : 48px
   * `'large'` : 64px
 
-### `dark-tiles` (booléen)
-* **Description** : Affiche chaque icône d'application, le bouton logo et l'horloge dans une tuile sombre arrondie permanente (squircle) : `true`, `false` *(défaut)*.
-
 ### `island-mode` (booléen)
-* **Description** : Active le mode tuiles détachées / fond transparent directement ancré sur le fond d'écran sous les fenêtres (Design 3) : `true`, `false` *(défaut)*.
+* **Description** : Active le mode tuiles détachées / fond transparent directement ancré sur le fond d'écran sous les fenêtres (Design 3). Chaque élément du dock (icônes, bouton Arrera, horloge, tuile déployable AppIndicator/GPaste et paramètres rapides) est automatiquement encapsulé dans une tuile squircle permanente à la couleur sombre native GNOME unifiée (`#38383b`), inchangeable pour préserver la lisibilité.
+* **Valeurs** : `true`, `false` *(défaut)*.
 
 ### `vertical-alignment` (chaîne)
 * **Description** : Alignement vertical du dock lorsqu'il est placé sur un bord latéral (gauche ou droite) : `'center'` *(défaut)*, `'top'`, `'bottom'`.
@@ -103,7 +97,7 @@
 * **Description** : Intègre la date, l'horloge et le calendrier directement dans le dock : `true`, `false` *(défaut)*.
 
 ### `show-quick-settings` (booléen)
-* **Description** : Intègre les paramètres rapides (Wi-Fi, volume, batterie, etc.) et le tiroir AppIndicator dans le dock : `true`, `false` *(défaut)*.
+* **Description** : Intègre les paramètres rapides (Wi-Fi, volume, batterie, etc.) et le tiroir de notifications/presse-papiers (AppIndicator & GPaste) dans le dock : `true`, `false` *(défaut)*.
 
 ### `clock-position` (chaîne)
 * **Description** : Position de l'horloge dans le dock :
@@ -193,7 +187,7 @@ Les fichiers `.txt` de saveurs situés dans le dossier [`saveur/`](saveur/) peuv
 
 * **`default_saveur.txt`** : Bureau Moderne standard (Top Bar + Dock flottant en bas + Arrera Spot activé).
 * **`default_no_spotlight.txt`** : Bureau Moderne sans la barre Arrera Spot.
-* **`nextstep_spotlight_saveur.txt`** : Style NeXTSTEP (Island mode vertical à droite, tuiles sombres, Top Bar transparente + Arrera Spot).
+* **`nextstep_spotlight_saveur.txt`** : Style NeXTSTEP (Island mode vertical à droite, Top Bar masquée, AppIndicator et GPaste dans la tuile déployable du dock + Arrera Spot).
 * **`nextstep_saveur.txt`** : Style NeXTSTEP sans Arrera Spot.
 * **`windows_saveur.txt`** : Barre unique inférieure de bord à bord (Top Bar masquée, horloge et contrôles dans le dock).
 * **`windows_activity.txt`** : Barre unique inférieure avec bouton Activités GNOME actif.

@@ -69,20 +69,10 @@
       <description>Définit la couleur des textes, icônes et indicateurs lorsque le thème invisible est actif : 'auto' (adaptation automatique selon le fond d'écran), 'white' (forcé en blanc) ou 'black' (forcé en noir).</description>
     </key>
 
-    <key name="appindicator-position" type="s">
-      <choices>
-        <choice value="left"/>
-        <choice value="right"/>
-      </choices>
-      <default>'right'</default>
-      <summary>Position des indicateurs d'applications (AppIndicator)</summary>
-      <description>Définit l'emplacement des icônes de la zone de notification (AppIndicator) dans la barre supérieure : 'right' (à droite, par défaut) ou 'left' (à gauche).</description>
-    </key>
-
     <key name="hide-top-bar" type="b">
       <default>false</default>
       <summary>Masquer totalement la barre supérieure</summary>
-      <description>Si activé, masque tous les éléments natifs de la barre supérieure (en ne conservant qu'AppIndicator sous forme de pilule noire) et permet aux applications de s'étendre sur tout l'écran.</description>
+      <description>Si activé, masque totalement la barre supérieure (les indicateurs AppIndicator et GPaste étant automatiquement intégrés dans le dock) et permet aux applications de s'étendre sur tout l'écran.</description>
     </key>
 
     <key name="keep-activities-button" type="b">
@@ -186,16 +176,10 @@
       <description>Format d'affichage de la date dans le dock : default (format GNOME standard), uppercase-date (date complète textuelle en majuscules, ex. MERCREDI 7 OCTOBRE), uppercase-date-year (date avec année, ex. MERCREDI 7 OCTOBRE 2026), uppercase-datetime (date textuelle en majuscules avec heure, ex. MERCREDI 7 OCTOBRE 10:15).</description>
     </key>
 
-    <key name="dark-tiles" type="b">
-      <default>false</default>
-      <summary>Style en tuiles sombres (squircle)</summary>
-      <description>Donne à chaque icône d'application, au bouton Arrera, au bouton Show Apps et à l'horloge un fond sombre permanent aux coins arrondis (squircle).</description>
-    </key>
-
     <key name="island-mode" type="b">
       <default>false</default>
       <summary>Mode tuiles détachées (Island mode / fond transparent)</summary>
-      <description>Rend le conteneur du dock complètement transparent (sans fond, sans bordure ni ombre), permettant aux tuiles ou icônes de flotter directement sur le bord de l'écran sous les fenêtres.</description>
+      <description>Rend le conteneur du dock complètement transparent (sans fond, sans bordure ni ombre), avec tuiles squircles à la couleur sombre native GNOME unifiée.</description>
     </key>
 
     <key name="vertical-alignment" type="s">

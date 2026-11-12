@@ -1596,6 +1596,7 @@ export const DockClockTile = GObject.registerClass(
 
         _onClicked() {
             this._hideTooltip();
+            this._dock?._trayFlyout?.close?.();
             const dm = Main.panel?.statusArea?.dateMenu;
             if (!dm?.menu)
                 return;
@@ -1807,6 +1808,7 @@ export const DockQuickSettingsTile = GObject.registerClass(
 
         _onClicked() {
             this._hideTooltip();
+            this._dock?._trayFlyout?.close?.();
             const qs = Main.panel?.statusArea?.quickSettings;
             if (!qs?.menu)
                 return;
@@ -1949,7 +1951,7 @@ export const DockQuickSettingsTile = GObject.registerClass(
 
 /**
  * Bouton flèche dans le dock (systray overflow) permettant d'ouvrir le popover
- * des applications en arrière-plan (AppIndicator).
+ * des applications en arrière-plan (AppIndicator et GPaste).
  */
 export const DockTrayArrowButton = GObject.registerClass(
     class DockTrayArrowButton extends St.Button {
@@ -1966,11 +1968,16 @@ export const DockTrayArrowButton = GObject.registerClass(
             this._dock = dock;
             this._iconSize = iconSize;
             this._icon = new St.Icon({
-                icon_name: 'pan-up-symbolic',
-                icon_size: 14,
+                icon_name: this._getIconName(dock?._position || 'bottom'),
+                icon_size: Math.round(iconSize * 0.58),
                 style_class: 'tray-arrow-icon',
+                x_align: Clutter.ActorAlign.CENTER,
+                y_align: Clutter.ActorAlign.CENTER,
             });
             this.set_child(this._icon);
+
+            this.updatePositionStyle(this._dock?._position || 'bottom');
+            this.setIconSize(iconSize);
 
             this.connect('clicked', () => {
                 this._dock?._toggleTrayFlyout?.();
@@ -1989,8 +1996,39 @@ export const DockTrayArrowButton = GObject.registerClass(
             });
         }
 
+        _getIconName(position) {
+            if (position === 'left')
+                return 'pan-end-symbolic';
+            if (position === 'right')
+                return 'pan-start-symbolic';
+            return 'pan-up-symbolic';
+        }
+
+        updatePositionStyle(position) {
+            for (const p of ['bottom', 'left', 'right'])
+                this.remove_style_class_name(`position-${p}`);
+            this.add_style_class_name(`position-${position}`);
+
+            if (this._icon)
+                this._icon.icon_name = this._getIconName(position);
+
+            if (position === 'left') {
+                this.set_pivot_point(0.0, 0.5);
+            } else if (position === 'right') {
+                this.set_pivot_point(1.0, 0.5);
+            } else {
+                this.set_pivot_point(0.5, 1.0);
+            }
+        }
+
         setIconSize(size) {
             this._iconSize = size;
+            if (this._icon)
+                this._icon.icon_size = Math.round(size * 0.58);
+            for (const s of ['small', 'medium', 'large'])
+                this.remove_style_class_name(`size-${s}`);
+            const sizeName = this._dock?._sizeName || (size <= 28 ? 'small' : (size >= 48 ? 'large' : 'medium'));
+            this.add_style_class_name(`size-${sizeName}`);
         }
 
         _showTooltip() {
@@ -2000,7 +2038,7 @@ export const DockTrayArrowButton = GObject.registerClass(
             if (!this._tooltip) {
                 this._tooltip = new St.Label({
                     style_class: 'dock-tooltip',
-                    text: 'Applications en arrière-plan',
+                    text: _('Background Apps & Clipboard') || 'Applications et presse-papiers',
                 });
                 this._tooltip.connect('destroy', () => {
                     this._tooltip = null;
@@ -2039,14 +2077,39 @@ export const DockTrayArrowButton = GObject.registerClass(
                 return;
 
             const [stageX, stageY] = this.get_transformed_position();
-            const [btnW, btnH] = this.get_transformed_size();
+            const [w, h] = this.get_transformed_size();
             const [, , natW, natH] = this._tooltip.get_preferred_size();
             const tw = this._tooltip.width || natW;
             const th = this._tooltip.height || natH;
+            const pos = this._dock?._position || 'bottom';
 
-            const dockY = this._dock ? this._dock.y : stageY;
-            const x = Math.round(stageX + (btnW - tw) / 2);
-            const y = Math.round(dockY - th - 10);
+            let x, y;
+            if (pos === 'left') {
+                const dockX = this._dock ? this._dock.x : stageX;
+                const dockW = this._dock ? this._dock.width : w;
+                x = Math.round(dockX + dockW + 10);
+                y = Math.round(stageY + (h - th) / 2);
+            } else if (pos === 'right') {
+                const dockX = this._dock ? this._dock.x : stageX;
+                x = Math.round(dockX - tw - 10);
+                y = Math.round(stageY + (h - th) / 2);
+            } else {
+                const dockY = this._dock ? this._dock.y : stageY;
+                x = Math.round(stageX + (w - tw) / 2);
+                y = Math.round(dockY - th - 10);
+            }
+
+            const monitor = Main.layoutManager.primaryMonitor;
+            if (monitor) {
+                const panelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
+                const minY = monitor.y + panelHeight + 4;
+                const maxY = monitor.y + monitor.height - th - 4;
+                const minX = monitor.x + 4;
+                const maxX = monitor.x + monitor.width - tw - 4;
+
+                x = Math.clamp(x, minX, maxX);
+                y = Math.clamp(y, minY, maxY);
+            }
 
             this._tooltip.set_position(x, y);
         }
@@ -2143,10 +2206,22 @@ export const DockTrayFlyout = GObject.registerClass(
             this._window.add_style_class_name(`theme-${mode}`);
             this.add_style_class_name(`accent-${colorName}`);
             this._window.add_style_class_name(`accent-${colorName}`);
+
+            if (this._dock?._islandMode) {
+                this.add_style_class_name('island-mode');
+                this._window.add_style_class_name('island-mode');
+            } else {
+                this.remove_style_class_name('island-mode');
+                this._window.remove_style_class_name('island-mode');
+            }
         }
 
         get isOpen() {
             return this._isOpen;
+        }
+
+        get hasGPaste() {
+            return Boolean(this._adoptedGPaste);
         }
 
         adoptIndicators() {
@@ -2155,6 +2230,85 @@ export const DockTrayFlyout = GObject.registerClass(
 
         restoreIndicators() {
             this._restoreIndicators();
+        }
+
+        adoptGPaste() {
+            const gpaste = Main.panel?.statusArea?.gpaste;
+            if (!gpaste || !gpaste.container || this._adoptedGPaste)
+                return;
+
+            const container = gpaste.container;
+            const origParent = container.get_parent();
+            if (!origParent || origParent === this._iconsBox)
+                return;
+
+            const origIndex = origParent.get_children().indexOf(container);
+            origParent.remove_child(container);
+
+            container.add_style_class_name('dock-tray-indicator-item');
+            container.add_style_class_name('dock-tray-gpaste-item');
+            container.remove_style_class_name?.('gpaste-floating-pill');
+            gpaste.remove_style_class_name?.('gpaste-floating-pill');
+
+            this._iconsBox.insert_child_at_index(container, 0);
+            container.visible = true;
+
+            if (gpaste.menu?._boxPointer) {
+                gpaste.menu._boxPointer.updateArrowSide(St.Side.BOTTOM);
+            }
+            if (gpaste.menu) {
+                gpaste.menu.connectObject?.(
+                    'open-state-changed', (_m, open) => {
+                        if (open) {
+                            gpaste.menu?.actor?.get_parent()?.set_child_above_sibling?.(gpaste.menu.actor, null);
+                        }
+                        this._dock?._onMenuStateChanged?.(open);
+                    },
+                    this
+                );
+            }
+
+            const destroyId = gpaste.connect('destroy', () => {
+                this._adoptedGPaste = null;
+            });
+
+            this._adoptedGPaste = {
+                item: gpaste,
+                container,
+                origParent,
+                origIndex,
+                destroyId,
+            };
+        }
+
+        restoreGPaste() {
+            if (!this._adoptedGPaste)
+                return;
+
+            const { item, container, origParent, origIndex, destroyId } = this._adoptedGPaste;
+            if (destroyId && item) {
+                try { item.disconnect(destroyId); } catch (_e) {}
+            }
+            if (item?.menu) {
+                item.menu.disconnectObject?.(this);
+                if (item.menu?._boxPointer) {
+                    item.menu._boxPointer.updateArrowSide(St.Side.TOP);
+                }
+            }
+            if (container && !container.is_finalized?.()) {
+                if (container.get_parent() === this._iconsBox)
+                    this._iconsBox.remove_child(container);
+                container.remove_style_class_name('dock-tray-indicator-item');
+                container.remove_style_class_name('dock-tray-gpaste-item');
+                if (origParent && !origParent.is_finalized?.()) {
+                    const nChildren = origParent.get_n_children();
+                    if (origIndex >= 0 && origIndex < nChildren)
+                        origParent.insert_child_at_index(container, origIndex);
+                    else
+                        origParent.add_child(container);
+                }
+            }
+            this._adoptedGPaste = null;
         }
 
         _collectIndicators() {
@@ -2236,6 +2390,10 @@ export const DockTrayFlyout = GObject.registerClass(
 
             this.syncTheme();
             this._collectIndicators();
+            const isVertical = this._dock?._position === 'left' || this._dock?._position === 'right';
+            if (isVertical) {
+                this.adoptGPaste();
+            }
 
             const nIcons = this._iconsBox.get_n_children();
             this._emptyLabel.visible = (nIcons === 0);
@@ -2354,6 +2512,7 @@ export const DockTrayFlyout = GObject.registerClass(
         }
 
         destroy() {
+            this.restoreGPaste();
             this._restoreIndicators();
             if (Main.uiGroup.contains(this)) {
                 Main.uiGroup.remove_child(this);
@@ -2377,11 +2536,14 @@ export const ArreraDock = GObject.registerClass(
     }
 
     get isGPasteReparented() {
-        return Boolean(this._gpasteReparented);
+        return Boolean(this._gpasteReparented || this._trayFlyout?.hasGPaste);
     }
 
     get isTrayAdopted() {
-        return Boolean((this._settings?.get_boolean('show-quick-settings') ?? false) && this._position === 'bottom');
+        const showQs = this._settings?.get_boolean('show-quick-settings') ?? false;
+        const hideTopBar = this._settings?.get_boolean('hide-top-bar') ?? false;
+        const isVertical = this._position === 'left' || this._position === 'right';
+        return Boolean(hideTopBar || (showQs && this._position === 'bottom') || (isVertical && (showQs || this._islandMode)));
     }
 
         _init(extension) {
@@ -2493,7 +2655,6 @@ export const ArreraDock = GObject.registerClass(
 
             this._clockPosition = this._settings?.get_string('clock-position') || 'bottom';
             this._dateFormat = this._settings?.get_string('date-format') || 'default';
-            this._darkTiles = this._settings?.get_boolean('dark-tiles') ?? false;
             this._islandMode = this._settings?.get_boolean('island-mode') ?? false;
             this._verticalAlignment = this._settings?.get_string('vertical-alignment') || 'center';
 
@@ -2698,7 +2859,6 @@ export const ArreraDock = GObject.registerClass(
                     'changed::logo-color', () => this._activitiesButton?._updateLogoIcon?.(),
                     'changed::clock-position', () => this._syncClockPosition(),
                     'changed::date-format', () => this._syncDateFormat(),
-                    'changed::dark-tiles', () => this._syncDarkTiles(),
                     'changed::island-mode', () => this._syncIslandMode(),
                     'changed::vertical-alignment', () => this._syncVerticalAlignment(),
                     'changed::launch-custom-app', () => this._syncActivitiesButton(),
@@ -2738,7 +2898,6 @@ export const ArreraDock = GObject.registerClass(
             this._syncIconSize(false);
             this._syncPosition();
             this._syncThemeMode();
-            this._syncDarkTiles();
             this._syncIslandMode();
             this._syncVerticalAlignment();
             this._syncExtendOnMaximize();
@@ -2764,8 +2923,14 @@ export const ArreraDock = GObject.registerClass(
         }
 
         _onPanelChildAdded() {
-            const showQs = this._settings?.get_boolean('show-quick-settings') ?? false;
-            if (showQs && this._position === 'bottom') {
+            if (!this.isTrayAdopted)
+                return;
+
+            const isVertical = this._position === 'left' || this._position === 'right';
+            if (isVertical) {
+                this._trayFlyout?.adoptGPaste();
+                this._trayFlyout?.adoptIndicators();
+            } else {
                 if (!this._gpasteReparented && Main.panel?.statusArea?.gpaste) {
                     this._reparentGPaste();
                     this._updateSystemBoxLayout();
@@ -3393,6 +3558,7 @@ export const ArreraDock = GObject.registerClass(
             this._showAppsButton?.updatePositionStyle?.(this._position);
             this._clockTile?.updatePositionStyle?.(this._position);
             this._quickSettingsTile?.updatePositionStyle?.(this._position);
+            this._trayArrowButton?.updatePositionStyle?.(this._position);
 
             this.updatePosition();
             this._applyBarMode();
@@ -3672,17 +3838,26 @@ export const ArreraDock = GObject.registerClass(
                 this._restoreQuickSettings();
             }
 
-            // Handle GPaste and AppIndicators in bottom mode with Quick Settings active
+            // Handle GPaste and AppIndicators in bottom mode or vertical/island mode
             const isBottomMode = (this._position === 'bottom');
-            if (showQs && isBottomMode) {
-                this._reparentGPaste();
-                this._trayFlyout?.adoptIndicators();
+            const isVertical = this._position === 'left' || this._position === 'right';
+            const shouldAdoptTray = this.isTrayAdopted;
+
+            if (shouldAdoptTray) {
+                if (isVertical) {
+                    this._restoreGPaste();
+                    this._trayFlyout?.adoptGPaste();
+                    this._trayFlyout?.adoptIndicators();
+                } else {
+                    this._trayFlyout?.restoreGPaste();
+                    this._reparentGPaste();
+                    this._trayFlyout?.adoptIndicators();
+                }
             } else {
                 this._restoreGPaste();
+                this._trayFlyout?.restoreGPaste();
                 this._trayFlyout?.restoreIndicators();
             }
-
-            const isVertical = this._position === 'left' || this._position === 'right';
 
             if (this._clockBox)
                 this._clockBox.visible = this._dmReparented;
@@ -3698,7 +3873,7 @@ export const ArreraDock = GObject.registerClass(
                 dm.menu.sourceActor = isVertical ? this._clockTile : dm;
 
             if (this._systemBox)
-                this._systemBox.visible = (this._qsReparented || this._gpasteReparented);
+                this._systemBox.visible = (this._qsReparented || this._gpasteReparented || this.isTrayAdopted);
 
             this._updateSystemBoxLayout();
 
@@ -3706,7 +3881,6 @@ export const ArreraDock = GObject.registerClass(
             this._syncPosition();
 
             this._extension?.topBar?._updateBarVisibility?.();
-            this._extension?.topBar?._applyAppIndicatorPosition?.();
         }
 
         _reparentQuickSettings() {
@@ -3918,17 +4092,46 @@ export const ArreraDock = GObject.registerClass(
             const isVertical = this._position === 'left' || this._position === 'right';
 
             if (isVertical) {
-                if (this._trayArrowButton)
-                    this._trayArrowButton.visible = false;
+                const showTray = this.isTrayAdopted;
+                if (this._trayArrowButton) {
+                    this._trayArrowButton.visible = showTray;
+                    this._trayArrowButton.updatePositionStyle(this._position);
+                }
+
                 if (this._gpasteReparented && Main.panel?.statusArea?.gpaste?.container)
                     Main.panel.statusArea.gpaste.container.visible = false;
+
                 const qs = Main.panel?.statusArea?.quickSettings;
                 if (qs?.container && this._qsReparented)
                     qs.container.visible = false;
+
                 if (this._quickSettingsTile)
                     this._quickSettingsTile.visible = this._qsReparented;
+
                 if (qs?.menu && this._qsReparented)
                     qs.menu.sourceActor = this._quickSettingsTile;
+
+                // Enforce vertical ordering inside _systemBox:
+                // [ _trayArrowButton ]
+                // [ _quickSettingsTile ]
+                const desiredChildren = [];
+                if (this._trayArrowButton && showTray)
+                    desiredChildren.push(this._trayArrowButton);
+
+                if (this._quickSettingsTile && this._qsReparented)
+                    desiredChildren.push(this._quickSettingsTile);
+
+                for (const child of desiredChildren) {
+                    if (child && child.get_parent() === this._systemBox)
+                        this._systemBox.remove_child(child);
+                }
+
+                for (const child of desiredChildren) {
+                    if (child)
+                        this._systemBox.add_child(child);
+                }
+
+                this._systemBox.visible = (desiredChildren.length > 0);
                 return;
             }
 
@@ -3948,13 +4151,15 @@ export const ArreraDock = GObject.registerClass(
                 gpaste.container.visible = true;
 
             const showQs = this._settings?.get_boolean('show-quick-settings') ?? false;
-            if (this._trayArrowButton)
+            if (this._trayArrowButton) {
                 this._trayArrowButton.visible = showQs;
+                this._trayArrowButton.updatePositionStyle(this._position);
+            }
 
             // Enforce clean ordering inside _systemBox:
             // [ _trayArrowButton ] [ GPaste ] [ QuickSettings ]
             const desiredChildren = [];
-            if (this._trayArrowButton)
+            if (this._trayArrowButton && showQs)
                 desiredChildren.push(this._trayArrowButton);
 
             if (this._gpasteReparented && gpaste?.container)
@@ -3972,6 +4177,8 @@ export const ArreraDock = GObject.registerClass(
                 if (child)
                     this._systemBox.add_child(child);
             }
+
+            this._systemBox.visible = (desiredChildren.length > 0);
         }
 
         _reparentDateMenu() {
@@ -4129,6 +4336,7 @@ export const ArreraDock = GObject.registerClass(
 
         _cleanupSystemStatusArea() {
             this._restoreGPaste();
+            this._trayFlyout?.restoreGPaste();
             this._trayFlyout?.restoreIndicators();
             this._restoreQuickSettings();
             this._restoreDateMenu();
@@ -4160,18 +4368,6 @@ export const ArreraDock = GObject.registerClass(
 
             this.add_style_class_name(`theme-${mode}`);
             this._dockPill?.add_style_class_name(`theme-${mode}`);
-            this._trayFlyout?.syncTheme();
-        }
-
-        _syncDarkTiles() {
-            this._darkTiles = this._settings?.get_boolean('dark-tiles') ?? false;
-            if (this._darkTiles) {
-                this.add_style_class_name('dark-tiles');
-                this._dockPill?.add_style_class_name('dark-tiles');
-            } else {
-                this.remove_style_class_name('dark-tiles');
-                this._dockPill?.remove_style_class_name('dark-tiles');
-            }
             this._trayFlyout?.syncTheme();
         }
 

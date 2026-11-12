@@ -760,8 +760,8 @@
 }
 
 /* Quick Settings & GPaste capsule / grey pill styling (Design 2 horizontal mode) */
-.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button,
-.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button {
+.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button,
+.position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button {
     border-radius: 9999px;
     border: none;
     background-color: rgba(255, 255, 255, 0.12);
@@ -772,26 +772,27 @@
     transition-duration: 200ms;
 }
 
-.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:hover,
-.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:focus:hover,
-.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:hover,
-.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:focus:hover {
+.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:focus:hover,
+.position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:hover,
+.position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:focus:hover {
     background-color: rgba(255, 255, 255, 0.20);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
     color: #ffffff;
 }
 
-.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:active,
-.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:checked,
-.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:active,
-.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:checked {
+.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:active,
+.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:checked,
+.position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:active,
+.position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:checked {
     background-color: rgba(255, 255, 255, 0.28);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 12px rgba(255, 255, 255, 0.20);
     color: #ffffff;
 }
 
-/* Systray Overflow Arrow Button (Windows / Chrome OS mode) */
-.position-bottom:not(.dark-tiles) .dock-tray-arrow-button {
+/* Systray Overflow Arrow Button (Windows / Chrome OS / NextStep mode) */
+.position-bottom:not(.island-mode) .dock-tray-arrow-button,
+:not(.island-mode) .dock-tray-arrow-button {
     border-radius: 9999px;
     border: none;
     background-color: rgba(255, 255, 255, 0.12);
@@ -803,14 +804,17 @@
     transition-duration: 200ms;
 }
 
-.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:hover {
+.position-bottom:not(.island-mode) .dock-tray-arrow-button:hover,
+:not(.island-mode) .dock-tray-arrow-button:hover {
     background-color: rgba(255, 255, 255, 0.20);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
     color: #ffffff;
 }
 
-.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:active,
-.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:checked {
+.position-bottom:not(.island-mode) .dock-tray-arrow-button:active,
+.position-bottom:not(.island-mode) .dock-tray-arrow-button:checked,
+:not(.island-mode) .dock-tray-arrow-button:active,
+:not(.island-mode) .dock-tray-arrow-button:checked {
     background-color: rgba(255, 255, 255, 0.28);
     box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 12px rgba(255, 255, 255, 0.20);
     color: #ffffff;
@@ -882,8 +886,8 @@
     border-radius: 9999px;
 }
 
-.size-small.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button,
-.size-small .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button {
+.size-small.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button,
+.size-small .position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button {
     padding: 2px 10px;
     border-radius: 9999px;
 }
@@ -912,8 +916,8 @@
     border-radius: 9999px;
 }
 
-.size-large.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button,
-.size-large .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button {
+.size-large.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button,
+.size-large .position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button {
     padding: 6px 18px;
     border-radius: 9999px;
 }
@@ -1915,44 +1919,44 @@
 }
 
 /* Horizontal pill adaptation for Quick Settings / GPaste / Tray arrow in theme-white */
-.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button,
-.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button,
-.theme-white.position-bottom:not(.dark-tiles) .dock-tray-arrow-button,
-.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button,
-.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button,
-.theme-white .position-bottom:not(.dark-tiles) .dock-tray-arrow-button {
+.theme-white.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button,
+.theme-white.position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button,
+.theme-white.position-bottom:not(.island-mode) .dock-tray-arrow-button,
+.theme-white .position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button,
+.theme-white .position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button,
+.theme-white .position-bottom:not(.island-mode) .dock-tray-arrow-button {
     background-color: rgba(0, 0, 0, 0.07) !important;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06) !important;
     color: #1a1a1a !important;
 }
 
-.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:hover,
-.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:focus:hover,
-.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:hover,
-.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:focus:hover,
-.theme-white.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:hover,
-.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:hover,
-.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:focus:hover,
-.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:hover,
-.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:focus:hover,
-.theme-white .position-bottom:not(.dark-tiles) .dock-tray-arrow-button:hover {
+.theme-white.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-white.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:focus:hover,
+.theme-white.position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:hover,
+.theme-white.position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:focus:hover,
+.theme-white.position-bottom:not(.island-mode) .dock-tray-arrow-button:hover,
+.theme-white .position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.theme-white .position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:focus:hover,
+.theme-white .position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:hover,
+.theme-white .position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:focus:hover,
+.theme-white .position-bottom:not(.island-mode) .dock-tray-arrow-button:hover {
     background-color: rgba(0, 0, 0, 0.12) !important;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12) !important;
     color: #000000 !important;
 }
 
-.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:active,
-.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:checked,
-.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:active,
-.theme-white.position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:checked,
-.theme-white.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:active,
-.theme-white.position-bottom:not(.dark-tiles) .dock-tray-arrow-button:checked,
-.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:active,
-.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-quick-settings-item .panel-button:checked,
-.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:active,
-.theme-white .position-bottom:not(.dark-tiles) .dock-system-item.dock-gpaste-item .panel-button:checked,
-.theme-white .position-bottom:not(.dark-tiles) .dock-tray-arrow-button:active,
-.theme-white .position-bottom:not(.dark-tiles) .dock-tray-arrow-button:checked {
+.theme-white.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:active,
+.theme-white.position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:checked,
+.theme-white.position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:active,
+.theme-white.position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:checked,
+.theme-white.position-bottom:not(.island-mode) .dock-tray-arrow-button:active,
+.theme-white.position-bottom:not(.island-mode) .dock-tray-arrow-button:checked,
+.theme-white .position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:active,
+.theme-white .position-bottom:not(.island-mode) .dock-system-item.dock-quick-settings-item .panel-button:checked,
+.theme-white .position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:active,
+.theme-white .position-bottom:not(.island-mode) .dock-system-item.dock-gpaste-item .panel-button:checked,
+.theme-white .position-bottom:not(.island-mode) .dock-tray-arrow-button:active,
+.theme-white .position-bottom:not(.island-mode) .dock-tray-arrow-button:checked {
     background-color: rgba(0, 0, 0, 0.18) !important;
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18) !important;
     color: #000000 !important;
@@ -2277,240 +2281,123 @@
 }
 
 /* ==========================================================================
-   Dark Tiles Mode (Squircle Tiles for Apps, Controls and Clock)
+   Island Mode Tiles (Couleur de base GNOME #38383b fixe et inchangeable)
    ========================================================================== */
 
-.dark-tiles .dock-app-icon,
-.dark-tiles .activities-button,
-.dark-tiles .show-apps-button,
-.dark-tiles .dock-clock-tile,
-.dark-tiles .dock-quick-settings-tile,
-.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
-.dark-tiles .dock-system-item.dock-gpaste-item .panel-button,
-.dark-tiles .dock-tray-arrow-button {
-    background-color: rgba(255, 255, 255, 0.09);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+.island-mode .dock-app-icon,
+.island-mode .activities-button,
+.island-mode .show-apps-button,
+.island-mode .dock-clock-tile,
+.island-mode .dock-quick-settings-tile,
+.island-mode .dock-system-item.dock-quick-settings-item .panel-button,
+.island-mode .dock-system-item.dock-gpaste-item .panel-button,
+.island-mode .dock-tray-arrow-button {
+    background-color: #38383b !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
     border-radius: 16px;
     padding: 6px 8px;
     transition-duration: 200ms;
 }
 
-.dark-tiles .dock-app-icon:hover,
-.dark-tiles .dock-app-icon:focus:hover,
-.dark-tiles .dock-app-icon:focused:hover,
-.dark-tiles .activities-button:hover,
-.dark-tiles .show-apps-button:hover,
-.dark-tiles .dock-clock-tile:hover,
-.dark-tiles .dock-quick-settings-tile:hover,
-.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
-.dark-tiles .dock-system-item.dock-gpaste-item .panel-button:hover,
-.dark-tiles .dock-tray-arrow-button:hover {
-    background-color: st-transparentize(-st-accent-color, 0.75);
-    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.45), 0 2px 10px rgba(0, 0, 0, 0.35);
+.island-mode .dock-app-icon:hover,
+.island-mode .dock-app-icon:focus:hover,
+.island-mode .dock-app-icon:focused:hover,
+.island-mode .activities-button:hover,
+.island-mode .show-apps-button:hover,
+.island-mode .dock-clock-tile:hover,
+.island-mode .dock-quick-settings-tile:hover,
+.island-mode .dock-system-item.dock-quick-settings-item .panel-button:hover,
+.island-mode .dock-system-item.dock-gpaste-item .panel-button:hover,
+.island-mode .dock-tray-arrow-button:hover {
+    background-color: #48484b !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 2px 10px rgba(0, 0, 0, 0.35) !important;
 }
 
-.dark-tiles .dock-app-icon:active,
-.dark-tiles .dock-app-icon:focus:active,
-.dark-tiles .dock-app-icon:focused:active,
-.dark-tiles .activities-button:active,
-.dark-tiles .show-apps-button:active,
-.dark-tiles .show-apps-button:checked,
-.dark-tiles .dock-clock-tile:active,
-.dark-tiles .dock-clock-tile:checked,
-.dark-tiles .dock-quick-settings-tile:active,
-.dark-tiles .dock-quick-settings-tile:checked,
-.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:active,
-.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:checked,
-.dark-tiles .dock-system-item.dock-gpaste-item .panel-button:active,
-.dark-tiles .dock-system-item.dock-gpaste-item .panel-button:checked,
-.dark-tiles .dock-tray-arrow-button:active,
-.dark-tiles .dock-tray-arrow-button:checked {
-    background-color: st-transparentize(-st-accent-color, 0.58);
-    box-shadow: 0 0 14px -st-accent-color;
+.island-mode .dock-app-icon:active,
+.island-mode .dock-app-icon:focus:active,
+.island-mode .dock-app-icon:focused:active,
+.island-mode .activities-button:active,
+.island-mode .show-apps-button:active,
+.island-mode .show-apps-button:checked,
+.island-mode .dock-clock-tile:active,
+.island-mode .dock-clock-tile:checked,
+.island-mode .dock-quick-settings-tile:active,
+.island-mode .dock-quick-settings-tile:checked,
+.island-mode .dock-system-item.dock-quick-settings-item .panel-button:active,
+.island-mode .dock-system-item.dock-quick-settings-item .panel-button:checked,
+.island-mode .dock-system-item.dock-gpaste-item .panel-button:active,
+.island-mode .dock-system-item.dock-gpaste-item .panel-button:checked,
+.island-mode .dock-tray-arrow-button:active,
+.island-mode .dock-tray-arrow-button:checked {
+    background-color: rgba(255, 255, 255, 0.20) !important;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 12px rgba(255, 255, 255, 0.20) !important;
 }
 
-.dark-tiles .dock-app-icon .app-grid-running-dot {
+.island-mode .dock-app-icon .app-grid-running-dot {
     margin-top: 1px;
 }
 
-/* Dark Tiles - Small size */
-.size-small.dark-tiles .dock-app-icon,
-.size-small.dark-tiles .activities-button,
-.size-small.dark-tiles .show-apps-button,
-.size-small.dark-tiles .dock-clock-tile,
-.size-small.dark-tiles .dock-quick-settings-tile,
-.size-small.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
-.size-small .dark-tiles .dock-app-icon,
-.size-small .dark-tiles .activities-button,
-.size-small .dark-tiles .show-apps-button,
-.size-small .dark-tiles .dock-clock-tile,
-.size-small .dark-tiles .dock-quick-settings-tile,
-.size-small .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
+/* Island Mode Tiles - Small size */
+.size-small.island-mode .dock-app-icon,
+.size-small.island-mode .activities-button,
+.size-small.island-mode .show-apps-button,
+.size-small.island-mode .dock-clock-tile,
+.size-small.island-mode .dock-quick-settings-tile,
+.size-small.island-mode .dock-tray-arrow-button,
+.size-small.island-mode .dock-system-item.dock-quick-settings-item .panel-button,
+.size-small .island-mode .dock-app-icon,
+.size-small .island-mode .activities-button,
+.size-small .island-mode .show-apps-button,
+.size-small .island-mode .dock-clock-tile,
+.size-small .island-mode .dock-quick-settings-tile,
+.size-small .island-mode .dock-tray-arrow-button,
+.size-small .island-mode .dock-system-item.dock-quick-settings-item .panel-button {
     border-radius: 12px;
     padding: 4px 6px;
     min-width: 30px;
     min-height: 30px;
 }
 
-/* Dark Tiles - Medium size (Default) */
-.size-medium.dark-tiles .dock-app-icon,
-.size-medium.dark-tiles .activities-button,
-.size-medium.dark-tiles .show-apps-button,
-.size-medium.dark-tiles .dock-clock-tile,
-.size-medium.dark-tiles .dock-quick-settings-tile,
-.size-medium.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
-.size-medium .dark-tiles .dock-app-icon,
-.size-medium .dark-tiles .activities-button,
-.size-medium .dark-tiles .show-apps-button,
-.size-medium .dark-tiles .dock-clock-tile,
-.size-medium .dark-tiles .dock-quick-settings-tile,
-.size-medium .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
+/* Island Mode Tiles - Medium size (Default) */
+.size-medium.island-mode .dock-app-icon,
+.size-medium.island-mode .activities-button,
+.size-medium.island-mode .show-apps-button,
+.size-medium.island-mode .dock-clock-tile,
+.size-medium.island-mode .dock-quick-settings-tile,
+.size-medium.island-mode .dock-tray-arrow-button,
+.size-medium.island-mode .dock-system-item.dock-quick-settings-item .panel-button,
+.size-medium .island-mode .dock-app-icon,
+.size-medium .island-mode .activities-button,
+.size-medium .island-mode .show-apps-button,
+.size-medium .island-mode .dock-clock-tile,
+.size-medium .island-mode .dock-quick-settings-tile,
+.size-medium .island-mode .dock-tray-arrow-button,
+.size-medium .island-mode .dock-system-item.dock-quick-settings-item .panel-button {
     border-radius: 16px;
     padding: 6px 8px;
     min-width: 38px;
     min-height: 38px;
 }
 
-/* Dark Tiles - Large size */
-.size-large.dark-tiles .dock-app-icon,
-.size-large.dark-tiles .activities-button,
-.size-large.dark-tiles .show-apps-button,
-.size-large.dark-tiles .dock-clock-tile,
-.size-large.dark-tiles .dock-quick-settings-tile,
-.size-large.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
-.size-large .dark-tiles .dock-app-icon,
-.size-large .dark-tiles .activities-button,
-.size-large .dark-tiles .show-apps-button,
-.size-large .dark-tiles .dock-clock-tile,
-.size-large .dark-tiles .dock-quick-settings-tile,
-.size-large .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
+/* Island Mode Tiles - Large size */
+.size-large.island-mode .dock-app-icon,
+.size-large.island-mode .activities-button,
+.size-large.island-mode .show-apps-button,
+.size-large.island-mode .dock-clock-tile,
+.size-large.island-mode .dock-quick-settings-tile,
+.size-large.island-mode .dock-tray-arrow-button,
+.size-large.island-mode .dock-system-item.dock-quick-settings-item .panel-button,
+.size-large .island-mode .dock-app-icon,
+.size-large .island-mode .activities-button,
+.size-large .island-mode .show-apps-button,
+.size-large .island-mode .dock-clock-tile,
+.size-large .island-mode .dock-quick-settings-tile,
+.size-large .island-mode .dock-tray-arrow-button,
+.size-large .island-mode .dock-system-item.dock-quick-settings-item .panel-button {
     border-radius: 20px;
     padding: 8px 10px;
     min-width: 46px;
     min-height: 46px;
-}
-
-/* Dark Tiles - Black-Outline theme adaptation */
-.theme-black-outline.dark-tiles .dock-app-icon,
-.theme-black-outline.dark-tiles .activities-button,
-.theme-black-outline.dark-tiles .show-apps-button,
-.theme-black-outline.dark-tiles .dock-clock-tile,
-.theme-black-outline.dark-tiles .dock-quick-settings-tile,
-.theme-black-outline.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
-.theme-black-outline .dark-tiles .dock-app-icon,
-.theme-black-outline .dark-tiles .activities-button,
-.theme-black-outline .dark-tiles .show-apps-button,
-.theme-black-outline .dark-tiles .dock-clock-tile,
-.theme-black-outline .dark-tiles .dock-quick-settings-tile,
-.theme-black-outline .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
-    background-color: rgba(255, 255, 255, 0.06);
-    box-shadow: inset 0 0 0 1px st-transparentize(-st-accent-color, 0.65);
-}
-
-.theme-black-outline.dark-tiles .dock-app-icon:hover,
-.theme-black-outline.dark-tiles .activities-button:hover,
-.theme-black-outline.dark-tiles .show-apps-button:hover,
-.theme-black-outline.dark-tiles .dock-clock-tile:hover,
-.theme-black-outline.dark-tiles .dock-quick-settings-tile:hover,
-.theme-black-outline.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
-.theme-black-outline .dark-tiles .dock-app-icon:hover,
-.theme-black-outline .dark-tiles .activities-button:hover,
-.theme-black-outline .dark-tiles .show-apps-button:hover,
-.theme-black-outline .dark-tiles .dock-clock-tile:hover,
-.theme-black-outline .dark-tiles .dock-quick-settings-tile:hover,
-.theme-black-outline .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover {
-    background-color: rgba(255, 255, 255, 0.16);
-    box-shadow: inset 0 0 0 1.5px -st-accent-color, 0 0 10px rgba(0, 0, 0, 0.5);
-}
-
-/* Dark Tiles - Vanilla GNOME and Black themes adaptation */
-.theme-vanilla-gnome.dark-tiles .dock-app-icon,
-.theme-vanilla-gnome.dark-tiles .activities-button,
-.theme-vanilla-gnome.dark-tiles .show-apps-button,
-.theme-vanilla-gnome.dark-tiles .dock-clock-tile,
-.theme-vanilla-gnome.dark-tiles .dock-quick-settings-tile,
-.theme-vanilla-gnome.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
-.theme-vanilla-gnome .dark-tiles .dock-app-icon,
-.theme-vanilla-gnome .dark-tiles .activities-button,
-.theme-vanilla-gnome .dark-tiles .show-apps-button,
-.theme-vanilla-gnome .dark-tiles .dock-clock-tile,
-.theme-vanilla-gnome .dark-tiles .dock-quick-settings-tile,
-.theme-vanilla-gnome .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
-.theme-black.dark-tiles .dock-app-icon,
-.theme-black.dark-tiles .activities-button,
-.theme-black.dark-tiles .show-apps-button,
-.theme-black.dark-tiles .dock-clock-tile,
-.theme-black.dark-tiles .dock-quick-settings-tile,
-.theme-black.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
-.theme-black .dark-tiles .dock-app-icon,
-.theme-black .dark-tiles .activities-button,
-.theme-black .dark-tiles .show-apps-button,
-.theme-black .dark-tiles .dock-clock-tile,
-.theme-black .dark-tiles .dock-quick-settings-tile,
-.theme-black .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
-    background-color: rgba(255, 255, 255, 0.10);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.05);
-}
-
-.theme-vanilla-gnome.dark-tiles .dock-app-icon:hover,
-.theme-vanilla-gnome.dark-tiles .activities-button:hover,
-.theme-vanilla-gnome.dark-tiles .show-apps-button:hover,
-.theme-vanilla-gnome.dark-tiles .dock-clock-tile:hover,
-.theme-vanilla-gnome.dark-tiles .dock-quick-settings-tile:hover,
-.theme-vanilla-gnome.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
-.theme-vanilla-gnome .dark-tiles .dock-app-icon:hover,
-.theme-vanilla-gnome .dark-tiles .activities-button:hover,
-.theme-vanilla-gnome .dark-tiles .show-apps-button:hover,
-.theme-vanilla-gnome .dark-tiles .dock-clock-tile:hover,
-.theme-vanilla-gnome .dark-tiles .dock-quick-settings-tile:hover,
-.theme-vanilla-gnome .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
-.theme-black.dark-tiles .dock-app-icon:hover,
-.theme-black.dark-tiles .activities-button:hover,
-.theme-black.dark-tiles .show-apps-button:hover,
-.theme-black.dark-tiles .dock-clock-tile:hover,
-.theme-black.dark-tiles .dock-quick-settings-tile:hover,
-.theme-black.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
-.theme-black .dark-tiles .dock-app-icon:hover,
-.theme-black .dark-tiles .activities-button:hover,
-.theme-black .dark-tiles .show-apps-button:hover,
-.theme-black .dark-tiles .dock-clock-tile:hover,
-.theme-black .dark-tiles .dock-quick-settings-tile:hover,
-.theme-black .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover {
-    background-color: rgba(255, 255, 255, 0.20);
-    box-shadow: none;
-}
-
-/* Dark Tiles - White theme adaptation */
-.theme-white.dark-tiles .dock-app-icon,
-.theme-white.dark-tiles .activities-button,
-.theme-white.dark-tiles .show-apps-button,
-.theme-white.dark-tiles .dock-clock-tile,
-.theme-white.dark-tiles .dock-quick-settings-tile,
-.theme-white.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button,
-.theme-white .dark-tiles .dock-app-icon,
-.theme-white .dark-tiles .activities-button,
-.theme-white .dark-tiles .show-apps-button,
-.theme-white .dark-tiles .dock-clock-tile,
-.theme-white .dark-tiles .dock-quick-settings-tile,
-.theme-white .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button {
-    background-color: rgba(0, 0, 0, 0.06);
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
-}
-
-.theme-white.dark-tiles .dock-app-icon:hover,
-.theme-white.dark-tiles .activities-button:hover,
-.theme-white.dark-tiles .show-apps-button:hover,
-.theme-white.dark-tiles .dock-clock-tile:hover,
-.theme-white.dark-tiles .dock-quick-settings-tile:hover,
-.theme-white.dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover,
-.theme-white .dark-tiles .dock-app-icon:hover,
-.theme-white .dark-tiles .activities-button:hover,
-.theme-white .dark-tiles .show-apps-button:hover,
-.theme-white .dark-tiles .dock-clock-tile:hover,
-.theme-white .dark-tiles .dock-quick-settings-tile:hover,
-.theme-white .dark-tiles .dock-system-item.dock-quick-settings-item .panel-button:hover {
-    background-color: rgba(0, 0, 0, 0.12);
-    box-shadow: none;
 }
 
 
@@ -2598,7 +2485,7 @@
 }
 
 /* ==========================================================================
-   Systray Overflow Flyout Popover & Indicators (Windows / Chrome OS mode)
+   Systray Overflow Flyout Popover & Indicators (Windows / Chrome OS / NextStep mode)
    ========================================================================== */
 
 .dock-tray-flyout-window {
@@ -2613,19 +2500,57 @@
     spacing: 6px;
 }
 
-.dock-tray-indicator-item {
+.dock-tray-flyout-icons .panel-button,
+.dock-tray-flyout-icons .dock-system-item,
+.dock-tray-flyout-icons .dock-gpaste-item {
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 2px 4px !important;
+    margin: 0 !important;
+}
+
+.dock-tray-flyout-icons StIcon {
+    icon-size: 16px;
+}
+
+.dock-tray-indicator-item,
+.dock-tray-gpaste-item {
     border-radius: 12px;
     padding: 4px 6px;
     transition-duration: 150ms;
 }
 
-.dock-tray-indicator-item:hover {
+.dock-tray-indicator-item:hover,
+.dock-tray-gpaste-item:hover {
     background-color: st-transparentize(-st-accent-color, 0.75);
 }
 
 .dock-tray-indicator-item:active,
-.dock-tray-indicator-item:checked {
+.dock-tray-indicator-item:checked,
+.dock-tray-gpaste-item:active,
+.dock-tray-gpaste-item:checked {
     background-color: st-transparentize(-st-accent-color, 0.60);
+}
+
+/* Island Mode Flyout Window */
+.island-mode.dock-tray-flyout-window,
+.island-mode .dock-tray-flyout-window {
+    background-color: #38383b !important;
+    border: none !important;
+    box-shadow: 0 10px 36px rgba(0, 0, 0, 0.55) !important;
+}
+
+.island-mode .dock-tray-indicator-item:hover,
+.island-mode .dock-tray-gpaste-item:hover {
+    background-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.island-mode .dock-tray-indicator-item:active,
+.island-mode .dock-tray-indicator-item:checked,
+.island-mode .dock-tray-gpaste-item:active,
+.island-mode .dock-tray-gpaste-item:checked {
+    background-color: rgba(255, 255, 255, 0.20) !important;
 }
 
 .dock-tray-empty-label {

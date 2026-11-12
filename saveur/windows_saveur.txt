@@ -12,7 +12,6 @@ custom-app-id=
 [top-bar]
 topbar-theme=vanilla
 invisible-elements-color=auto
-appindicator-position=right
 hide-top-bar=true
 keep-activities-button=false
 
@@ -23,7 +22,6 @@ extend-on-maximize=false
 always-bar-mode=true
 bar-icons-alignment=left
 icon-size=medium
-dark-tiles=false
 island-mode=false
 vertical-alignment=center
 show-activities-button=false

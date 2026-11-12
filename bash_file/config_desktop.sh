@@ -105,7 +105,6 @@ custom-app-id=$(get_val custom-app-id)
 [top-bar]
 topbar-theme=$(get_val topbar-theme)
 invisible-elements-color=$(get_val invisible-elements-color)
-appindicator-position=$(get_val appindicator-position)
 hide-top-bar=$(get_val hide-top-bar)
 keep-activities-button=$(get_val keep-activities-button)
 
@@ -116,7 +115,6 @@ extend-on-maximize=$(get_val extend-on-maximize)
 always-bar-mode=$(get_val always-bar-mode)
 bar-icons-alignment=$(get_val bar-icons-alignment)
 icon-size=$(get_val icon-size)
-dark-tiles=$(get_val dark-tiles)
 island-mode=$(get_val island-mode)
 vertical-alignment=$(get_val vertical-alignment)
 show-activities-button=$(get_val show-activities-button)
@@ -179,7 +177,6 @@ apply_preset_1() {
     set_val extend-on-maximize true
     set_val always-bar-mode false
     set_val bar-icons-alignment "center"
-    set_val dark-tiles false
     set_val island-mode false
     set_val show-quick-settings false
     set_val show-date-menu false
@@ -197,7 +194,6 @@ apply_preset_2() {
     set_val extend-on-maximize true
     set_val always-bar-mode true
     set_val bar-icons-alignment "left"
-    set_val dark-tiles true
     set_val island-mode false
     set_val show-quick-settings true
     set_val show-date-menu true
@@ -219,7 +215,6 @@ apply_preset_3() {
     set_val autohide false
     set_val extend-on-maximize false
     set_val always-bar-mode false
-    set_val dark-tiles true
     set_val island-mode true
     set_val show-quick-settings false
     set_val show-date-menu true
@@ -255,7 +250,6 @@ list_all_settings() {
     echo -e "${CYAN}--- 🖥️ 2. Barre Supérieure (Top Bar) ---${NC}"
     printf "  %-32s : %s\n" "topbar-theme" "$(get_val topbar-theme)"
     printf "  %-32s : %s\n" "invisible-elements-color" "$(get_val invisible-elements-color)"
-    printf "  %-32s : %s\n" "appindicator-position" "$(get_val appindicator-position)"
     printf "  %-32s : %s\n" "hide-top-bar" "$(get_val hide-top-bar)"
     printf "  %-32s : %s\n" "keep-activities-button" "$(get_val keep-activities-button)"
     echo ""
@@ -266,7 +260,6 @@ list_all_settings() {
     printf "  %-32s : %s\n" "always-bar-mode" "$(get_val always-bar-mode)"
     printf "  %-32s : %s\n" "bar-icons-alignment" "$(get_val bar-icons-alignment)"
     printf "  %-32s : %s\n" "icon-size" "$(get_val icon-size)"
-    printf "  %-32s : %s\n" "dark-tiles" "$(get_val dark-tiles)"
     printf "  %-32s : %s\n" "island-mode" "$(get_val island-mode)"
     printf "  %-32s : %s\n" "vertical-alignment" "$(get_val vertical-alignment)"
     printf "  %-32s : %s\n" "show-activities-button" "$(get_val show-activities-button)"
@@ -646,11 +639,9 @@ menu_topbar() {
         echo -e "    ${YELLOW}Apparence de la barre (vanilla, invisible, tinted-dark, tinted-light)${NC}"
         echo -e " 2) invisible-elements-color : [$(get_val invisible-elements-color)]"
         echo -e "    ${YELLOW}Couleur des éléments si invisible (auto: selon fond d'écran, white, black)${NC}"
-        echo -e " 3) appindicator-position   : [$(get_val appindicator-position)]"
-        echo -e "    ${YELLOW}Position des icônes de la zone de notification (right, left)${NC}"
-        echo -e " 4) hide-top-bar            : [$(get_val hide-top-bar)]"
-        echo -e "    ${YELLOW}Masquer totalement la barre supérieure (plein écran vertical immersif)${NC}"
-        echo -e " 5) keep-activities-button  : [$(get_val keep-activities-button)]"
+        echo -e " 3) hide-top-bar            : [$(get_val hide-top-bar)]"
+        echo -e "    ${YELLOW}Masquer totalement la barre supérieure (les indicateurs vont dans le dock)${NC}"
+        echo -e " 4) keep-activities-button  : [$(get_val keep-activities-button)]"
         echo -e "    ${YELLOW}Conserver le bouton Activités natif à droite du logo Arrera${NC}"
         echo ""
         echo -e " 0) Retour au menu principal"
@@ -677,12 +668,9 @@ menu_topbar() {
                 esac
                 ;;
             3)
-                [ "$(get_val appindicator-position)" = "right" ] && set_val appindicator-position "left" || set_val appindicator-position "right"
-                ;;
-            4)
                 [ "$(get_val hide-top-bar)" = "true" ] && set_val hide-top-bar false || set_val hide-top-bar true
                 ;;
-            5)
+            4)
                 [ "$(get_val keep-activities-button)" = "true" ] && set_val keep-activities-button false || set_val keep-activities-button true
                 ;;
             0) break ;;
@@ -702,15 +690,14 @@ menu_dock() {
         echo -e " 4) always-bar-mode        : [$(get_val always-bar-mode)] (barre permanente de bord à bord)"
         echo -e " 5) bar-icons-alignment    : [$(get_val bar-icons-alignment)] (center, left)"
         echo -e " 6) icon-size              : [$(get_val icon-size)] (small, medium, large)"
-        echo -e " 7) dark-tiles             : [$(get_val dark-tiles)] (tuiles sombres squircles sous chaque icône)"
-        echo -e " 8) island-mode            : [$(get_val island-mode)] (fond transparent directement ancré au bureau)"
-        echo -e " 9) vertical-alignment     : [$(get_val vertical-alignment)] (top, center, bottom)"
-        echo -e "10) show-activities-button : [$(get_val show-activities-button)] (intégrer le bouton Arrera au dock)"
-        echo -e "11) show-date-menu         : [$(get_val show-date-menu)] (intégrer date et horloge au dock)"
-        echo -e "12) show-quick-settings    : [$(get_val show-quick-settings)] (intégrer Wi-Fi/volume/tiroir au dock)"
-        echo -e "13) clock-position         : [$(get_val clock-position)] (top, between-logo-and-apps, bottom)"
-        echo -e "14) date-format            : [$(get_val date-format)] (default, uppercase-date, uppercase-datetime)"
-        echo -e "15) disable-overview-at-startup : [$(get_val disable-overview-at-startup)] (pas d'overview au login)"
+        echo -e " 7) island-mode            : [$(get_val island-mode)] (fond transparent ancré au bureau en tuiles GNOME)"
+        echo -e " 8) vertical-alignment     : [$(get_val vertical-alignment)] (top, center, bottom)"
+        echo -e " 9) show-activities-button : [$(get_val show-activities-button)] (intégrer le bouton Arrera au dock)"
+        echo -e "10) show-date-menu         : [$(get_val show-date-menu)] (intégrer date et horloge au dock)"
+        echo -e "11) show-quick-settings    : [$(get_val show-quick-settings)] (intégrer Wi-Fi/volume/tiroir au dock)"
+        echo -e "12) clock-position         : [$(get_val clock-position)] (top, between-logo-and-apps, bottom)"
+        echo -e "13) date-format            : [$(get_val date-format)] (default, uppercase-date, uppercase-datetime)"
+        echo -e "14) disable-overview-at-startup : [$(get_val disable-overview-at-startup)] (pas d'overview au login)"
         echo ""
         echo -e " 0) Retour au menu principal"
         echo ""
@@ -738,9 +725,8 @@ menu_dock() {
                     3) set_val icon-size "large" ;;
                 esac
                 ;;
-            7) [ "$(get_val dark-tiles)" = "true" ] && set_val dark-tiles false || set_val dark-tiles true ;;
-            8) [ "$(get_val island-mode)" = "true" ] && set_val island-mode false || set_val island-mode true ;;
-            9)
+            7) [ "$(get_val island-mode)" = "true" ] && set_val island-mode false || set_val island-mode true ;;
+            8)
                 echo -e "Choix : 1=top, 2=center, 3=bottom"
                 read -rp "Alignement : " v
                 case "$v" in
@@ -749,10 +735,10 @@ menu_dock() {
                     3) set_val vertical-alignment "bottom" ;;
                 esac
                 ;;
-            10) [ "$(get_val show-activities-button)" = "true" ] && set_val show-activities-button false || set_val show-activities-button true ;;
-            11) [ "$(get_val show-date-menu)" = "true" ] && set_val show-date-menu false || set_val show-date-menu true ;;
-            12) [ "$(get_val show-quick-settings)" = "true" ] && set_val show-quick-settings false || set_val show-quick-settings true ;;
-            13)
+            9) [ "$(get_val show-activities-button)" = "true" ] && set_val show-activities-button false || set_val show-activities-button true ;;
+            10) [ "$(get_val show-date-menu)" = "true" ] && set_val show-date-menu false || set_val show-date-menu true ;;
+            11) [ "$(get_val show-quick-settings)" = "true" ] && set_val show-quick-settings false || set_val show-quick-settings true ;;
+            12)
                 echo -e "Choix : 1=top, 2=between-logo-and-apps, 3=bottom"
                 read -rp "Position horloge : " v
                 case "$v" in
@@ -761,7 +747,7 @@ menu_dock() {
                     3) set_val clock-position "bottom" ;;
                 esac
                 ;;
-            14)
+            13)
                 echo -e "Choix : 1=default, 2=uppercase-date, 3=uppercase-date-year, 4=uppercase-datetime"
                 read -rp "Format : " v
                 case "$v" in
@@ -771,7 +757,7 @@ menu_dock() {
                     4) set_val date-format "uppercase-datetime" ;;
                 esac
                 ;;
-            15) [ "$(get_val disable-overview-at-startup)" = "true" ] && set_val disable-overview-at-startup false || set_val disable-overview-at-startup true ;;
+            14) [ "$(get_val disable-overview-at-startup)" = "true" ] && set_val disable-overview-at-startup false || set_val disable-overview-at-startup true ;;
             0) break ;;
         esac
     done

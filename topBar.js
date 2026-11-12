@@ -589,27 +589,8 @@ export class ArreraTopBar {
                 this._settings.connect('changed::show-activities-button', () => this._updateNativeActivitiesVisibility()),
                 this._settings.connect(`changed::${themeKey}`, () => this._applyTheme()),
                 this._settings.connect('changed::invisible-elements-color', () => this._applyTheme()),
-                this._settings.connect('changed::appindicator-position', () => this._applyAppIndicatorPosition()),
                 this._settings.connect('changed::hide-top-bar', () => this._updateBarVisibility())
             );
-        }
-
-        // Surveillance dynamique pour déplacer GPaste et les indicateurs vers _leftBox si nécessaire
-        try {
-            if (Main.panel?._rightBox) {
-                Main.panel._rightBox.connectObject(
-                    'child-added', () => {
-                        const pos = this._getAppIndicatorPosition();
-                        if (pos === 'left') {
-                            this._syncGPastePosition('left');
-                            this._syncAllAppIndicatorIcons('left');
-                        }
-                    },
-                    this
-                );
-            }
-        } catch (e) {
-            console.warn(`[ArreraTopBar] Erreur connexion signal child-added _rightBox: ${e}`);
         }
 
         this._ensureAppIndicatorExtensionEnabled();
@@ -672,16 +653,6 @@ export class ArreraTopBar {
         }
     }
 
-    _getAppIndicatorPosition() {
-        try {
-            if (this._settings?.settings_schema?.has_key('appindicator-position'))
-                return this._settings.get_string('appindicator-position');
-        } catch (e) {
-            console.warn(`[ArreraTopBar] Erreur lors de la lecture de appindicator-position: ${e}`);
-        }
-        return 'right';
-    }
-
     _addTimeout(interval, callback) {
         const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, interval, () => {
             const idx = this._timeoutIds.indexOf(id);
@@ -693,72 +664,34 @@ export class ArreraTopBar {
     }
 
     _applyAppIndicatorPosition() {
-        const pos = this._getAppIndicatorPosition();
-        if (this._appIndicatorSettings?.settings_schema?.has_key('tray-pos')) {
-            try {
-                if (this._appIndicatorSettings.get_string('tray-pos') !== pos)
-                    this._appIndicatorSettings.set_string('tray-pos', pos);
-            } catch (e) {
-                console.warn(`[ArreraTopBar] Erreur lors de la mise à jour de tray-pos: ${e}`);
-            }
-        }
-        this._syncGPastePosition(pos);
-        this._syncAllAppIndicatorIcons(pos);
+        this._restoreIndicatorsToRightBox();
     }
 
-    _syncGPastePosition(pos) {
+    _restoreIndicatorsToRightBox() {
         if (this._isTrayAdoptedByDock())
             return;
 
         const gpaste = Main.panel?.statusArea?.gpaste;
-        if (!gpaste || !gpaste.container)
-            return;
-
-        const container = gpaste.container;
-        if (!this._isContainerOwnedByPanel(container))
-            return;
-
-        const currentParent = container.get_parent();
-        const targetBox = (pos === 'left') ? Main.panel._leftBox : Main.panel._rightBox;
-
-        if (targetBox && currentParent && currentParent !== targetBox) {
-            currentParent.remove_child(container);
-            if (pos === 'left') {
-                targetBox.add_child(container);
-            } else {
-                targetBox.insert_child_at_index(container, 0);
+        if (gpaste?.container && this._isContainerOwnedByPanel(gpaste.container)) {
+            const container = gpaste.container;
+            if (container.get_parent() === Main.panel._leftBox) {
+                Main.panel._leftBox.remove_child(container);
+                Main.panel._rightBox.insert_child_at_index(container, 0);
             }
         }
 
-        if (this._isBarHidden()) {
-            container.visible = true;
-            gpaste.add_style_class_name('gpaste-floating-pill');
-        }
-    }
+        if (Main.panel?.statusArea) {
+            for (const [key, indicator] of Object.entries(Main.panel.statusArea)) {
+                if (!key.startsWith('appindicator-'))
+                    continue;
 
-    _syncAllAppIndicatorIcons(pos) {
-        if (this._isTrayAdoptedByDock())
-            return;
+                const container = indicator?.container || indicator;
+                if (!container || typeof container.get_parent !== 'function')
+                    continue;
 
-        const targetBox = (pos === 'left') ? Main.panel._leftBox : Main.panel._rightBox;
-        if (!targetBox || !Main.panel?.statusArea)
-            return;
-
-        for (const [key, indicator] of Object.entries(Main.panel.statusArea)) {
-            if (!key.startsWith('appindicator-'))
-                continue;
-
-            const container = indicator?.container || indicator;
-            if (!container || typeof container.get_parent !== 'function')
-                continue;
-
-            const currentParent = container.get_parent();
-            if (currentParent && currentParent !== targetBox && this._isContainerOwnedByPanel(container)) {
-                currentParent.remove_child(container);
-                if (pos === 'left') {
-                    targetBox.add_child(container);
-                } else {
-                    targetBox.insert_child_at_index(container, 0);
+                if (container.get_parent() === Main.panel._leftBox && this._isContainerOwnedByPanel(container)) {
+                    Main.panel._leftBox.remove_child(container);
+                    Main.panel._rightBox.insert_child_at_index(container, 0);
                 }
             }
         }
@@ -1113,7 +1046,7 @@ export class ArreraTopBar {
             // 3. Panneau transparent en mode pilule flottante pour AppIndicator et GPaste
             // Ancrer panelBox sous les fenêtres (dans global.window_group au-dessus du fond d'écran)
             if (panelBox) {
-                if (Main.overview.visible) {
+                if (Main.overview.visible || this._isTrayAdoptedByDock()) {
                     panelBox.visible = false;
                 } else {
                     if (panelBox.get_parent() !== global.window_group) {
@@ -1182,7 +1115,7 @@ export class ArreraTopBar {
             const gpasteBtn = panel?.statusArea?.gpaste;
             if (gpasteBtn && this._isContainerOwnedByPanel(gpasteBtn.container)) {
                 gpasteBtn.remove_style_class_name('gpaste-floating-pill');
-                if (gpasteBtn.container && gpasteBtn.container.get_parent() === panel._leftBox && this._getAppIndicatorPosition() !== 'left') {
+                if (gpasteBtn.container && gpasteBtn.container.get_parent() === panel._leftBox) {
                     panel._leftBox.remove_child(gpasteBtn.container);
                     panel._rightBox.insert_child_at_index(gpasteBtn.container, 0);
                 }
