@@ -1,12 +1,12 @@
 %global uuid arrera-desktop@linux.arrera-software.fr
 
 Name:           gnome-shell-extension-arrera-desktop
-Version:        1.0.0
-Release:        0.1.beta1%{?dist}
+Version:        2026.1
+Release:        2026.1.1%{?dist}
 Summary:        Environnement de bureau unifié pour GNOME Shell (Distribution Arrera Blue)
 
 License:        GPL-2.0-or-later
-URL:            https://github.com/Arrera-Blue/arrera-desktop
+URL:            https://github.com/Arrera-Blue/arrera-desktop-linux.arrera-software.fr
 Source0:        %{name}-%{version}.tar.gz
 
 BuildArch:      noarch
@@ -16,15 +16,6 @@ Requires:       gnome-shell >= 45
 Requires:       glib2
 Requires:       gpaste
 Requires:       gnome-shell-extension-gpaste
-
-Provides:       arrera-desktop = %{version}-%{release}
-Provides:       gnome-shell-extension-dock = %{version}-%{release}
-Provides:       gnome-shell-extension-top-bar = %{version}-%{release}
-Provides:       gnome-shell-extension-app-menu = %{version}-%{release}
-
-Obsoletes:      gnome-shell-extension-arrera-dock < %{version}-%{release}
-Obsoletes:      gnome-shell-extension-arrera-top-bar < %{version}-%{release}
-Obsoletes:      gnome-shell-extension-arrera-app-menu < %{version}-%{release}
 
 %description
 Arrera Desktop est une extension unifiée pour GNOME Shell regroupant le dock
@@ -55,11 +46,8 @@ install -d -m 0755 %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/schema
 
 # Fichiers JavaScript, CSS, métadonnées
 install -p -m 0644 metadata.json %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/
-install -p -m 0644 extension.js %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/
-install -p -m 0644 topBar.js %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/
-install -p -m 0644 dock.js %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/
-install -p -m 0644 appLauncher.js %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/
 install -p -m 0644 stylesheet.css %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/
+install -p -m 0644 *.js %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/
 
 # Icônes
 install -p -m 0644 icons/* %{buildroot}%{_datadir}/gnome-shell/extensions/%{uuid}/icons/
