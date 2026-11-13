@@ -220,7 +220,6 @@ export const AppLauncher = GObject.registerClass({
         super._init({
             name: 'mac-app-launcher',
             style_class: 'mac-app-launcher-root',
-            layout_manager: new Clutter.BinLayout(),
             visible: false,
             reactive: true,
         });
@@ -236,8 +235,6 @@ export const AppLauncher = GObject.registerClass({
         // Backdrop to catch outside clicks and dismiss
         this._backdrop = new Clutter.Actor({
             reactive: true,
-            x_expand: true,
-            y_expand: true,
         });
         this._backdrop.connect('button-press-event', (_actor, event) => {
             if (event.get_source() === this._backdrop) {
@@ -277,8 +274,6 @@ export const AppLauncher = GObject.registerClass({
             orientation: Clutter.Orientation.VERTICAL,
             reactive: true,
             can_focus: true,
-            x_align: Clutter.ActorAlign.CENTER,
-            y_align: Clutter.ActorAlign.CENTER,
         });
         this._window.set_pivot_point(0.5, 0.5);
         if (this._compactMode)
@@ -317,6 +312,7 @@ export const AppLauncher = GObject.registerClass({
         }
 
         Main.overview.connectObject('showing', () => this.close(), this);
+        Main.layoutManager.connectObject('monitors-changed', () => this._updateGeometry(), this);
 
         // Listen for Arrera Spot changes
         if (this._extension?.settings?.settings_schema?.has_key('enable-arrera-spot')) {
@@ -429,10 +425,9 @@ export const AppLauncher = GObject.registerClass({
         else
             this._window?.remove_style_class_name('compact-mode');
 
-        if (this._isOpen) {
-            this._updateGeometry();
+        this._updateGeometry();
+        if (this._isOpen)
             this._refilterApps();
-        }
     }
 
     get menuPosition() {
@@ -703,6 +698,8 @@ export const AppLauncher = GObject.registerClass({
 
         this.set_position(monitor.x, monitor.y);
         this.set_size(monitor.width, monitor.height);
+        this._backdrop?.set_position(0, 0);
+        this._backdrop?.set_size(monitor.width, monitor.height);
 
         const targetW = this._compactMode ? COMPACT_WINDOW_WIDTH : WINDOW_WIDTH;
         const targetH = this._compactMode ? COMPACT_WINDOW_HEIGHT : WINDOW_HEIGHT;
@@ -717,16 +714,15 @@ export const AppLauncher = GObject.registerClass({
         const topY = topPanelHeight + MARGIN;
 
         // Détection de l'encombrement du dock Arrera si actif et visible
-        const dock = this._extension?.dock || globalThis.arreraDock;
+        const dock = this._findDockActor();
         const isDockVisible = dock && dock.visible;
-        const dockPos = dock?._position || 'bottom';
+        const dockPos = dock?._position || this._extension?.dock?._position || 'bottom';
 
         let bottomMargin = MARGIN;
-        if (isDockVisible && (dockPos === 'bottom' || !dock._position)) {
+        if (isDockVisible && (dockPos === 'bottom' || !dockPos)) {
             const dockH = dock.getPreferredThickness?.() || (dock._dockPill ? dock._dockPill.height : 60);
             bottomMargin = Math.max(MARGIN, dockH + 12);
         }
-        const bottomY = monitor.height - h - bottomMargin;
 
         let leftMargin = MARGIN;
         if (isDockVisible && dockPos === 'left') {
@@ -742,56 +738,46 @@ export const AppLauncher = GObject.registerClass({
         }
         const rightX = monitor.width - w - rightMargin;
 
-        // Ajuster la hauteur disponible si nécessaire
+        // Ajuster la hauteur disponible si nécessaire avant de calculer les positions verticales
         const availableHeight = monitor.height - topPanelHeight - bottomMargin - 16;
         if (availableHeight > 250 && h > availableHeight)
             h = availableHeight;
 
-        const pos = this._menuPosition || 'center';
-        if (pos === 'center') {
-            this._window.x_align = Clutter.ActorAlign.CENTER;
-            this._window.y_align = Clutter.ActorAlign.CENTER;
-            this._window.margin_left = 0;
-            this._window.margin_top = 0;
-            this._window.margin_right = 0;
-            this._window.margin_bottom = 0;
-            this._window.set_size(w, h);
-            return;
-        }
+        const bottomY = monitor.height - h - bottomMargin;
 
-        let targetX;
-        let targetY;
+        const pos = this._menuPosition || 'center';
+        let posX, posY;
 
         switch (pos) {
             case 'bottom-left':
-                targetX = leftX;
-                targetY = bottomY;
+                posX = leftX;
+                posY = bottomY;
                 break;
             case 'top-left':
-                targetX = leftX;
-                targetY = topY;
+                posX = leftX;
+                posY = topY;
                 break;
             case 'top-right':
-                targetX = rightX;
-                targetY = topY;
+                posX = rightX;
+                posY = topY;
                 break;
+            case 'center':
             default:
-                targetX = Math.round((monitor.width - w) / 2);
-                targetY = Math.round((monitor.height - h) / 2);
+                posX = Math.round((monitor.width - w) / 2);
+                posY = Math.round((monitor.height - h) / 2);
                 break;
         }
 
         // Sécurité : maintien strict dans les bornes du moniteur
-        targetX = Math.max(8, Math.min(monitor.width - w - 8, targetX));
-        targetY = Math.max(topPanelHeight + 8, Math.min(monitor.height - h - 8, targetY));
+        posX = Math.max(8, Math.min(monitor.width - w - 8, posX));
+        posY = Math.max(topPanelHeight + 8, Math.min(monitor.height - h - 8, posY));
 
-        this._window.x_align = Clutter.ActorAlign.START;
-        this._window.y_align = Clutter.ActorAlign.START;
-        this._window.margin_left = Math.round(targetX);
-        this._window.margin_top = Math.round(targetY);
+        this._window.set_size(w, h);
+        this._window.set_position(Math.round(posX), Math.round(posY));
+        this._window.margin_left = 0;
+        this._window.margin_top = 0;
         this._window.margin_right = 0;
         this._window.margin_bottom = 0;
-        this._window.set_size(w, h);
     }
 
     _launchFirstApp() {
@@ -1019,6 +1005,7 @@ export const AppLauncher = GObject.registerClass({
         this._window?.remove_all_transitions();
 
         Main.overview.disconnectObject(this);
+        Main.layoutManager.disconnectObject(this);
         this._extension?.settings?.disconnectObject?.(this);
 
         if (this._interfaceSettings) {
