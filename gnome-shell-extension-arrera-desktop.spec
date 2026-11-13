@@ -2,7 +2,7 @@
 
 Name:           gnome-shell-extension-arrera-desktop
 Version:        2026.2
-Release:        2026.2.1%{?dist}
+Release:        2
 Summary:        Environnement de bureau unifié pour GNOME Shell (Distribution Arrera Blue)
 
 License:        GPL-2.0-or-later
