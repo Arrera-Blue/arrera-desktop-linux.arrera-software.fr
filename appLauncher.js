@@ -290,10 +290,15 @@ export const AppLauncher = GObject.registerClass({
         this._appSystem = Shell.AppSystem.get_default();
         this._appSystem.connectObject('installed-changed', () => this._reloadApps(), this);
 
-        // Synchronize with GNOME accent color settings
+        // Synchronize with GNOME accent color & color-scheme settings
         this._interfaceSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.interface' });
-        this._interfaceSettings.connectObject('changed::accent-color', () => this._syncAccentColor(), this);
+        this._interfaceSettings.connectObject(
+            'changed::accent-color', () => this._syncAccentColor(),
+            'changed::color-scheme', () => this._syncColorScheme(),
+            this
+        );
         this._syncAccentColor();
+        this._syncColorScheme();
 
         // Listen for dock/unified theme changes for seamless synchronization
         this._dockSettings = null;
@@ -321,7 +326,7 @@ export const AppLauncher = GObject.registerClass({
             }, this);
         }
 
-        // Synchronize theme mode (expressive, black-outline, vanilla-gnome, black, white)
+        // Synchronize theme mode (material-expressive, vanilla-gnome, black, white)
         this.syncThemeMode();
 
         // Synchronize Arrera Spot mode (spotlight integration vs classic local app filter)
@@ -367,12 +372,23 @@ export const AppLauncher = GObject.registerClass({
         this._window?.add_style_class_name(`accent-${colorName}`);
     }
 
+    _syncColorScheme() {
+        const isDark = this._interfaceSettings?.get_string('color-scheme') === 'prefer-dark';
+        const schemeClass = isDark ? 'scheme-dark' : 'scheme-light';
+        for (const s of ['scheme-dark', 'scheme-light']) {
+            this.remove_style_class_name(s);
+            this._window?.remove_style_class_name(s);
+        }
+        this.add_style_class_name(schemeClass);
+        this._window?.add_style_class_name(schemeClass);
+    }
+
     get themeMode() {
-        return this._currentThemeMode || 'expressive';
+        return this._currentThemeMode || 'material-expressive';
     }
 
     syncThemeMode() {
-        let mode = 'expressive';
+        let mode = 'material-expressive';
         const extSettings = this._extension?._settings;
 
         if (extSettings) {
@@ -384,18 +400,18 @@ export const AppLauncher = GObject.registerClass({
                     // Otherwise dynamically follow dock's theme-mode if available
                     mode = this._dockSettings.get_string('theme-mode');
                 } else {
-                    mode = extSettings.get_string('theme-mode') || 'expressive';
+                    mode = extSettings.get_string('theme-mode') || 'material-expressive';
                 }
             } catch (_e) {
-                mode = extSettings.get_string('theme-mode') || 'expressive';
+                mode = extSettings.get_string('theme-mode') || 'material-expressive';
             }
         } else if (this._dockSettings) {
-            mode = this._dockSettings.get_string('theme-mode') || 'expressive';
+            mode = this._dockSettings.get_string('theme-mode') || 'material-expressive';
         }
 
-        const allModes = ['expressive', 'black-outline', 'vanilla-gnome', 'black', 'white'];
+        const allModes = ['material-expressive', 'vanilla-gnome', 'black', 'white'];
         if (!allModes.includes(mode))
-            mode = 'expressive';
+            mode = 'material-expressive';
 
         this._currentThemeMode = mode;
 
@@ -406,6 +422,7 @@ export const AppLauncher = GObject.registerClass({
 
         this.add_style_class_name(`theme-${mode}`);
         this._window?.add_style_class_name(`theme-${mode}`);
+        this._syncColorScheme();
     }
 
     get isOpen() {

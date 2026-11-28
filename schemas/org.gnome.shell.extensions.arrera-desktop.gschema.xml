@@ -8,15 +8,14 @@
 
     <key name="theme-mode" type="s">
       <choices>
-        <choice value="expressive"/>
-        <choice value="black-outline"/>
+        <choice value="material-expressive"/>
         <choice value="vanilla-gnome"/>
         <choice value="black"/>
         <choice value="white"/>
       </choices>
-      <default>'expressive'</default>
+      <default>'material-expressive'</default>
       <summary>Mode du thème de couleur unifié</summary>
-      <description>Style d'application de la couleur pour le dock, le lanceur d'applications et Arrera Spot : expressive (surfaces teintées avec couleur d'accentuation GNOME), black-outline (fond noir profond avec contour d'accentuation), vanilla-gnome (style standard GNOME Shell), black (noir vanilla de la topbar GNOME) ou white (fond blanc avec éléments sombres).</description>
+      <description>Style d'application de la couleur pour le dock, le lanceur d'applications et Arrera Spot : material-expressive (Material 3 Expressive façon Googlebook OS / Aluminium OS, adaptatif clair/sombre et teinté selon la couleur d'accentuation GNOME), vanilla-gnome (style standard GNOME Shell), black (noir vanilla de la topbar GNOME) ou white (fond blanc avec éléments sombres).</description>
     </key>
 
     <key name="logo-color" type="s">
@@ -49,13 +48,14 @@
     <key name="topbar-theme" type="s">
       <choices>
         <choice value="vanilla"/>
+        <choice value="material-expressive"/>
         <choice value="invisible"/>
         <choice value="tinted-dark"/>
         <choice value="tinted-light"/>
       </choices>
       <default>'vanilla'</default>
       <summary>Thème de la barre supérieure</summary>
-      <description>Définit l'apparence visuelle de la barre supérieure : 'vanilla' (défaut GNOME), 'invisible' (transparent), 'tinted-dark' (sombre teinté) ou 'tinted-light' (clair teinté).</description>
+      <description>Définit l'apparence visuelle de la barre supérieure (indépendant du thème du dock) : 'vanilla' (défaut GNOME), 'material-expressive' (Material 3 Expressive façon Googlebook OS / Aluminium OS, adaptatif clair/sombre et teinté selon l'accentuation GNOME), 'invisible' (transparent), 'tinted-dark' (sombre teinté) ou 'tinted-light' (clair teinté).</description>
     </key>
 
     <key name="invisible-elements-color" type="s">

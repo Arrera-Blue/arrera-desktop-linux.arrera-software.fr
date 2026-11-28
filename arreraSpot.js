@@ -414,9 +414,13 @@ export const ArreraSpot = GObject.registerClass({
         this._footerBox.add_child(shortcutsHint);
         this._window.add_child(this._footerBox);
 
-        // Synchroniser le thème visuel et la couleur d'accentuation
+        // Synchroniser le thème visuel, le mode clair/sombre et la couleur d'accentuation
         this._interfaceSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.interface' });
-        this._interfaceSettings.connectObject('changed::accent-color', () => this._syncAccentColor(), this);
+        this._interfaceSettings.connectObject(
+            'changed::accent-color', () => this._syncAccentColor(),
+            'changed::color-scheme', () => this._syncColorScheme(),
+            this
+        );
         if (this._extension?.settings?.settings_schema?.has_key('theme-mode')) {
             this._extension.settings.connectObject('changed::theme-mode', () => this.syncThemeMode(), this);
         }
@@ -441,15 +445,31 @@ export const ArreraSpot = GObject.registerClass({
         this._window?.add_style_class_name(`accent-${colorName}`);
     }
 
+    _syncColorScheme() {
+        const isDark = this._interfaceSettings?.get_string('color-scheme') === 'prefer-dark';
+        const schemeClass = isDark ? 'scheme-dark' : 'scheme-light';
+
+        for (const s of ['scheme-dark', 'scheme-light']) {
+            this.remove_style_class_name(s);
+            this._window?.remove_style_class_name(s);
+        }
+
+        this.add_style_class_name(schemeClass);
+        this._window?.add_style_class_name(schemeClass);
+    }
+
     syncThemeMode() {
-        const theme = this._extension?.settings?.get_string('theme-mode') || 'expressive';
-        for (const t of ['expressive', 'black-outline', 'vanilla-gnome', 'black', 'white']) {
+        const rawTheme = this._extension?.settings?.get_string('theme-mode') || 'material-expressive';
+        const allThemes = ['material-expressive', 'vanilla-gnome', 'black', 'white'];
+        const theme = allThemes.includes(rawTheme) ? rawTheme : 'material-expressive';
+        for (const t of allThemes) {
             this.remove_style_class_name(`theme-${t}`);
             this._window?.remove_style_class_name(`theme-${t}`);
         }
         this.add_style_class_name(`theme-${theme}`);
         this._window?.add_style_class_name(`theme-${theme}`);
         this._syncAccentColor();
+        this._syncColorScheme();
     }
 
     _updateGeometry() {

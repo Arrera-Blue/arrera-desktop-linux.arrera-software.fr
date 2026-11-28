@@ -321,6 +321,7 @@ export const DockAppIcon = GObject.registerClass(
                 Main.layoutManager.addTopChrome(this._tooltip);
             }
 
+            this._dock?.applyThemeClassesToActor?.(this._tooltip);
             this._tooltip.opacity = 0;
             this._tooltip.show();
             this.updateTooltipPosition();
@@ -714,6 +715,7 @@ export const ShowAppsButton = GObject.registerClass(
                 Main.layoutManager.addTopChrome(this._tooltip);
             }
 
+            this._dock?.applyThemeClassesToActor?.(this._tooltip);
             this._tooltip.opacity = 0;
             this._tooltip.show();
             this.updateTooltipPosition();
@@ -1192,6 +1194,7 @@ export const ActivitiesButton = GObject.registerClass(
                 this._tooltip.text = text;
             }
 
+            this._dock?.applyThemeClassesToActor?.(this._tooltip);
             this._tooltip.opacity = 0;
             this._tooltip.show();
             this.updateTooltipPosition();
@@ -1404,6 +1407,7 @@ export const DockNativeActivitiesButton = GObject.registerClass(
                 Main.layoutManager.addTopChrome(this._tooltip);
             }
 
+            this._dock?.applyThemeClassesToActor?.(this._tooltip);
             this._tooltip.opacity = 0;
             this._tooltip.show();
             this.updateTooltipPosition();
@@ -1666,6 +1670,7 @@ export const DockClockTile = GObject.registerClass(
                 this._tooltip.text = this._getFormattedDate();
             }
 
+            this._dock?.applyThemeClassesToActor?.(this._tooltip);
             this._tooltip.opacity = 0;
             this._tooltip.show();
             this.updateTooltipPosition();
@@ -1878,6 +1883,7 @@ export const DockQuickSettingsTile = GObject.registerClass(
                 Main.layoutManager.addTopChrome(this._tooltip);
             }
 
+            this._dock?.applyThemeClassesToActor?.(this._tooltip);
             this._tooltip.opacity = 0;
             this._tooltip.show();
             this.updateTooltipPosition();
@@ -2060,6 +2066,7 @@ export const DockTrayArrowButton = GObject.registerClass(
                 Main.layoutManager.addTopChrome(this._tooltip);
             }
 
+            this._dock?.applyThemeClassesToActor?.(this._tooltip);
             this._tooltip.opacity = 0;
             this._tooltip.show();
             this._updateTooltipPosition();
@@ -2202,9 +2209,12 @@ export const DockTrayFlyout = GObject.registerClass(
         syncTheme() {
             if (!this._dock || !this._window)
                 return;
-            const mode = this._dock._settings?.get_string('theme-mode') || 'expressive';
+            const rawMode = this._dock._settings?.get_string('theme-mode') || 'material-expressive';
+            const allModes = ['material-expressive', 'vanilla-gnome', 'black', 'white'];
+            const mode = allModes.includes(rawMode) ? rawMode : 'material-expressive';
             const colorName = this._dock._interfaceSettings?.get_string('accent-color') || 'blue';
-            const allModes = ['expressive', 'black-outline', 'vanilla-gnome', 'black', 'white'];
+            const isDark = this._dock._interfaceSettings?.get_string('color-scheme') === 'prefer-dark';
+            const schemeClass = isDark ? 'scheme-dark' : 'scheme-light';
             const allAccents = ['blue', 'teal', 'green', 'yellow', 'orange', 'red', 'pink', 'purple', 'slate'];
 
             for (const m of allModes) {
@@ -2215,11 +2225,17 @@ export const DockTrayFlyout = GObject.registerClass(
                 this.remove_style_class_name(`accent-${c}`);
                 this._window.remove_style_class_name(`accent-${c}`);
             }
+            for (const s of ['scheme-dark', 'scheme-light']) {
+                this.remove_style_class_name(s);
+                this._window.remove_style_class_name(s);
+            }
 
             this.add_style_class_name(`theme-${mode}`);
             this._window.add_style_class_name(`theme-${mode}`);
             this.add_style_class_name(`accent-${colorName}`);
             this._window.add_style_class_name(`accent-${colorName}`);
+            this.add_style_class_name(schemeClass);
+            this._window.add_style_class_name(schemeClass);
 
             if (this._dock?._islandMode) {
                 this.add_style_class_name('island-mode');
@@ -2848,14 +2864,16 @@ export const ArreraDock = GObject.registerClass(
                 this
             );
 
-            // Synchronize with GNOME accent color settings (Material 3 Expressive)
+            // Synchronize with GNOME accent color & dark/light color-scheme (Material 3 Expressive)
             this._interfaceSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.interface' });
             this._interfaceSettings.connectObject(
                 'changed::accent-color', () => this._syncAccentColor(),
+                'changed::color-scheme', () => this._syncColorScheme(),
                 'changed::clock-format', () => this._applyCustomDateFormat(),
                 this
             );
             this._syncAccentColor();
+            this._syncColorScheme();
 
             // Connect GSettings for Dock customization
             if (this._settings) {
@@ -4372,8 +4390,9 @@ export const ArreraDock = GObject.registerClass(
         }
 
         _syncThemeMode() {
-            const mode = this._settings?.get_string('theme-mode') || 'expressive';
-            const allModes = ['expressive', 'black-outline', 'vanilla-gnome', 'black', 'white'];
+            const rawMode = this._settings?.get_string('theme-mode') || 'material-expressive';
+            const allModes = ['material-expressive', 'vanilla-gnome', 'black', 'white'];
+            const mode = allModes.includes(rawMode) ? rawMode : 'material-expressive';
 
             for (const m of allModes) {
                 this.remove_style_class_name(`theme-${m}`);
@@ -4382,7 +4401,43 @@ export const ArreraDock = GObject.registerClass(
 
             this.add_style_class_name(`theme-${mode}`);
             this._dockPill?.add_style_class_name(`theme-${mode}`);
+            this._syncColorScheme();
             this._trayFlyout?.syncTheme();
+        }
+
+        _syncColorScheme() {
+            const isDark = this._interfaceSettings?.get_string('color-scheme') === 'prefer-dark';
+            const schemeClass = isDark ? 'scheme-dark' : 'scheme-light';
+            for (const s of ['scheme-dark', 'scheme-light']) {
+                this.remove_style_class_name(s);
+                this._dockPill?.remove_style_class_name(s);
+            }
+            this.add_style_class_name(schemeClass);
+            this._dockPill?.add_style_class_name(schemeClass);
+            this._trayFlyout?.syncTheme();
+        }
+
+        applyThemeClassesToActor(actor) {
+            if (!actor)
+                return;
+            const rawMode = this._settings?.get_string('theme-mode') || 'material-expressive';
+            const allModes = ['material-expressive', 'vanilla-gnome', 'black', 'white'];
+            const mode = allModes.includes(rawMode) ? rawMode : 'material-expressive';
+            const colorName = this._interfaceSettings?.get_string('accent-color') || 'blue';
+            const allAccents = ['blue', 'teal', 'green', 'yellow', 'orange', 'red', 'pink', 'purple', 'slate'];
+            const isDark = this._interfaceSettings?.get_string('color-scheme') === 'prefer-dark';
+            const schemeClass = isDark ? 'scheme-dark' : 'scheme-light';
+
+            for (const m of allModes)
+                actor.remove_style_class_name(`theme-${m}`);
+            for (const c of allAccents)
+                actor.remove_style_class_name(`accent-${c}`);
+            for (const s of ['scheme-dark', 'scheme-light'])
+                actor.remove_style_class_name(s);
+
+            actor.add_style_class_name(`theme-${mode}`);
+            actor.add_style_class_name(`accent-${colorName}`);
+            actor.add_style_class_name(schemeClass);
         }
 
         _syncIslandMode() {

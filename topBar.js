@@ -515,10 +515,27 @@ class QuickSettingsScreenRecordingCard extends St.Button {
     }
 });
 
+const TOPBAR_ACCENT_COLORS = [
+    'blue', 'teal', 'green', 'yellow', 'orange', 'red', 'pink', 'purple', 'slate',
+];
+
+const POPOVER_THEME_CLASSES = [
+    'arrera-popover-material-expressive',
+    'arrera-popover-tinted-dark',
+    'arrera-popover-tinted-light',
+    'topbar-scheme-dark',
+    'topbar-scheme-light',
+    ...TOPBAR_ACCENT_COLORS.map(c => `topbar-accent-${c}`),
+];
+
 const THEME_CLASSES = [
+    'topbar-theme-material-expressive',
     'topbar-theme-invisible',
     'topbar-theme-tinted-dark',
     'topbar-theme-tinted-light',
+    'topbar-scheme-dark',
+    'topbar-scheme-light',
+    ...TOPBAR_ACCENT_COLORS.map(c => `topbar-accent-${c}`),
     'invisible-dark-elements',
     'invisible-light-elements',
     'topbar-hidden-mode',
@@ -560,6 +577,13 @@ export class ArreraTopBar {
             {
                 settings: this._interfaceSettings,
                 id: this._interfaceSettings.connect('changed::color-scheme', () => this._onWallpaperChanged()),
+            },
+            {
+                settings: this._interfaceSettings,
+                id: this._interfaceSettings.connect('changed::accent-color', () => {
+                    if (this._getTheme() === 'material-expressive')
+                        this._applyTheme();
+                }),
             }
         );
 
@@ -604,6 +628,7 @@ export class ArreraTopBar {
                 if (!this._settings)
                     return GLib.SOURCE_REMOVE;
                 this._applyAppIndicatorPosition();
+                this._applyPopoversTheme(this._getTheme());
                 this.ensurePanelZOrder();
                 return GLib.SOURCE_REMOVE;
             });
@@ -705,7 +730,8 @@ export class ArreraTopBar {
 
     _onWallpaperChanged() {
         this._cachedBrightness = null;
-        if (this._getTheme() === 'invisible') {
+        const theme = this._getTheme();
+        if (theme === 'invisible' || theme === 'material-expressive') {
             this._applyTheme();
         }
     }
@@ -802,19 +828,86 @@ export class ArreraTopBar {
         return 'vanilla';
     }
 
+    _getAccentColor() {
+        let accentColor = 'blue';
+        try {
+            if (this._interfaceSettings?.settings_schema?.has_key('accent-color'))
+                accentColor = this._interfaceSettings.get_string('accent-color') || 'blue';
+        } catch (_e) {
+            accentColor = 'blue';
+        }
+        return TOPBAR_ACCENT_COLORS.includes(accentColor) ? accentColor : 'blue';
+    }
+
+    _getTargetPopovers() {
+        const targets = [];
+        const qsActor = Main.panel?.statusArea?.quickSettings?.menu?.actor;
+        if (qsActor)
+            targets.push(qsActor);
+        const dmActor = Main.panel?.statusArea?.dateMenu?.menu?.actor;
+        if (dmActor)
+            targets.push(dmActor);
+        return targets;
+    }
+
+    _clearPopoversTheme() {
+        for (const actor of this._getTargetPopovers()) {
+            for (const cls of POPOVER_THEME_CLASSES) {
+                if (actor.has_style_class_name?.(cls))
+                    actor.remove_style_class_name(cls);
+            }
+        }
+    }
+
+    _applyPopoversTheme(currentTheme) {
+        this._clearPopoversTheme();
+
+        const targets = this._getTargetPopovers();
+        if (targets.length === 0)
+            return;
+
+        if (currentTheme === 'material-expressive') {
+            const isDark = (this._interfaceSettings?.get_string('color-scheme') === 'prefer-dark');
+            const schemeClass = isDark ? 'topbar-scheme-dark' : 'topbar-scheme-light';
+            const accentClass = `topbar-accent-${this._getAccentColor()}`;
+
+            for (const actor of targets) {
+                actor.add_style_class_name('arrera-popover-material-expressive');
+                actor.add_style_class_name(schemeClass);
+                actor.add_style_class_name(accentClass);
+            }
+        } else if (currentTheme === 'tinted-dark') {
+            for (const actor of targets)
+                actor.add_style_class_name('arrera-popover-tinted-dark');
+        } else if (currentTheme === 'tinted-light') {
+            for (const actor of targets)
+                actor.add_style_class_name('arrera-popover-tinted-light');
+        }
+    }
+
     _applyTheme() {
         const panel = Main.panel;
         if (!panel)
             return;
 
-        // Nettoyer les classes de thème existantes
+        // Nettoyer les classes de thème existantes (hors topbar-hidden-mode si la barre est masquée)
+        const isHidden = this._isBarHidden();
         for (const cls of THEME_CLASSES) {
+            if (cls === 'topbar-hidden-mode' && isHidden)
+                continue;
             if (panel.has_style_class_name(cls))
                 panel.remove_style_class_name(cls);
         }
 
         const currentTheme = this._getTheme();
         switch (currentTheme) {
+            case 'material-expressive': {
+                panel.add_style_class_name('topbar-theme-material-expressive');
+                const isDark = (this._interfaceSettings?.get_string('color-scheme') === 'prefer-dark');
+                panel.add_style_class_name(isDark ? 'topbar-scheme-dark' : 'topbar-scheme-light');
+                panel.add_style_class_name(`topbar-accent-${this._getAccentColor()}`);
+                break;
+            }
             case 'invisible': {
                 panel.add_style_class_name('topbar-theme-invisible');
                 const elementsColor = this._getInvisibleElementsColor();
@@ -836,6 +929,9 @@ export class ArreraTopBar {
                 // Style par défaut de GNOME Shell
                 break;
         }
+
+        // Synchroniser la couleur du panneau Paramètres Rapides et du Calendrier avec la Top Bar
+        this._applyPopoversTheme(currentTheme);
     }
 
     _isBarHidden() {
@@ -1232,6 +1328,9 @@ export class ArreraTopBar {
                     Main.panel.remove_style_class_name(cls);
             }
         }
+
+        // Rétablir inconditionnellement les styles des popovers Quick Settings et Calendrier
+        this._clearPopoversTheme();
 
         // Supprimer le bouton Arrera
         if (this._activitiesButton) {
