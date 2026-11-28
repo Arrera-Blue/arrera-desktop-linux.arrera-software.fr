@@ -58,7 +58,7 @@
     - Recherche asynchrone non-bloquante de fichiers dans les dossiers personnels (`Documents`, `Téléchargements`, etc.).
     - Évaluation arithmétique instantanée (calculatrice intégrée).
     - Navigation intégrale au clavier (`↑`, `↓`, `Entrée`, `Échap`).
-    - Adaptation dynamique aux thèmes Arrera (`expressive`, `black-outline`, `white`, etc.).
+    - Adaptation dynamique aux thèmes Arrera (`material-expressive`, `vanilla-gnome`, `black`, `white`).
 
 ---
 

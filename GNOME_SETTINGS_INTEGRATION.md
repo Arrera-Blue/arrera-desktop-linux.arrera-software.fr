@@ -10,8 +10,7 @@
 ### `theme-mode` (chaîne)
 * **Description** : Style d'application du thème de couleur unifié pour le dock, le lanceur d'applications et Arrera Spot.
 * **Valeurs possibles** :
-  * `'expressive'` *(défaut)* : Surfaces acryliques teintées avec la couleur d'accentuation native GNOME (Material 3 Expressive).
-  * `'black-outline'` : Noir profond avec bordure nette de la couleur d'accentuation.
+  * `'material-expressive'` *(défaut)* : Material 3 Expressive façon Googlebook OS / Aluminium OS, adaptatif automatiquement au mode clair/sombre GNOME (`color-scheme`) et teinté selon la couleur d'accentuation GNOME (`accent-color`).
   * `'vanilla-gnome'` : Gris sombre GNOME standard (`#38383b`).
   * `'black'` : Noir vanilla épuré de la top bar GNOME.
   * `'white'` : Fond blanc lumineux avec icônes et typographie sombres.
@@ -36,9 +35,10 @@
 ## 🖥️ 2. Barre Supérieure (Top Bar)
 
 ### `topbar-theme` (chaîne)
-* **Description** : Apparence visuelle de la barre supérieure.
+* **Description** : Apparence visuelle de la barre supérieure (indépendant du thème du dock).
 * **Valeurs possibles** :
   * `'vanilla'` *(défaut)* : Style GNOME d'origine.
+  * `'material-expressive'` : Material 3 Expressive façon Googlebook OS / Aluminium OS, adaptatif clair/sombre et teinté selon la couleur d'accentuation GNOME.
   * `'invisible'` : Entièrement transparente.
   * `'tinted-dark'` : Sombre teinté avec couleur d'accentuation.
   * `'tinted-light'` : Clair teinté.
@@ -190,7 +190,7 @@ Le script interactif [`bash_file/config_desktop.sh`](bash_file/config_desktop.sh
 # Liste et consultation directe
 ./bash_file/config_desktop.sh list
 ./bash_file/config_desktop.sh get theme-mode
-./bash_file/config_desktop.sh set theme-mode expressive
+./bash_file/config_desktop.sh set theme-mode material-expressive
 ./bash_file/config_desktop.sh reset
 ```
 

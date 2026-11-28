@@ -158,6 +158,11 @@ import_from_file() {
         [[ "$key" =~ ^\[.*\]$ ]] && continue
         [ -z "$key" ] && continue
 
+        # Migration automatique des anciens noms de thème supprimés
+        if [ "$key" = "theme-mode" ] && { [ "$val" = "expressive" ] || [ "$val" = "black-outline" ]; }; then
+            val="material-expressive"
+        fi
+
         # Appliquer la clé
         if set_val "$key" "$val" 2>/dev/null; then
             count=$((count + 1))
@@ -597,7 +602,7 @@ menu_general() {
         echo -e "${BOLD}       1. Général & Thème Visuel                                  ${NC}"
         echo -e "${BLUE}==================================================================${NC}"
         echo -e " 1) theme-mode         : [$(get_val theme-mode)]"
-        echo -e "    ${YELLOW}Style visuel du dock, du lanceur et d'Arrera Spot (expressive, black-outline, vanilla-gnome, black, white)${NC}"
+        echo -e "    ${YELLOW}Style visuel du dock, du lanceur et d'Arrera Spot (material-expressive, vanilla-gnome, black, white)${NC}"
         echo -e " 2) logo-color         : [$(get_val logo-color)]"
         echo -e "    ${YELLOW}Couleur du logo Arrera (colored: suit l'accentuation GNOME, white, black)${NC}"
         echo -e " 3) Action bouton logo : [$(get_button_action_label)]"
@@ -610,14 +615,13 @@ menu_general() {
         read -rp "Votre choix : " c
         case "$c" in
             1)
-                echo -e "Choix : 1=expressive, 2=black-outline, 3=vanilla-gnome, 4=black, 5=white"
+                echo -e "Choix : 1=material-expressive, 2=vanilla-gnome, 3=black, 4=white"
                 read -rp "Mode : " v
                 case "$v" in
-                    1) set_val theme-mode "expressive" ;;
-                    2) set_val theme-mode "black-outline" ;;
-                    3) set_val theme-mode "vanilla-gnome" ;;
-                    4) set_val theme-mode "black" ;;
-                    5) set_val theme-mode "white" ;;
+                    1) set_val theme-mode "material-expressive" ;;
+                    2) set_val theme-mode "vanilla-gnome" ;;
+                    3) set_val theme-mode "black" ;;
+                    4) set_val theme-mode "white" ;;
                 esac
                 ;;
             2)
@@ -647,7 +651,7 @@ menu_topbar() {
         echo -e "${BOLD}       2. Barre Supérieure (Top Bar)                             ${NC}"
         echo -e "${BLUE}==================================================================${NC}"
         echo -e " 1) topbar-theme            : [$(get_val topbar-theme)]"
-        echo -e "    ${YELLOW}Apparence de la barre (vanilla, invisible, tinted-dark, tinted-light)${NC}"
+        echo -e "    ${YELLOW}Apparence de la barre (vanilla, material-expressive, invisible, tinted-dark, tinted-light)${NC}"
         echo -e " 2) invisible-elements-color : [$(get_val invisible-elements-color)]"
         echo -e "    ${YELLOW}Couleur des éléments si invisible (auto: selon fond d'écran, white, black)${NC}"
         echo -e " 3) hide-top-bar            : [$(get_val hide-top-bar)]"
@@ -660,13 +664,14 @@ menu_topbar() {
         read -rp "Votre choix : " c
         case "$c" in
             1)
-                echo -e "Choix : 1=vanilla, 2=invisible, 3=tinted-dark, 4=tinted-light"
+                echo -e "Choix : 1=vanilla, 2=material-expressive, 3=invisible, 4=tinted-dark, 5=tinted-light"
                 read -rp "Thème : " v
                 case "$v" in
                     1) set_val topbar-theme "vanilla" ;;
-                    2) set_val topbar-theme "invisible" ;;
-                    3) set_val topbar-theme "tinted-dark" ;;
-                    4) set_val topbar-theme "tinted-light" ;;
+                    2) set_val topbar-theme "material-expressive" ;;
+                    3) set_val topbar-theme "invisible" ;;
+                    4) set_val topbar-theme "tinted-dark" ;;
+                    5) set_val topbar-theme "tinted-light" ;;
                 esac
                 ;;
             2)
