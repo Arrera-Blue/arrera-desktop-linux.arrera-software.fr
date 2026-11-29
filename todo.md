@@ -68,8 +68,8 @@
   - **Fichiers** : `bash_file/config_desktop.sh` (remplace `switch_flavor.sh` et `flavor_builder.sh`)
   - **Action** : Créé un outil unique en CLI et TUI avec documentation détaillée de chaque paramètre, gestion du schéma unifié `org.gnome.shell.extensions.arrera-desktop`, et support d'export / import de saveurs depuis/vers des fichiers texte `.txt`.
 
-- [ ] **[bash_file] Corriger la coquille de nommage**
-  - **Action** : Renommer `lauch_dev.sh` en `launch_dev.sh`.
+- [x] **[bash_file] Corriger la coquille de nommage**
+  - **Action** : Renommé `lauch_dev.sh` en `launch_dev.sh`.
 
 - [ ] **[prefs.js] Optionnel : Créer une page de paramètres native Adw/GTK4**
   - **Action** : Ajouter un `prefs.js` moderne permettant de configurer l'extension directement depuis l'application GNOME Extensions / Extension Manager.

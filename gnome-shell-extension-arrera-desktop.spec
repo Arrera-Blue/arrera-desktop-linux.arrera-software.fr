@@ -12,7 +12,7 @@ Source0:        %{name}-%{version}.tar.gz
 BuildArch:      noarch
 
 BuildRequires:  glib2-devel
-Requires:       gnome-shell >= 45
+Requires:       gnome-shell >= 50
 Requires:       glib2
 Requires:       gpaste
 Requires:       gnome-shell-extension-gpaste
@@ -66,5 +66,8 @@ install -p -m 0644 schemas/org.gnome.shell.extensions.arrera-desktop.gschema.xml
 %{_datadir}/glib-2.0/schemas/org.gnome.shell.extensions.arrera-desktop.gschema.xml
 
 %changelog
+* Sun Nov 29 2026 Arrera Software <contact@arrera.org> - 2026.2-2
+- Thème Material 3 Expressive (clair/sombre auto), synchronisation popovers et correctifs GNOME 50
+
 * Mon Nov 09 2026 Arrera Software <contact@arrera.org> - 1.0.0-0.1.beta1
 - Fusion unifiée de dock, top-bar et app-menu dans Arrera Desktop

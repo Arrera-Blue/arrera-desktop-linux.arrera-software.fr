@@ -829,10 +829,14 @@ export const ArreraSpot = GObject.registerClass({
             onComplete: () => {
                 this.visible = false;
                 this._clearResults();
-                if (this._prevKeyFocus) {
-                    this._prevKeyFocus.grab_key_focus();
-                    this._prevKeyFocus = null;
+                if (this._prevKeyFocus && !this._prevKeyFocus.is_finalized?.()) {
+                    try {
+                        this._prevKeyFocus.grab_key_focus();
+                    } catch (_e) {
+                        // L'acteur précédent a peut-être été détruit
+                    }
                 }
+                this._prevKeyFocus = null;
                 this._isOpen = false;
                 this.emit('closed');
             },

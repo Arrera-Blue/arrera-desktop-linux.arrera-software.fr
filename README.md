@@ -18,7 +18,7 @@ Arrera Desktop permet de configurer le bureau selon 3 philosophies de design d'A
 
 Bascule rapide via le script interactif :
 ```bash
-./config_desktop.sh
+./bash_file/config_desktop.sh
 ```
 
 ---
@@ -27,12 +27,12 @@ Bascule rapide via le script interactif :
 
 ### Compilation des schémas GSettings
 ```bash
-./compile_schemas.sh
+./bash_file/compile_schemas.sh
 ```
 
 ### Lancement d'une session de test imbriquée (nested session)
 ```bash
-./lauch_dev.sh
+./launch_dev.sh
 ```
 
 ### Construction du paquet RPM

@@ -300,20 +300,9 @@ export const AppLauncher = GObject.registerClass({
         this._syncAccentColor();
         this._syncColorScheme();
 
-        // Listen for dock/unified theme changes for seamless synchronization
-        this._dockSettings = null;
+        // Listen for unified theme changes for seamless synchronization
         if (this._extension?.settings?.settings_schema?.has_key('theme-mode')) {
             this._extension.settings.connectObject('changed::theme-mode', () => this.syncThemeMode(), this);
-        } else {
-            try {
-                const schemaSource = Gio.SettingsSchemaSource.get_default();
-                if (schemaSource?.lookup('org.gnome.shell.extensions.dock', true)) {
-                    this._dockSettings = new Gio.Settings({ schema_id: 'org.gnome.shell.extensions.dock' });
-                    this._dockSettings.connectObject('changed::theme-mode', () => this.syncThemeMode(), this);
-                }
-            } catch (_e) {
-                this._dockSettings = null;
-            }
         }
 
         Main.overview.connectObject('showing', () => this.close(), this);
@@ -392,26 +381,8 @@ export const AppLauncher = GObject.registerClass({
     }
 
     syncThemeMode() {
-        let mode = 'material-expressive';
-        const extSettings = this._extension?._settings;
-
-        if (extSettings) {
-            try {
-                // If user explicitly set a preference in app-menu, prioritize it
-                if (extSettings.get_user_value('theme-mode') !== null) {
-                    mode = extSettings.get_string('theme-mode');
-                } else if (this._dockSettings) {
-                    // Otherwise dynamically follow dock's theme-mode if available
-                    mode = this._dockSettings.get_string('theme-mode');
-                } else {
-                    mode = extSettings.get_string('theme-mode') || 'material-expressive';
-                }
-            } catch (_e) {
-                mode = extSettings.get_string('theme-mode') || 'material-expressive';
-            }
-        } else if (this._dockSettings) {
-            mode = this._dockSettings.get_string('theme-mode') || 'material-expressive';
-        }
+        const extSettings = this._extension?._settings || this._extension?.settings;
+        let mode = extSettings?.get_string('theme-mode') || 'material-expressive';
 
         const allModes = ['material-expressive', 'vanilla-gnome', 'black', 'white'];
         if (!allModes.includes(mode))
@@ -1085,10 +1056,6 @@ export const AppLauncher = GObject.registerClass({
         if (this._interfaceSettings) {
             this._interfaceSettings.disconnectObject(this);
             this._interfaceSettings = null;
-        }
-        if (this._dockSettings) {
-            this._dockSettings.disconnectObject(this);
-            this._dockSettings = null;
         }
         this._appSystem.disconnectObject(this);
         if (Main.uiGroup.contains(this))

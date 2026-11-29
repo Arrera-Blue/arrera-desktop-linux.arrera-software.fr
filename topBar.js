@@ -147,12 +147,8 @@ class ArreraActivitiesButton extends PanelMenu.Button {
         }
 
         const candidates = [
-            `icone/${iconName}`,
             `icons/${iconName}`,
-            'icone/arrera-logo-blue.svg',
             'icons/arrera-logo-blue.svg',
-            'icone/logo.svg',
-            'icons/logo.svg',
         ];
 
         for (const relPath of candidates) {

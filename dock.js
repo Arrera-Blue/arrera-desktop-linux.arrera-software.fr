@@ -831,55 +831,16 @@ export const ShowAppsButton = GObject.registerClass(
     });
 
 /**
- * Safely retrieves GSettings for Arrera Top Bar (org.gnome.shell.extensions.top-bar).
- * Checks the default schema source, extension directory, and ExtensionManager.
+ * Safely retrieves the unified GSettings for Arrera Desktop.
  */
 export function getTopbarSettings(extension) {
+    if (extension?.settings)
+        return extension.settings;
     if (extension?.getSettings) {
         try {
-            const s = extension.getSettings();
-            if (s?.settings_schema?.has_key('launch-custom-app'))
-                return s;
+            return extension.getSettings();
         } catch (_e) {}
     }
-    const schemaId = 'org.gnome.shell.extensions.top-bar';
-    try {
-        const schemaSource = Gio.SettingsSchemaSource.get_default();
-        if (schemaSource && schemaSource.lookup(schemaId, true)) {
-            return new Gio.Settings({ schema_id: schemaId });
-        }
-    } catch (_e) {}
-
-    const candidatePaths = [
-        GLib.build_filenamev([GLib.get_user_data_dir(), 'gnome-shell', 'extensions', 'top-bar@linux.arrera-software.fr', 'schemas']),
-        '/usr/share/gnome-shell/extensions/top-bar@linux.arrera-software.fr/schemas',
-        '/usr/local/share/gnome-shell/extensions/top-bar@linux.arrera-software.fr/schemas',
-    ];
-
-    for (const p of candidatePaths) {
-        try {
-            const dir = Gio.File.new_for_path(p);
-            if (dir.query_exists(null)) {
-                const schemaSource = Gio.SettingsSchemaSource.new_from_directory(
-                    p,
-                    Gio.SettingsSchemaSource.get_default(),
-                    false
-                );
-                const schema = schemaSource.lookup(schemaId, true);
-                if (schema) {
-                    return new Gio.Settings({ settings_schema: schema });
-                }
-            }
-        } catch (_e) {}
-    }
-
-    try {
-        const topbarExt = Main.extensionManager?.lookup?.('top-bar@linux.arrera-software.fr');
-        if (topbarExt?.getSettings) {
-            return topbarExt.getSettings();
-        }
-    } catch (_e) {}
-
     return null;
 }
 
@@ -997,13 +958,7 @@ export const ActivitiesButton = GObject.registerClass(
 
             const candidates = [
                 `icons/${iconName}`,
-                `icone/${iconName}`,
                 'icons/arrera-logo-blue.svg',
-                'icone/arrera-logo-blue.svg',
-                'icons/arrera-logo.svg',
-                'icons/arrera-logo.png',
-                'icons/logo.svg',
-                'icons/logo.png',
             ];
 
             for (const relPath of candidates) {
@@ -4549,7 +4504,13 @@ export const ArreraDock = GObject.registerClass(
         }
 
         getPreferredThickness() {
-            return this._dockHeight || DOCK_HEIGHT;
+            const base = this._dockHeight || DOCK_HEIGHT;
+            const isVertical = this._position === 'left' || this._position === 'right';
+            if (this._islandMode)
+                return base + (isVertical ? 16 : 10);
+            if (isVertical)
+                return base + 8;
+            return base;
         }
 
         getPreferredHeight() {
