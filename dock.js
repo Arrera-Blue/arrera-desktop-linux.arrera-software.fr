@@ -581,8 +581,6 @@ export const ShowAppsButton = GObject.registerClass(
         }
 
         _shouldUseDarkIcon() {
-            if (this._dock?._islandMode)
-                return false;
             const rawMode = this._dock?._settings?.get_string('theme-mode') || 'material-expressive';
             if (rawMode === 'white')
                 return true;

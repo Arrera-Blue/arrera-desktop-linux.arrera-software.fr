@@ -577,7 +577,7 @@ export class ArreraTopBar {
             {
                 settings: this._interfaceSettings,
                 id: this._interfaceSettings.connect('changed::accent-color', () => {
-                    if (this._getTheme() === 'material-expressive')
+                    if (this._getTheme() === 'material-expressive' || this._isBarHidden())
                         this._applyTheme();
                 }),
             }
@@ -608,8 +608,15 @@ export class ArreraTopBar {
                 this._settings.connect('changed::keep-activities-button', () => this._updateNativeActivitiesVisibility()),
                 this._settings.connect('changed::show-activities-button', () => this._updateNativeActivitiesVisibility()),
                 this._settings.connect(`changed::${themeKey}`, () => this._applyTheme()),
+                this._settings.connect('changed::theme-mode', () => {
+                    if (this._isBarHidden())
+                        this._applyPopoversTheme();
+                }),
                 this._settings.connect('changed::invisible-elements-color', () => this._applyTheme()),
-                this._settings.connect('changed::hide-top-bar', () => this._updateBarVisibility())
+                this._settings.connect('changed::hide-top-bar', () => {
+                    this._updateBarVisibility();
+                    this._applyTheme();
+                })
             );
         }
 
@@ -727,7 +734,7 @@ export class ArreraTopBar {
     _onWallpaperChanged() {
         this._cachedBrightness = null;
         const theme = this._getTheme();
-        if (theme === 'invisible' || theme === 'material-expressive') {
+        if (theme === 'invisible' || theme === 'material-expressive' || this._isBarHidden()) {
             this._applyTheme();
         }
     }
@@ -855,14 +862,28 @@ export class ArreraTopBar {
         }
     }
 
-    _applyPopoversTheme(currentTheme) {
+    _applyPopoversTheme(currentTheme = null) {
         this._clearPopoversTheme();
 
         const targets = this._getTargetPopovers();
         if (targets.length === 0)
             return;
 
-        if (currentTheme === 'material-expressive') {
+        // Si la Top Bar est masquée, les popovers (Calendrier & Paramètres rapides) suivent le thème du Dock
+        let effectiveTheme = currentTheme ?? this._getTheme();
+        if (this._isBarHidden()) {
+            const dockTheme = this._settings?.get_string('theme-mode') || 'material-expressive';
+            if (dockTheme === 'material-expressive')
+                effectiveTheme = 'material-expressive';
+            else if (dockTheme === 'white')
+                effectiveTheme = 'tinted-light';
+            else if (dockTheme === 'black')
+                effectiveTheme = 'tinted-dark';
+            else
+                effectiveTheme = 'vanilla';
+        }
+
+        if (effectiveTheme === 'material-expressive') {
             const isDark = (this._interfaceSettings?.get_string('color-scheme') === 'prefer-dark');
             const schemeClass = isDark ? 'topbar-scheme-dark' : 'topbar-scheme-light';
             const accentClass = `topbar-accent-${this._getAccentColor()}`;
@@ -872,10 +893,10 @@ export class ArreraTopBar {
                 actor.add_style_class_name(schemeClass);
                 actor.add_style_class_name(accentClass);
             }
-        } else if (currentTheme === 'tinted-dark') {
+        } else if (effectiveTheme === 'tinted-dark') {
             for (const actor of targets)
                 actor.add_style_class_name('arrera-popover-tinted-dark');
-        } else if (currentTheme === 'tinted-light') {
+        } else if (effectiveTheme === 'tinted-light') {
             for (const actor of targets)
                 actor.add_style_class_name('arrera-popover-tinted-light');
         }

@@ -4,7 +4,7 @@
 # ==============================================================================
 
 [general]
-theme-mode=vanilla-gnome
+theme-mode=material-expressive
 logo-color=colored
 launch-custom-app=false
 custom-app-id=
