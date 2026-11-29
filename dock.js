@@ -580,23 +580,50 @@ export const ShowAppsButton = GObject.registerClass(
             this._updateState();
         }
 
-        _createIcon(iconSize) {
+        _shouldUseDarkIcon() {
+            if (this._dock?._islandMode)
+                return false;
+            const rawMode = this._dock?._settings?.get_string('theme-mode') || 'material-expressive';
+            if (rawMode === 'white')
+                return true;
+            if (rawMode === 'material-expressive' || !['vanilla-gnome', 'black', 'white'].includes(rawMode)) {
+                const isDarkScheme = this._dock?._interfaceSettings?.get_string('color-scheme') === 'prefer-dark';
+                return !isDarkScheme;
+            }
+            return false;
+        }
+
+        _resolveIconFile() {
             const extPath = this._dock?._extension?.path;
-            if (extPath) {
-                const candidates = [
+            if (!extPath)
+                return null;
+
+            const useDark = this._shouldUseDarkIcon();
+            const candidates = useDark
+                ? [
+                    `${extPath}/icons/application_gnome-dark.png`,
                     `${extPath}/icons/application_gnome.png`,
-                    `${extPath}/icons/show-apps-symbolic.svg`,
+                ]
+                : [
+                    `${extPath}/icons/application_gnome.png`,
                 ];
-                for (const p of candidates) {
-                    const file = Gio.File.new_for_path(p);
-                    if (file.query_exists(null)) {
-                        return new St.Icon({
-                            gicon: new Gio.FileIcon({ file }),
-                            icon_size: iconSize,
-                            style_class: 'show-apps-icon',
-                        });
-                    }
-                }
+
+            for (const p of candidates) {
+                const file = Gio.File.new_for_path(p);
+                if (file.query_exists(null))
+                    return file;
+            }
+            return null;
+        }
+
+        _createIcon(iconSize) {
+            const file = this._resolveIconFile();
+            if (file) {
+                return new St.Icon({
+                    gicon: new Gio.FileIcon({ file }),
+                    icon_size: iconSize,
+                    style_class: 'show-apps-icon',
+                });
             }
 
             return new St.Icon({
@@ -604,6 +631,19 @@ export const ShowAppsButton = GObject.registerClass(
                 icon_size: iconSize,
                 style_class: 'show-apps-icon',
             });
+        }
+
+        updateIcon() {
+            if (!this._icon)
+                return;
+            const file = this._resolveIconFile();
+            if (file) {
+                this._icon.icon_name = null;
+                this._icon.gicon = new Gio.FileIcon({ file });
+            } else {
+                this._icon.gicon = null;
+                this._icon.icon_name = 'view-app-grid-symbolic';
+            }
         }
 
         setIconSize(size) {
@@ -4414,6 +4454,7 @@ export const ArreraDock = GObject.registerClass(
             }
             this.add_style_class_name(schemeClass);
             this._dockPill?.add_style_class_name(schemeClass);
+            this._showAppsButton?.updateIcon?.();
             this._trayFlyout?.syncTheme();
         }
 
@@ -4461,6 +4502,7 @@ export const ArreraDock = GObject.registerClass(
             this.updatePosition();
             this._applyBarMode();
             this._updateEdgeTrigger();
+            this._showAppsButton?.updateIcon?.();
             this._trayFlyout?.syncTheme();
         }
 
