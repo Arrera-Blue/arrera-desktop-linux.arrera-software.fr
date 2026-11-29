@@ -319,6 +319,10 @@ export const AppLauncher = GObject.registerClass({
         Main.overview.connectObject('showing', () => this.close(), this);
         Main.layoutManager.connectObject('monitors-changed', () => this._updateGeometry(), this);
 
+        // Fermer le lanceur dès que le calendrier ou le centre de contrôle (Quick Settings) s'ouvre
+        this._watchedPanelMenus = new Set();
+        this._connectPanelMenus();
+
         // Listen for Arrera Spot changes
         if (this._extension?.settings?.settings_schema?.has_key('enable-arrera-spot')) {
             this._extension.settings.connectObject('changed::enable-arrera-spot', () => {
@@ -819,12 +823,56 @@ export const AppLauncher = GObject.registerClass({
         }
     }
 
+    _connectPanelMenus() {
+        const menus = [
+            Main.panel?.statusArea?.dateMenu?.menu,
+            Main.panel?.statusArea?.quickSettings?.menu,
+        ].filter(Boolean);
+
+        for (const menu of menus) {
+            if (this._watchedPanelMenus.has(menu))
+                continue;
+            menu.connectObject(
+                'open-state-changed', (_m, open) => {
+                    if (open && this._isOpen)
+                        this.close(true);
+                },
+                'destroy', () => {
+                    this._watchedPanelMenus?.delete(menu);
+                },
+                this
+            );
+            this._watchedPanelMenus.add(menu);
+        }
+    }
+
+    _disconnectPanelMenus() {
+        if (!this._watchedPanelMenus)
+            return;
+        for (const menu of this._watchedPanelMenus) {
+            try {
+                menu.disconnectObject(this);
+            } catch (_e) {
+                // Ignore if already destroyed
+            }
+        }
+        this._watchedPanelMenus.clear();
+    }
+
     open(appId = null) {
+        this._connectPanelMenus();
+
         if (Main.overview.visible)
             Main.overview.hide();
 
         if (this._extension?._arreraSpot?.isOpen)
             this._extension._arreraSpot.close();
+
+        // Fermer le calendrier ou le centre de contrôle s'ils sont ouverts
+        if (Main.panel?.statusArea?.dateMenu?.menu?.isOpen)
+            Main.panel.statusArea.dateMenu.menu.close(false);
+        if (Main.panel?.statusArea?.quickSettings?.menu?.isOpen)
+            Main.panel.statusArea.quickSettings.menu.close(false);
 
         this.syncArreraSpotMode();
 
@@ -879,6 +927,10 @@ export const AppLauncher = GObject.registerClass({
         // Save previous key focus
         this._prevKeyFocus = global.stage.get_key_focus();
 
+        this.remove_all_transitions();
+        this._window.remove_all_transitions();
+        this.reactive = true;
+        this._backdrop.reactive = true;
         this.opacity = 0;
         this.visible = true;
 
@@ -940,6 +992,8 @@ export const AppLauncher = GObject.registerClass({
         }
 
         this._isOpen = false;
+        this.reactive = false;
+        this._backdrop.reactive = false;
 
         // Restore previous keyboard focus
         const isArreraSpotOpening = skipFocusRestore || !!this._extension?._arreraSpot?.isOpen;
@@ -961,9 +1015,11 @@ export const AppLauncher = GObject.registerClass({
             duration: 150,
             mode: Clutter.AnimationMode.EASE_OUT_QUAD,
             onComplete: () => {
-                this.visible = false;
-                this._window.translation_y = 0;
-                this.emit('closed');
+                if (!this._isOpen) {
+                    this.visible = false;
+                    this._window.translation_y = 0;
+                    this.emit('closed');
+                }
             },
         });
 
@@ -1021,6 +1077,7 @@ export const AppLauncher = GObject.registerClass({
         this.remove_all_transitions();
         this._window?.remove_all_transitions();
 
+        this._disconnectPanelMenus();
         Main.overview.disconnectObject(this);
         Main.layoutManager.disconnectObject(this);
         this._extension?.settings?.disconnectObject?.(this);
