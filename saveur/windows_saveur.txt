@@ -29,7 +29,7 @@ show-date-menu=true
 show-quick-settings=true
 clock-position=bottom
 date-format=default
-disable-overview-at-startup=false
+disable-overview-at-startup=true
 
 [app-launcher]
 app-menu-mode=windows
