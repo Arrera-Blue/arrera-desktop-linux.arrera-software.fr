@@ -32,10 +32,8 @@ date-format=default
 disable-overview-at-startup=false
 
 [app-launcher]
+app-menu-mode=windows
 super-key-opens-launcher=true
-replace-gnome-app-menu=true
-compact-mode=true
-menu-position=bottom-left
 
 [arrera-spot]
 enable-arrera-spot=false

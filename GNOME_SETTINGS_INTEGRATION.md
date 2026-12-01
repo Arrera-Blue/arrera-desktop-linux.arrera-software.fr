@@ -119,23 +119,14 @@
 
 ## 📱 4. Lanceur d'Applications (App Menu)
 
+### `app-menu-mode` (chaîne)
+* **Description** : Définit le mode du menu d'applications :
+  * `'normal'` *(défaut)* : Lanceur Arrera large centré à l'écran.
+  * `'windows'` : Menu compact ancré automatiquement au-dessus (dock en bas) ou à côté (dock à gauche/droite) du bouton Applications du dock.
+  * `'gnome'` : Rétablit entièrement le menu et la grille d'applications native de GNOME Shell.
+
 ### `super-key-opens-launcher` (booléen)
-* **Description** : Ouvre le lanceur d'applications Arrera avec la touche Super : `true` *(défaut)*, `false`.
-
-### `replace-gnome-app-menu` (booléen)
-* **Description** : Bascule entre le menu d'applications Arrera et le menu d'applications GNOME par défaut :
-  * `true` *(défaut)* : Remplace complètement la vue et grille native GNOME (Super+A, bouton 9-points du dock et gestes) par le menu Arrera.
-  * `false` : Rétablit entièrement le menu et la grille d'applications native de GNOME Shell (le bouton d'applications du dock et les raccourcis ouvrent la grille native de GNOME).
-
-### `compact-mode` (booléen)
-* **Description** : Affiche le lanceur sous forme de popover vertical compact au-dessus du dock ou au centre : `true`, `false` *(défaut)*.
-
-### `menu-position` (chaîne)
-* **Description** : Position du menu à l'écran :
-  * `'center'` *(défaut)* : Centré.
-  * `'bottom-left'` : En bas à gauche.
-  * `'top-left'` : En haut à gauche.
-  * `'top-right'` : En haut à droite.
+* **Description** : Ouvre le lanceur d'applications Arrera avec la touche Super (en mode `normal` ou `windows`) : `true` *(défaut)*, `false`.
 
 ---
 

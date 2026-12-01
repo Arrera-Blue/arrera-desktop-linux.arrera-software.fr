@@ -225,8 +225,7 @@ export const AppLauncher = GObject.registerClass({
         });
 
         this._extension = extension;
-        this._compactMode = this._extension?.compactMode ?? false;
-        this._menuPosition = this._extension?.menuPosition ?? 'center';
+        this._appMenuMode = this._extension?.appMenuMode ?? 'normal';
         this._isOpen = false;
         this._prevKeyFocus = null;
         this._allApps = [];
@@ -404,14 +403,25 @@ export const AppLauncher = GObject.registerClass({
         return this._isOpen;
     }
 
+    get _compactMode() {
+        return this._appMenuMode === 'windows';
+    }
+
+    get appMenuMode() {
+        return this._appMenuMode;
+    }
+
     get compactMode() {
         return this._compactMode;
     }
 
-    setCompactMode(enabled) {
-        if (this._compactMode === enabled)
+    setAppMenuMode(mode) {
+        const valid = ['normal', 'windows', 'gnome'];
+        const normalized = valid.includes(mode) ? mode : 'normal';
+        if (this._appMenuMode === normalized)
             return;
-        this._compactMode = enabled;
+
+        this._appMenuMode = normalized;
         if (this._compactMode)
             this._window?.add_style_class_name('compact-mode');
         else
@@ -420,17 +430,6 @@ export const AppLauncher = GObject.registerClass({
         this._updateGeometry();
         if (this._isOpen)
             this._refilterApps();
-    }
-
-    get menuPosition() {
-        return this._menuPosition;
-    }
-
-    setMenuPosition(pos) {
-        if (this._menuPosition === pos)
-            return;
-        this._menuPosition = pos || 'center';
-        this._updateGeometry();
     }
 
     get isArreraSpotActive() {
@@ -735,29 +734,48 @@ export const AppLauncher = GObject.registerClass({
         if (availableHeight > 250 && h > availableHeight)
             h = availableHeight;
 
-        const bottomY = monitor.height - h - bottomMargin;
-
-        const pos = this._menuPosition || 'center';
         let posX, posY;
 
-        switch (pos) {
-            case 'bottom-left':
+        if (this._compactMode) {
+            // Mode Windows style : ancré au-dessus ou à côté du bouton Applications du dock
+            const showAppsBtn = dock?._showAppsButton;
+            let btnRelX = null;
+            let btnRelY = null;
+            let btnW = 0;
+            let btnH = 0;
+
+            if (showAppsBtn && showAppsBtn.get_stage()) {
+                const [bx, by] = showAppsBtn.get_transformed_position();
+                const [bw, bh] = showAppsBtn.get_transformed_size();
+                if (bw > 0 && bh > 0) {
+                    btnRelX = bx - monitor.x;
+                    btnRelY = by - monitor.y;
+                    btnW = bw;
+                    btnH = bh;
+                }
+            }
+
+            if (dockPos === 'left') {
                 posX = leftX;
-                posY = bottomY;
-                break;
-            case 'top-left':
-                posX = leftX;
-                posY = topY;
-                break;
-            case 'top-right':
+                posY = (btnRelY !== null)
+                    ? Math.round(btnRelY + (btnH - h) / 2)
+                    : topY;
+            } else if (dockPos === 'right') {
                 posX = rightX;
-                posY = topY;
-                break;
-            case 'center':
-            default:
-                posX = Math.round((monitor.width - w) / 2);
-                posY = Math.round((monitor.height - h) / 2);
-                break;
+                posY = (btnRelY !== null)
+                    ? Math.round(btnRelY + (btnH - h) / 2)
+                    : topY;
+            } else {
+                // Dock en bas : juste au-dessus du bouton Applications
+                posY = monitor.height - h - bottomMargin;
+                posX = (btnRelX !== null)
+                    ? Math.round(btnRelX + (btnW - w) / 2)
+                    : leftX;
+            }
+        } else {
+            // Mode Normal : centré à l'écran
+            posX = Math.round((monitor.width - w) / 2);
+            posY = Math.round((monitor.height - h) / 2);
         }
 
         // Sécurité : maintien strict dans les bornes du moniteur
@@ -847,15 +865,14 @@ export const AppLauncher = GObject.registerClass({
 
         this.syncArreraSpotMode();
 
-        const compact = this._extension?.compactMode ?? false;
-        if (this._compactMode !== compact) {
-            this._compactMode = compact;
+        const mode = this._extension?.appMenuMode ?? 'normal';
+        if (this._appMenuMode !== mode) {
+            this._appMenuMode = mode;
             if (this._compactMode)
                 this._window.add_style_class_name('compact-mode');
             else
                 this._window.remove_style_class_name('compact-mode');
         }
-        this._menuPosition = this._extension?.menuPosition ?? 'center';
 
         // Afficher le dock si autohide pour calculer la géométrie exacte
         const dock = this._findDockActor();
@@ -905,32 +922,32 @@ export const AppLauncher = GObject.registerClass({
         this.opacity = 0;
         this.visible = true;
 
-        const pos = this._menuPosition || 'center';
+        const dockPos = dock?._position || 'bottom';
         let pivotX = 0.5;
         let pivotY = 0.5;
+        let transX = 0;
         let transY = 0;
 
-        if (pos === 'bottom-left') {
-            pivotX = 0.0;
-            pivotY = 1.0;
-            transY = 12;
-        } else if (pos === 'top-left') {
-            pivotX = 0.0;
-            pivotY = 0.0;
-            transY = -12;
-        } else if (pos === 'top-right') {
-            pivotX = 1.0;
-            pivotY = 0.0;
-            transY = -12;
-        } else {
-            pivotX = 0.5;
-            pivotY = 0.5;
-            transY = 0;
+        if (this._compactMode) {
+            if (dockPos === 'left') {
+                pivotX = 0.0;
+                pivotY = 0.5;
+                transX = -12;
+            } else if (dockPos === 'right') {
+                pivotX = 1.0;
+                pivotY = 0.5;
+                transX = 12;
+            } else {
+                pivotX = 0.5;
+                pivotY = 1.0;
+                transY = 12;
+            }
         }
 
         this._window.set_pivot_point(pivotX, pivotY);
         this._window.scale_x = 0.95;
         this._window.scale_y = 0.95;
+        this._window.translation_x = transX;
         this._window.translation_y = transY;
 
         this.ease({
@@ -942,9 +959,10 @@ export const AppLauncher = GObject.registerClass({
         this._window.ease({
             scale_x: 1.0,
             scale_y: 1.0,
+            translation_x: 0,
             translation_y: 0,
             duration: 200,
-            mode: (pos === 'center' && !this._compactMode)
+            mode: !this._compactMode
                 ? Clutter.AnimationMode.EASE_OUT_BACK
                 : Clutter.AnimationMode.EASE_OUT_QUAD,
         });

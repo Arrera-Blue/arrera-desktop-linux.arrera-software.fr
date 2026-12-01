@@ -126,10 +126,8 @@ date-format=$(get_val date-format)
 disable-overview-at-startup=$(get_val disable-overview-at-startup)
 
 [app-launcher]
+app-menu-mode=$(get_val app-menu-mode)
 super-key-opens-launcher=$(get_val super-key-opens-launcher)
-replace-gnome-app-menu=$(get_val replace-gnome-app-menu)
-compact-mode=$(get_val compact-mode)
-menu-position=$(get_val menu-position)
 
 [arrera-spot]
 enable-arrera-spot=$(get_val enable-arrera-spot)
@@ -165,6 +163,16 @@ import_from_file() {
         if [ "$key" = "theme-mode" ] && { [ "$val" = "expressive" ] || [ "$val" = "black-outline" ]; }; then
             val="material-expressive"
         fi
+        # Migration automatique des anciennes clés app-menu vers app-menu-mode
+        if [ "$key" = "replace-gnome-app-menu" ] && [ "$val" = "false" ]; then
+            set_val app-menu-mode "gnome" 2>/dev/null && count=$((count + 1))
+            continue
+        elif [ "$key" = "compact-mode" ] && [ "$val" = "true" ]; then
+            set_val app-menu-mode "windows" 2>/dev/null && count=$((count + 1))
+            continue
+        elif [ "$key" = "replace-gnome-app-menu" ] || [ "$key" = "compact-mode" ] || [ "$key" = "menu-position" ]; then
+            continue
+        fi
 
         # Appliquer la clé
         if set_val "$key" "$val" 2>/dev/null; then
@@ -192,8 +200,7 @@ apply_preset_1() {
     set_val show-quick-settings false
     set_val show-date-menu false
     set_val show-activities-button false
-    set_val compact-mode false
-    set_val menu-position "center"
+    set_val app-menu-mode "normal"
     set_val enable-forge true
     set_val enable-desktop-icons false
     echo -e "${GREEN}✅ Design 1 appliqué !${NC}"
@@ -213,8 +220,7 @@ apply_preset_2() {
     set_val show-activities-button true
     set_val clock-position "between-logo-and-apps"
     set_val date-format "uppercase-date"
-    set_val compact-mode true
-    set_val menu-position "bottom-left"
+    set_val app-menu-mode "windows"
     set_val enable-forge false
     set_val enable-desktop-icons true
     echo -e "${GREEN}✅ Design 2 appliqué !${NC}"
@@ -235,8 +241,7 @@ apply_preset_3() {
     set_val show-date-menu true
     set_val show-activities-button false
     set_val clock-position "top"
-    set_val compact-mode false
-    set_val menu-position "top-right"
+    set_val app-menu-mode "normal"
     set_val enable-forge true
     set_val enable-desktop-icons false
     echo -e "${GREEN}✅ Design 3 appliqué !${NC}"
@@ -287,10 +292,8 @@ list_all_settings() {
     printf "  %-32s : %s\n" "disable-overview-at-startup" "$(get_val disable-overview-at-startup)"
     echo ""
     echo -e "${CYAN}--- 📱 4. Lanceur d'Applications (App Menu) ---${NC}"
+    printf "  %-32s : %s\n" "app-menu-mode" "$(get_val app-menu-mode)"
     printf "  %-32s : %s\n" "super-key-opens-launcher" "$(get_val super-key-opens-launcher)"
-    printf "  %-32s : %s\n" "replace-gnome-app-menu" "$(get_val replace-gnome-app-menu)"
-    printf "  %-32s : %s\n" "compact-mode" "$(get_val compact-mode)"
-    printf "  %-32s : %s\n" "menu-position" "$(get_val menu-position)"
     echo ""
     echo -e "${CYAN}--- 🔍 5. Arrera Spot (Barre Spotlight) ---${NC}"
     printf "  %-32s : %s\n" "enable-arrera-spot" "$(get_val enable-arrera-spot)"
@@ -806,50 +809,31 @@ menu_applauncher() {
         echo -e "${BLUE}==================================================================${NC}"
         echo -e "${BOLD}       4. Lanceur d'Applications (App Menu)                      ${NC}"
         echo -e "${BLUE}==================================================================${NC}"
-        local rep="$(get_val replace-gnome-app-menu)"
-        local status_desc="Arrera App Menu actif"
-        [ "$rep" = "false" ] && status_desc="Menu d'applications GNOME par défaut actif"
+        local mode="$(get_val app-menu-mode)"
+        local status_desc="Lanceur Arrera large centré"
+        [ "$mode" = "windows" ] && status_desc="Style Windows compact (ancré au bouton Applications)"
+        [ "$mode" = "gnome" ] && status_desc="Menu d'applications GNOME natif"
 
-        echo -e " 1) replace-gnome-app-menu   : [${rep}] (${GREEN}${status_desc}${RESET})"
-        echo -e "    ${YELLOW}Basculer entre le menu d'applications Arrera et le menu GNOME par défaut${NC}"
+        echo -e " 1) app-menu-mode            : [${GREEN}${mode}${RESET}] (${status_desc})"
+        echo -e "    ${YELLOW}Mode du menu d'applications (normal, windows, gnome)${NC}"
         echo -e " 2) super-key-opens-launcher : [$(get_val super-key-opens-launcher)]"
-        echo -e "    ${YELLOW}Ouvrir le menu d'apps avec la touche Super (au lieu de l'Overview)${NC}"
-        echo -e " 3) compact-mode             : [$(get_val compact-mode)]"
-        echo -e "    ${YELLOW}Mode popover compact au-dessus du dock ou au centre${NC}"
-        echo -e " 4) menu-position            : [$(get_val menu-position)]"
-        echo -e "    ${YELLOW}Position du menu (center, bottom-left, top-left, top-right)${NC}"
-        echo ""
-        echo -e " 5) 🔄 Rétablir le menu d'applications GNOME par défaut"
-        echo -e " 6) 🚀 Activer le menu d'applications Arrera"
+        echo -e "    ${YELLOW}Ouvrir le menu d'apps avec la touche Super (en mode normal/windows)${NC}"
         echo ""
         echo -e " 0) Retour au menu principal"
         echo ""
         read -rp "Votre choix : " c
         case "$c" in
-            1) [ "$(get_val replace-gnome-app-menu)" = "true" ] && set_val replace-gnome-app-menu false || set_val replace-gnome-app-menu true ;;
-            2) [ "$(get_val super-key-opens-launcher)" = "true" ] && set_val super-key-opens-launcher false || set_val super-key-opens-launcher true ;;
-            3) [ "$(get_val compact-mode)" = "true" ] && set_val compact-mode false || set_val compact-mode true ;;
-            4)
-                echo -e "Choix : 1=center, 2=bottom-left, 3=top-left, 4=top-right"
-                read -rp "Position : " v
+            1)
+                echo -e "Choix : 1=normal, 2=windows (compact près du bouton Apps), 3=gnome (natif)"
+                read -rp "Mode : " v
                 case "$v" in
-                    1) set_val menu-position "center" ;;
-                    2) set_val menu-position "bottom-left" ;;
-                    3) set_val menu-position "top-left" ;;
-                    4) set_val menu-position "top-right" ;;
+                    1) set_val app-menu-mode "normal" ;;
+                    2) set_val app-menu-mode "windows" ;;
+                    3) set_val app-menu-mode "gnome" ;;
                 esac
                 ;;
-            5)
-                set_val replace-gnome-app-menu false
-                set_val super-key-opens-launcher false
-                echo -e "${GREEN}✅ Menu d'applications GNOME par défaut rétabli !${NC}"
-                read -rp "Appuyez sur Entrée pour continuer..."
-                ;;
-            6)
-                set_val replace-gnome-app-menu true
-                set_val super-key-opens-launcher true
-                echo -e "${GREEN}✅ Menu d'applications Arrera activé !${NC}"
-                read -rp "Appuyez sur Entrée pour continuer..."
+            2)
+                [ "$(get_val super-key-opens-launcher)" = "true" ] && set_val super-key-opens-launcher false || set_val super-key-opens-launcher true
                 ;;
             0) break ;;
         esac
@@ -989,15 +973,16 @@ case "$1" in
         ;;
     appmenu)
         if [ "$2" = "gnome" ] || [ "$2" = "default" ]; then
-            set_val replace-gnome-app-menu false
-            set_val super-key-opens-launcher false
+            set_val app-menu-mode "gnome"
             echo -e "${GREEN}✅ Menu d'applications GNOME par défaut rétabli !${NC}"
-        elif [ "$2" = "arrera" ]; then
-            set_val replace-gnome-app-menu true
-            set_val super-key-opens-launcher true
-            echo -e "${GREEN}✅ Menu d'applications Arrera activé !${NC}"
+        elif [ "$2" = "windows" ]; then
+            set_val app-menu-mode "windows"
+            echo -e "${GREEN}✅ Menu d'applications style Windows activé !${NC}"
+        elif [ "$2" = "normal" ] || [ "$2" = "arrera" ]; then
+            set_val app-menu-mode "normal"
+            echo -e "${GREEN}✅ Menu d'applications Arrera (normal) activé !${NC}"
         else
-            echo -e "${RED}Usage: $0 appmenu [gnome|arrera]${NC}"
+            echo -e "${RED}Usage: $0 appmenu [normal|windows|gnome]${NC}"
         fi
         ;;
     preset)

@@ -40,11 +40,9 @@ export default class ArreraDesktopExtension extends Extension {
         // Désactiver l'overview au démarrage si demandé
         this._setupStartupOverview();
 
-        // 3. Initialiser le Lanceur d'applications flottant / compact
+        // 3. Initialiser le Lanceur d'applications (normal, windows, gnome)
         this._superKeyOpensLauncher = this._settings?.get_boolean('super-key-opens-launcher') ?? true;
-        this._replaceGnomeAppMenu = this._settings?.get_boolean('replace-gnome-app-menu') ?? true;
-        this._compactMode = this._settings?.get_boolean('compact-mode') ?? false;
-        this._menuPosition = this._settings?.get_string('menu-position') || 'center';
+        this._appMenuMode = this._settings?.get_string('app-menu-mode') || 'normal';
 
         this._appLauncher = new AppLauncher(this);
         globalThis.arreraAppMenu = this._appLauncher;
@@ -148,27 +146,27 @@ export default class ArreraDesktopExtension extends Extension {
                 'changed::super-key-opens-launcher', () => {
                     this._superKeyOpensLauncher = this._settings.get_boolean('super-key-opens-launcher');
                 },
-                'changed::replace-gnome-app-menu', () => {
-                    const replace = this._settings.get_boolean('replace-gnome-app-menu');
-                    if (replace !== this._replaceGnomeAppMenu) {
-                        this._replaceGnomeAppMenu = replace;
-                        if (this._replaceGnomeAppMenu) {
+                'changed::app-menu-mode', () => {
+                    const newMode = this._settings.get_string('app-menu-mode') || 'normal';
+                    if (newMode === this._appMenuMode)
+                        return;
+
+                    const wasReplaced = this._replaceGnomeAppMenu;
+                    this._appMenuMode = newMode;
+                    const isReplaced = this._replaceGnomeAppMenu;
+
+                    if (isReplaced !== wasReplaced) {
+                        if (isReplaced) {
                             this._enableGnomeAppMenuReplacement();
                         } else {
                             this._disableGnomeAppMenuReplacement();
                             if (this.isAppLauncherOpen)
                                 this.closeAppLauncher();
                         }
-                        this._dock?._showAppsButton?._updateState?.();
                     }
-                },
-                'changed::compact-mode', () => {
-                    this._compactMode = this._settings.get_boolean('compact-mode');
-                    this._appLauncher?.setCompactMode?.(this._compactMode);
-                },
-                'changed::menu-position', () => {
-                    this._menuPosition = this._settings.get_string('menu-position') || 'center';
-                    this._appLauncher?.setMenuPosition?.(this._menuPosition);
+
+                    this._appLauncher?.setAppMenuMode?.(this._appMenuMode);
+                    this._dock?._showAppsButton?._updateState?.();
                 },
                 'changed::theme-mode', () => {
                     this._appLauncher?.syncThemeMode?.();
@@ -268,8 +266,12 @@ export default class ArreraDesktopExtension extends Extension {
         );
     }
 
-    get menuPosition() {
-        return this._menuPosition || 'center';
+    get appMenuMode() {
+        return this._appMenuMode || 'normal';
+    }
+
+    get _replaceGnomeAppMenu() {
+        return this.appMenuMode !== 'gnome';
     }
 
     get settings() {
@@ -289,7 +291,7 @@ export default class ArreraDesktopExtension extends Extension {
     }
 
     get compactMode() {
-        return this._compactMode;
+        return this.appMenuMode === 'windows';
     }
 
     get isAppLauncherOpen() {

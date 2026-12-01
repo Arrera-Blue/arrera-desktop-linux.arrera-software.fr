@@ -557,7 +557,7 @@ export const ShowAppsButton = GObject.registerClass(
 
             if (this._dock?._settings) {
                 this._dock._settings.connectObject(
-                    'changed::replace-gnome-app-menu', () => this._updateState(),
+                    'changed::app-menu-mode', () => this._updateState(),
                     this
                 );
             }
@@ -672,8 +672,8 @@ export const ShowAppsButton = GObject.registerClass(
         _onClicked() {
             this._hideTooltip();
 
-            const replaceGnome = this._dock?._settings?.get_boolean('replace-gnome-app-menu') ?? true;
-            if (replaceGnome) {
+            const useArreraMenu = (this._dock?._settings?.get_string('app-menu-mode') || 'normal') !== 'gnome';
+            if (useArreraMenu) {
                 // Si l'extension Arrera App Menu est active, l'ouvrir / fermer
                 const appLauncher = this._dock?._extension?.appLauncher;
                 if (appLauncher && typeof appLauncher.toggle === 'function') {
@@ -704,8 +704,8 @@ export const ShowAppsButton = GObject.registerClass(
         }
 
         _updateState() {
-            const replaceGnome = this._dock?._settings?.get_boolean('replace-gnome-app-menu') ?? true;
-            if (replaceGnome) {
+            const useArreraMenu = (this._dock?._settings?.get_string('app-menu-mode') || 'normal') !== 'gnome';
+            if (useArreraMenu) {
                 const appLauncher = this._dock?._extension?.appLauncher || globalThis.arreraAppMenu;
                 if (appLauncher?.isOpen) {
                     this.add_style_pseudo_class('checked');

@@ -203,34 +203,21 @@
     <!--  Paramètres Arrera App Menu                -->
     <!-- ========================================== -->
 
+    <key name="app-menu-mode" type="s">
+      <choices>
+        <choice value="normal"/>
+        <choice value="windows"/>
+        <choice value="gnome"/>
+      </choices>
+      <default>'normal'</default>
+      <summary>Mode du menu d'applications</summary>
+      <description>Définit le style du menu d'applications : normal (lanceur Arrera large centré), windows (menu compact ancré au-dessus ou à côté du bouton Applications du dock) ou gnome (grille d'applications native de GNOME Shell).</description>
+    </key>
+
     <key name="super-key-opens-launcher" type="b">
       <default>true</default>
       <summary>Ouvrir le menu d'applications avec la touche Super</summary>
-      <description>Si activé, la touche Super ouvre le menu d'applications Arrera. Si désactivé, elle rétablit le comportement d'origine de GNOME (aperçu des activités).</description>
-    </key>
-
-    <key name="replace-gnome-app-menu" type="b">
-      <default>true</default>
-      <summary>Remplacer totalement le menu d'applications GNOME</summary>
-      <description>Remplace complètement la vue et grille d'applications native de GNOME (Super+A, bouton 9 points du Dash, raccourcis et gestes) par le menu d'applications Arrera.</description>
-    </key>
-
-    <key name="compact-mode" type="b">
-      <default>false</default>
-      <summary>Mode compact au-dessus du dock</summary>
-      <description>Si activé, affiche le menu sous forme de popover vertical compact au-dessus du dock Arrera (selon l'alignement des icônes) ou au centre de l'écran.</description>
-    </key>
-
-    <key name="menu-position" type="s">
-      <choices>
-        <choice value="center"/>
-        <choice value="bottom-left"/>
-        <choice value="top-left"/>
-        <choice value="top-right"/>
-      </choices>
-      <default>'center'</default>
-      <summary>Emplacement du menu d'applications</summary>
-      <description>Définit la position du menu à l'écran : 'center' (au centre), 'bottom-left' (en bas à gauche), 'top-left' (en haut à gauche) ou 'top-right' (en haut à droite).</description>
+      <description>Si activé, la touche Super ouvre le menu d'applications Arrera (en mode normal ou windows). Si désactivé, elle rétablit l'aperçu des activités GNOME.</description>
     </key>
 
     <!-- ========================================== -->
