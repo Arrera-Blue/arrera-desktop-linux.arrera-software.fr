@@ -5616,30 +5616,31 @@
     color: #0a1a38;
 }
 
-/* Typographie & icônes en mode Clair Material 3 Expressive (hors Island Mode) */
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-clock-tile,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-quick-settings-tile,
-.theme-material-expressive.scheme-light:not(.island-mode) .show-apps-button,
-.theme-material-expressive.scheme-light:not(.island-mode) .activities-button,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-system-item,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-system-item .panel-button,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-system-item StLabel,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-system-item StIcon,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-system-item .system-status-icon,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-system-item .clock,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-clock-tile-content StLabel,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-clock-text,
-.theme-material-expressive.scheme-light:not(.island-mode) .clock-tile-hour,
-.theme-material-expressive.scheme-light:not(.island-mode) .clock-tile-minute,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-date-menu-item .clock-display .clock,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-quick-settings-tile .dock-quick-settings-icon,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-tray-arrow-button,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-tray-arrow-button StIcon,
-.theme-material-expressive.scheme-light:not(.island-mode) .dock-tray-arrow-button .tray-arrow-icon,
-.theme-material-expressive.scheme-light:not(.island-mode) .power-status StLabel,
-.theme-material-expressive.scheme-light:not(.island-mode) .show-apps-button .show-apps-icon,
-.theme-material-expressive.scheme-light:not(.island-mode) .activities-button .activities-icon {
-    color: #0a1a38;
+/* Typographie & icônes en mode Clair Material 3 Expressive */
+.theme-material-expressive.scheme-light .dock-clock-tile,
+.theme-material-expressive.scheme-light .dock-quick-settings-tile,
+.theme-material-expressive.scheme-light .show-apps-button,
+.theme-material-expressive.scheme-light .activities-button,
+.theme-material-expressive.scheme-light .dock-system-item,
+.theme-material-expressive.scheme-light .dock-system-item .panel-button,
+.theme-material-expressive.scheme-light .dock-system-item StLabel,
+.theme-material-expressive.scheme-light .dock-system-item StIcon,
+.theme-material-expressive.scheme-light .dock-system-item .system-status-icon,
+.theme-material-expressive.scheme-light .dock-system-item .clock,
+.theme-material-expressive.scheme-light .dock-clock-tile-content StLabel,
+.theme-material-expressive.scheme-light .dock-clock-text,
+.theme-material-expressive.scheme-light .clock-tile-hour,
+.theme-material-expressive.scheme-light .clock-tile-minute,
+.theme-material-expressive.scheme-light .dock-date-menu-item .clock-display .clock,
+.theme-material-expressive.scheme-light .dock-system-item.dock-date-menu-item .clock-display .clock,
+.theme-material-expressive.scheme-light .dock-quick-settings-tile .dock-quick-settings-icon,
+.theme-material-expressive.scheme-light .dock-tray-arrow-button,
+.theme-material-expressive.scheme-light .dock-tray-arrow-button StIcon,
+.theme-material-expressive.scheme-light .dock-tray-arrow-button .tray-arrow-icon,
+.theme-material-expressive.scheme-light .power-status StLabel,
+.theme-material-expressive.scheme-light .show-apps-button .show-apps-icon,
+.theme-material-expressive.scheme-light .activities-button .activities-icon {
+    color: #0a1a38 !important;
 }
 
 /* Mode barre : ombre directionnelle adaptée au mode clair */

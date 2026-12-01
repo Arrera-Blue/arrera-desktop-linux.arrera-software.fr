@@ -136,6 +136,8 @@ enable-arrera-spot=$(get_val enable-arrera-spot)
 
 [gestures]
 enable-shake-to-screenshot=$(get_val enable-shake-to-screenshot)
+enable-forge=$(get_val enable-forge)
+enable-desktop-icons=$(get_val enable-desktop-icons)
 EOF
 
     echo -e "${GREEN}✅ Saveur exportée avec succès dans : ${BOLD}${outfile}${RESET}"
@@ -192,6 +194,8 @@ apply_preset_1() {
     set_val show-activities-button false
     set_val compact-mode false
     set_val menu-position "center"
+    set_val enable-forge true
+    set_val enable-desktop-icons false
     echo -e "${GREEN}✅ Design 1 appliqué !${NC}"
 }
 
@@ -211,6 +215,8 @@ apply_preset_2() {
     set_val date-format "uppercase-date"
     set_val compact-mode true
     set_val menu-position "bottom-left"
+    set_val enable-forge false
+    set_val enable-desktop-icons true
     echo -e "${GREEN}✅ Design 2 appliqué !${NC}"
 }
 
@@ -231,6 +237,8 @@ apply_preset_3() {
     set_val clock-position "top"
     set_val compact-mode false
     set_val menu-position "top-right"
+    set_val enable-forge true
+    set_val enable-desktop-icons false
     echo -e "${GREEN}✅ Design 3 appliqué !${NC}"
 }
 
@@ -288,8 +296,10 @@ list_all_settings() {
     printf "  %-32s : %s\n" "enable-arrera-spot" "$(get_val enable-arrera-spot)"
     printf "  %-32s : %s\n" "spotlight-shortcut" "$(get_val spotlight-shortcut)"
     echo ""
-    echo -e "${CYAN}--- ⚡ 6. Gestes & Utilitaires Rapides ---${NC}"
+    echo -e "${CYAN}--- ⚡ 6. Gestes & Extensions ---${NC}"
     printf "  %-32s : %s\n" "enable-shake-to-screenshot" "$(get_val enable-shake-to-screenshot)"
+    printf "  %-32s : %s\n" "enable-forge" "$(get_val enable-forge)"
+    printf "  %-32s : %s\n" "enable-desktop-icons" "$(get_val enable-desktop-icons)"
     echo ""
 }
 
@@ -610,6 +620,10 @@ menu_general() {
         echo -e "    ${YELLOW}Action au clic sur le logo Arrera (Vue Activités, App Menu, Spot, Application...)${NC}"
         echo -e " 4) enable-shake-to-screenshot : [$(get_val enable-shake-to-screenshot)]"
         echo -e "    ${YELLOW}Capture d'écran en secouant le curseur de la souris (true/false)${NC}"
+        echo -e " 5) enable-forge               : [$(get_val enable-forge)]"
+        echo -e "    ${YELLOW}Activer l'extension Forge (tiling de fenêtres) (true/false)${NC}"
+        echo -e " 6) enable-desktop-icons       : [$(get_val enable-desktop-icons)]"
+        echo -e "    ${YELLOW}Activer l'extension Desktop Icone (icônes sur le bureau) (true/false)${NC}"
         echo ""
         echo -e " 0) Retour au menu principal"
         echo ""
@@ -639,6 +653,12 @@ menu_general() {
                 ;;
             4)
                 [ "$(get_val enable-shake-to-screenshot)" = "true" ] && set_val enable-shake-to-screenshot false || set_val enable-shake-to-screenshot true
+                ;;
+            5)
+                [ "$(get_val enable-forge)" = "true" ] && set_val enable-forge false || set_val enable-forge true
+                ;;
+            6)
+                [ "$(get_val enable-desktop-icons)" = "true" ] && set_val enable-desktop-icons false || set_val enable-desktop-icons true
                 ;;
             0) break ;;
         esac

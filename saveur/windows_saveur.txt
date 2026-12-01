@@ -1,5 +1,5 @@
 # ==============================================================================
-# Saveur Arrera Desktop (Exporté le 2026-11-11 18:02:54)
+# Saveur Arrera Desktop (Exporté le 2026-11-29 16:49:32)
 # Schéma : org.gnome.shell.extensions.arrera-desktop
 # ==============================================================================
 
@@ -21,7 +21,7 @@ autohide=false
 extend-on-maximize=false
 always-bar-mode=true
 bar-icons-alignment=left
-icon-size=medium
+icon-size=small
 island-mode=false
 vertical-alignment=center
 show-activities-button=false
@@ -42,3 +42,5 @@ enable-arrera-spot=false
 
 [gestures]
 enable-shake-to-screenshot=false
+enable-forge=false
+enable-desktop-icons=true

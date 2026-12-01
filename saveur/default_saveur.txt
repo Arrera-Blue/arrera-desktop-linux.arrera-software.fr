@@ -42,3 +42,5 @@ enable-arrera-spot=true
 
 [gestures]
 enable-shake-to-screenshot=false
+enable-forge=true
+enable-desktop-icons=false

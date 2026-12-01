@@ -259,5 +259,17 @@
       <description>Si activé, secouer rapidement le curseur de la souris (mouvements de va-et-vient vifs) déclenche l'outil interactif de capture d'écran de GNOME.</description>
     </key>
 
+    <key name="enable-forge" type="b">
+      <default>true</default>
+      <summary>Activer l'extension Forge (tiling de fenêtres)</summary>
+      <description>Active ou désactive automatiquement l'extension externe Forge (forge@jmmaranan.com) si elle est installée sur le système.</description>
+    </key>
+
+    <key name="enable-desktop-icons" type="b">
+      <default>false</default>
+      <summary>Activer l'extension Desktop Icone (icônes sur le bureau)</summary>
+      <description>Active ou désactive automatiquement l'extension externe Desktop Icone (desktop-icone@linux.arrera-software.fr) si elle est installée sur le système.</description>
+    </key>
+
   </schema>
 </schemalist>

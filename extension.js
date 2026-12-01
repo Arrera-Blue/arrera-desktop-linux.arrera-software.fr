@@ -57,6 +57,9 @@ export default class ArreraDesktopExtension extends Extension {
         // 5. Initialiser le détecteur de secouement de souris (capture d'écran)
         this._mouseShakeDetector = new MouseShakeDetector(this);
 
+        // 6. Synchroniser les extensions compagnon (GPaste et Forge)
+        this._syncExternalExtensions();
+
         // Synchroniser l'état du lanceur avec les boutons d'applications
         this._appLauncher.connectObject(
             'opened', () => {
@@ -187,9 +190,63 @@ export default class ArreraDesktopExtension extends Extension {
                     if (this._enableArreraSpot)
                         this._rebindSpotlightShortcut();
                 },
+                'changed::enable-forge', () => {
+                    this._syncForgeExtension();
+                },
+                'changed::enable-desktop-icons', () => {
+                    this._syncDesktopIconsExtension();
+                },
                 this
             );
         }
+    }
+
+    _isExternalExtensionInstalled(uuid) {
+        const paths = [
+            `${GLib.get_user_data_dir()}/gnome-shell/extensions/${uuid}`,
+            `/usr/share/gnome-shell/extensions/${uuid}`,
+            `/usr/local/share/gnome-shell/extensions/${uuid}`,
+        ];
+        return paths.some(p => Gio.File.new_for_path(p).query_exists(null));
+    }
+
+    _setExternalExtensionEnabled(uuid, enabled) {
+        try {
+            const shellSettings = new Gio.Settings({ schema_id: 'org.gnome.shell' });
+            if (!shellSettings.settings_schema?.has_key('enabled-extensions'))
+                return;
+
+            const current = shellSettings.get_strv('enabled-extensions');
+            const isEnabled = current.includes(uuid);
+
+            if (enabled && !isEnabled) {
+                if (!this._isExternalExtensionInstalled(uuid))
+                    return;
+                shellSettings.set_strv('enabled-extensions', [...current, uuid]);
+            } else if (!enabled && isEnabled) {
+                shellSettings.set_strv('enabled-extensions', current.filter(id => id !== uuid));
+            }
+        } catch (e) {
+            console.warn(`[ArreraDesktop] Impossible de synchroniser l'extension ${uuid}: ${e}`);
+        }
+    }
+
+    _syncForgeExtension() {
+        const enabled = this._settings?.get_boolean('enable-forge') ?? true;
+        this._setExternalExtensionEnabled('forge@jmmaranan.com', enabled);
+    }
+
+    _syncDesktopIconsExtension() {
+        const enabled = this._settings?.get_boolean('enable-desktop-icons') ?? false;
+        this._setExternalExtensionEnabled('desktop-icone@linux.arrera-software.fr', enabled);
+    }
+
+    _syncExternalExtensions() {
+        // GPaste toujours actif dans les 3 saveurs s'il est installé
+        this._setExternalExtensionEnabled('GPaste@gnome-shell-extensions.gnome.org', true);
+        // Forge et Desktop Icone contrôlés par GSettings
+        this._syncForgeExtension();
+        this._syncDesktopIconsExtension();
     }
 
     _setupStartupOverview() {

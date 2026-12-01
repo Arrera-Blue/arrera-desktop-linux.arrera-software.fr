@@ -16,6 +16,9 @@ Requires:       gnome-shell >= 50
 Requires:       glib2
 Requires:       gpaste
 Requires:       gnome-shell-extension-gpaste
+Requires:       gnome-shell-extension-desktop-icone
+Requires:       gnome-shell-extension-forge
+Requires:       gnome-autoar
 
 %description
 Arrera Desktop est une extension unifiée pour GNOME Shell regroupant le dock
