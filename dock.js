@@ -2637,10 +2637,6 @@ export const ArreraDock = GObject.registerClass(
                     this._scheduleBarModeUpdate();
                 },
                 'window-created', (_d, win) => this._onWindowCreated(win),
-                'restacked', () => {
-                    this._extension?.ensureDockZOrder?.();
-                    this._scheduleBarModeUpdate();
-                },
                 this
             );
 

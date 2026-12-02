@@ -637,16 +637,6 @@ export class ArreraTopBar {
             });
         }
 
-        // Maintien du panelBox ancré sous les fenêtres en mode barre masquée
-        try {
-            global.display.connectObject(
-                'restacked', () => this.ensurePanelZOrder(),
-                this
-            );
-        } catch (e) {
-            console.warn(`[ArreraTopBar] Erreur connexion signal restacked: ${e}`);
-        }
-
         // Écoute de l'Overview pour garantir que le panneau reste masqué lors de l'ouverture/fermeture
         try {
             Main.overview.connectObject(
@@ -733,6 +723,12 @@ export class ArreraTopBar {
 
     _onWallpaperChanged() {
         this._cachedBrightness = null;
+        this._cachedBrightnessUri = null;
+        this._pendingBrightnessUri = null;
+        if (this._brightnessCancellable) {
+            this._brightnessCancellable.cancel();
+            this._brightnessCancellable = null;
+        }
         const theme = this._getTheme();
         if (theme === 'invisible' || theme === 'material-expressive' || this._isBarHidden()) {
             this._applyTheme();
@@ -740,14 +736,13 @@ export class ArreraTopBar {
     }
 
     _detectWallpaperBrightness() {
-        if (this._cachedBrightness)
-            return this._cachedBrightness;
-
         try {
             if (!this._bgSettings)
                 return 'white';
 
             const isDark = (this._interfaceSettings?.get_string('color-scheme') === 'prefer-dark');
+            const fallback = isDark ? 'white' : 'black';
+
             let uri = isDark
                 ? this._bgSettings.get_string('picture-uri-dark')
                 : this._bgSettings.get_string('picture-uri');
@@ -755,55 +750,114 @@ export class ArreraTopBar {
             if (!uri || uri.trim() === '')
                 uri = this._bgSettings.get_string('picture-uri');
 
+            if (this._cachedBrightness && this._cachedBrightnessUri === uri)
+                return this._cachedBrightness;
+
             if (!uri || !uri.startsWith('file://'))
-                return isDark ? 'white' : 'black';
+                return fallback;
 
             const file = Gio.File.new_for_uri(uri);
             const path = file.get_path();
-            if (!path || !file.query_exists(null))
-                return isDark ? 'white' : 'black';
+            if (!path)
+                return fallback;
 
             // Sécurité : si c'est un diaporama XML dynamique GNOME, éviter le crash pixbuf
             if (path.endsWith('.xml')) {
-                this._cachedBrightness = isDark ? 'white' : 'black';
-                return this._cachedBrightness;
+                this._cachedBrightness = fallback;
+                this._cachedBrightnessUri = uri;
+                return fallback;
             }
 
-            // Charge uniquement une vignette ultra-légère (64x16) pour analyser la barre supérieure
-            const pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, 64, 16, false);
-            if (!pixbuf)
-                return isDark ? 'white' : 'black';
+            // Lancer l'analyse asynchrone (non-bloquante sur le thread compositeur)
+            if (this._pendingBrightnessUri !== uri)
+                this._detectWallpaperBrightnessAsync(file, uri, fallback);
 
-            const pixels = pixbuf.get_pixels();
-            const nChannels = pixbuf.get_n_channels();
-            const rowstride = pixbuf.get_rowstride();
-            const width = pixbuf.get_width();
-            const height = pixbuf.get_height();
-
-            let totalLuminance = 0;
-            let count = 0;
-
-            for (let y = 0; y < height; y++) {
-                for (let x = 0; x < width; x++) {
-                    const offset = y * rowstride + x * nChannels;
-                    const r = pixels[offset];
-                    const g = pixels[offset + 1];
-                    const b = pixels[offset + 2];
-                    totalLuminance += 0.2126 * r + 0.7152 * g + 0.0722 * b;
-                    count++;
-                }
-            }
-
-            if (count === 0)
-                return isDark ? 'white' : 'black';
-
-            const avgLuminance = totalLuminance / count;
-            this._cachedBrightness = avgLuminance >= 130 ? 'black' : 'white';
-            return this._cachedBrightness;
+            return this._cachedBrightness || fallback;
         } catch (e) {
             console.warn(`[ArreraTopBar] Erreur lors de la détection de luminosité du fond d'écran: ${e}`);
             return 'white';
         }
+    }
+
+    _detectWallpaperBrightnessAsync(file, uri, fallback) {
+        if (this._brightnessCancellable)
+            this._brightnessCancellable.cancel();
+
+        const cancellable = new Gio.Cancellable();
+        this._brightnessCancellable = cancellable;
+        this._pendingBrightnessUri = uri;
+
+        file.read_async(GLib.PRIORITY_LOW, cancellable, (f, readRes) => {
+            if (this._destroyed || cancellable.is_cancelled())
+                return;
+
+            let stream;
+            try {
+                stream = f.read_finish(readRes);
+            } catch (_e) {
+                if (!cancellable.is_cancelled()) {
+                    this._pendingBrightnessUri = null;
+                    this._cachedBrightness = fallback;
+                    this._cachedBrightnessUri = uri;
+                }
+                return;
+            }
+
+            // Charge uniquement une vignette ultra-légère (64x16) en asynchrone
+            GdkPixbuf.Pixbuf.new_from_stream_at_scale_async(stream, 64, 16, false, cancellable, (_obj, pixRes) => {
+                try {
+                    stream.close_async(GLib.PRIORITY_LOW, null, null);
+                } catch (_e) {}
+
+                if (this._destroyed || cancellable.is_cancelled())
+                    return;
+
+                this._pendingBrightnessUri = null;
+
+                try {
+                    const pixbuf = GdkPixbuf.Pixbuf.new_from_stream_finish(pixRes);
+                    if (!pixbuf) {
+                        this._cachedBrightness = fallback;
+                        this._cachedBrightnessUri = uri;
+                        return;
+                    }
+
+                    const pixels = pixbuf.get_pixels();
+                    const nChannels = pixbuf.get_n_channels();
+                    const rowstride = pixbuf.get_rowstride();
+                    const width = pixbuf.get_width();
+                    const height = pixbuf.get_height();
+
+                    let totalLuminance = 0;
+                    let count = 0;
+
+                    for (let y = 0; y < height; y++) {
+                        for (let x = 0; x < width; x++) {
+                            const offset = y * rowstride + x * nChannels;
+                            const r = pixels[offset];
+                            const g = pixels[offset + 1];
+                            const b = pixels[offset + 2];
+                            totalLuminance += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                            count++;
+                        }
+                    }
+
+                    const detected = count > 0
+                        ? ((totalLuminance / count) >= 130 ? 'black' : 'white')
+                        : fallback;
+
+                    const changed = this._cachedBrightness !== detected;
+                    this._cachedBrightness = detected;
+                    this._cachedBrightnessUri = uri;
+
+                    if (changed && this._getTheme() === 'invisible')
+                        this._applyTheme();
+                } catch (e) {
+                    if (!cancellable.is_cancelled())
+                        console.warn(`[ArreraTopBar] Erreur décodage asynchrone du fond d'écran: ${e}`);
+                }
+            });
+        });
     }
 
     _getInvisibleElementsColor() {
@@ -1293,6 +1347,13 @@ export class ArreraTopBar {
     }
 
     destroy() {
+        this._destroyed = true;
+        if (this._brightnessCancellable) {
+            this._brightnessCancellable.cancel();
+            this._brightnessCancellable = null;
+        }
+        this._pendingBrightnessUri = null;
+
         // Annuler les timeouts différés
         if (this._timeoutIds) {
             for (const id of this._timeoutIds)

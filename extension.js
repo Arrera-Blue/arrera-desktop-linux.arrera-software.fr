@@ -99,11 +99,12 @@ export default class ArreraDesktopExtension extends Extension {
             this
         );
 
-        // Maintien du dock ancré au fond d'écran sous les fenêtres en island mode
+        // Maintien du Z-Order (dock en island mode, top bar masquée) et mise à jour du mode barre
         global.display.connectObject(
             'restacked', () => {
                 this.ensureDockZOrder();
                 this._topBar?.ensurePanelZOrder?.();
+                this._dock?._scheduleBarModeUpdate?.();
             },
             this
         );

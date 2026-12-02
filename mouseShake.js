@@ -42,6 +42,9 @@ export class MouseShakeDetector {
     }
 
     _resetTracking() {
+        this._lastX = null;
+        this._lastY = null;
+
         this.dirX = 0;
         this.maxX = null;
         this.minX = null;
@@ -89,6 +92,11 @@ export class MouseShakeDetector {
 
     _onPointerMoved(x, y) {
         try {
+            if (x === this._lastX && y === this._lastY)
+                return;
+            this._lastX = x;
+            this._lastY = y;
+
             const now = GLib.get_monotonic_time() / 1000;
 
             // Respecter la période de temporisation (cooldown)
@@ -98,13 +106,18 @@ export class MouseShakeDetector {
             // Réinitialiser si le curseur a été stationnaire
             if (this._lastMoveTime !== null && (now - this._lastMoveTime > RESET_STATIONARY_MS)) {
                 this._resetTracking();
-                this._reversals = [];
+                this._lastX = x;
+                this._lastY = y;
+                this._reversals.length = 0;
             }
             this._lastMoveTime = now;
 
-            // Purger les inversions plus anciennes que la fenêtre glissante
-            const cutoff = now - SHAKE_WINDOW_MS;
-            this._reversals = this._reversals.filter(t => t >= cutoff);
+            // Purger en place les inversions plus anciennes que la fenêtre glissante (zéro allocation)
+            if (this._reversals.length > 0) {
+                const cutoff = now - SHAKE_WINDOW_MS;
+                while (this._reversals.length > 0 && this._reversals[0] < cutoff)
+                    this._reversals.shift();
+            }
 
             let reversed = false;
 
