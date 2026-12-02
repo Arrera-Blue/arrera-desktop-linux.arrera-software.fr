@@ -9,6 +9,7 @@
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
@@ -422,6 +423,7 @@ export const AppLauncher = GObject.registerClass({
             return;
 
         this._appMenuMode = normalized;
+        this._lastGridSignature = null;
         if (this._compactMode)
             this._window?.add_style_class_name('compact-mode');
         else
@@ -518,7 +520,15 @@ export const AppLauncher = GObject.registerClass({
                 }
                 return;
             }
-            this._refilterApps();
+            if (this._searchDebounceId) {
+                GLib.source_remove(this._searchDebounceId);
+                this._searchDebounceId = 0;
+            }
+            this._searchDebounceId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 60, () => {
+                this._searchDebounceId = 0;
+                this._refilterApps();
+                return GLib.SOURCE_REMOVE;
+            });
         });
 
         this._searchEntry.clutter_text.connect('key-press-event', (_actor, event) => {
@@ -625,37 +635,45 @@ export const AppLauncher = GObject.registerClass({
                     continue;
 
                 const app = appSys.lookup_app(id);
-                if (app)
-                    apps.push(app);
+                if (app) {
+                    const name = app.get_name() || '';
+                    apps.push({
+                        app,
+                        id,
+                        name,
+                        searchName: name.toLowerCase(),
+                        searchId: id.toLowerCase(),
+                    });
+                }
             } catch (_e) {
                 // Ignore invalid desktop files
             }
         }
 
-        apps.sort((a, b) => a.get_name().localeCompare(b.get_name()));
+        apps.sort((a, b) => a.name.localeCompare(b.name));
         this._allApps = apps;
+        this._lastGridSignature = null;
         this._refilterApps();
     }
 
     _refilterApps() {
+        const query = this._searchEntry.get_text().trim().toLowerCase();
+
+        const filtered = query.length > 0
+            ? this._allApps.filter(entry => entry.searchName.includes(query) || entry.searchId.includes(query))
+            : this._allApps;
+
+        const signature = `${this._compactMode ? 'C' : 'N'}:${filtered.map(e => e.id).join(',')}`;
+        if (signature === this._lastGridSignature)
+            return;
+        this._lastGridSignature = signature;
+
         if (this._activeMenu) {
             this._activeMenu.close();
             this._activeMenu = null;
         }
 
         this._gridBox.destroy_all_children();
-
-        const query = this._searchEntry.get_text().trim().toLowerCase();
-
-        const filtered = this._allApps.filter(app => {
-            if (query.length > 0) {
-                const name = app.get_name().toLowerCase();
-                const id = (app.get_id() || '').toLowerCase();
-                if (!name.includes(query) && !id.includes(query))
-                    return false;
-            }
-            return true;
-        });
 
         const columns = this._compactMode ? COMPACT_COLUMNS : DEFAULT_COLUMNS;
         const spacing = this._compactMode ? 8 : 12;
@@ -670,8 +688,8 @@ export const AppLauncher = GObject.registerClass({
                 x_expand: true,
             });
             const slice = filtered.slice(r, r + columns);
-            for (const app of slice) {
-                const item = new MacAppItem(app, this, this._compactMode);
+            for (const entry of slice) {
+                const item = new MacAppItem(entry.app, this, this._compactMode);
                 rowBox.add_child(item);
             }
             for (let pad = slice.length; pad < columns; pad++) {
@@ -996,6 +1014,10 @@ export const AppLauncher = GObject.registerClass({
             this._activeMenu = null;
         }
 
+        if (this._searchDebounceId) {
+            GLib.source_remove(this._searchDebounceId);
+            this._searchDebounceId = 0;
+        }
         this._isOpen = false;
         this.reactive = false;
         this._backdrop.reactive = false;
@@ -1073,6 +1095,10 @@ export const AppLauncher = GObject.registerClass({
     }
 
     destroy() {
+        if (this._searchDebounceId) {
+            GLib.source_remove(this._searchDebounceId);
+            this._searchDebounceId = 0;
+        }
         if (this._activeMenu) {
             try { this._activeMenu.close(); } catch (_e) {}
             this._activeMenu = null;

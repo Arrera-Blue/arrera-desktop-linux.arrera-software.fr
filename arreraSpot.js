@@ -57,14 +57,12 @@ function safeEvalMath(expr) {
 /**
  * Recherche instantanée dans les applications installées
  */
-function searchApplications(query, maxResults = MAX_APP_RESULTS) {
-    if (!query)
-        return [];
-
-    const lowerQuery = query.toLowerCase();
-    const appSys = Shell.AppSystem.get_default();
+/**
+ * Construit un index pré-normalisé des applications installées (mis en cache).
+ */
+function buildAppIndex(appSys) {
     const installed = appSys.get_installed();
-    const matches = [];
+    const index = [];
 
     for (const appInfo of installed) {
         try {
@@ -79,27 +77,48 @@ function searchApplications(query, maxResults = MAX_APP_RESULTS) {
             if (!app)
                 continue;
 
-            const name = (app.get_name() || appInfo.get_name() || '').toLowerCase();
-            const desc = (app.get_description() || appInfo.get_description() || '').toLowerCase();
-            const keywords = (appInfo.get_keywords() || []).map(k => k.toLowerCase());
-
-            let score = 0;
-            if (name === lowerQuery)
-                score = 100;
-            else if (name.startsWith(lowerQuery))
-                score = 80;
-            else if (name.includes(lowerQuery))
-                score = 60;
-            else if (keywords.some(k => k.startsWith(lowerQuery)))
-                score = 40;
-            else if (desc.includes(lowerQuery) || id.toLowerCase().includes(lowerQuery))
-                score = 20;
-
-            if (score > 0)
-                matches.push({ app, score });
+            index.push({
+                app,
+                idLower: id.toLowerCase(),
+                name: (app.get_name() || appInfo.get_name() || '').toLowerCase(),
+                desc: (app.get_description() || appInfo.get_description() || '').toLowerCase(),
+                keywords: (appInfo.get_keywords() || []).map(k => k.toLowerCase()),
+            });
         } catch (_e) {
             // Ignorer les fichiers desktop invalides
         }
+    }
+
+    return index;
+}
+
+/**
+ * Recherche instantanée dans l'index d'applications pré-calculé
+ */
+function searchApplications(query, appIndex, maxResults = MAX_APP_RESULTS) {
+    if (!query || !appIndex?.length)
+        return [];
+
+    const lowerQuery = query.toLowerCase();
+    const matches = [];
+
+    for (const entry of appIndex) {
+        const { app, name, desc, keywords, idLower } = entry;
+
+        let score = 0;
+        if (name === lowerQuery)
+            score = 100;
+        else if (name.startsWith(lowerQuery))
+            score = 80;
+        else if (name.includes(lowerQuery))
+            score = 60;
+        else if (keywords.some(k => k.startsWith(lowerQuery)))
+            score = 40;
+        else if (desc.includes(lowerQuery) || idLower.includes(lowerQuery))
+            score = 20;
+
+        if (score > 0)
+            matches.push({ app, score });
     }
 
     matches.sort((a, b) => b.score - a.score);
@@ -132,8 +151,6 @@ async function searchFilesAsync(query, cancellable, maxResults = MAX_FILE_RESULT
             break;
 
         const dirFile = Gio.File.new_for_path(dirPath);
-        if (!dirFile.query_exists(null))
-            continue;
 
         try {
             const enumerator = await dirFile.enumerate_children_async(
@@ -294,6 +311,14 @@ export const ArreraSpot = GObject.registerClass({
         this._selectedIndex = -1;
         this._cancellable = null;
         this._searchDebounceId = 0;
+        this._appSystem = Shell.AppSystem.get_default();
+        this._appIndex = null;
+        this._appSystem.connectObject(
+            'installed-changed', () => {
+                this._appIndex = null;
+            },
+            this
+        );
 
         // 1. Fond sombre plein écran (Backdrop)
         this._backdrop = new St.Widget({
@@ -553,8 +578,10 @@ export const ArreraSpot = GObject.registerClass({
             hasAnyResults = true;
         }
 
-        // 2. Applications installées
-        const appResults = searchApplications(query);
+        // 2. Applications installées (index mis en cache)
+        if (!this._appIndex)
+            this._appIndex = buildAppIndex(this._appSystem);
+        const appResults = searchApplications(query, this._appIndex);
         if (appResults.length > 0) {
             this._addCategoryHeader('Applications');
             for (const app of appResults) {
@@ -865,6 +892,11 @@ export const ArreraSpot = GObject.registerClass({
         if (this._extension?.settings) {
             this._extension.settings.disconnectObject(this);
         }
+        if (this._appSystem) {
+            this._appSystem.disconnectObject(this);
+            this._appSystem = null;
+        }
+        this._appIndex = null;
         Main.layoutManager.disconnectObject(this);
 
         if (this._searchDebounceId > 0) {
