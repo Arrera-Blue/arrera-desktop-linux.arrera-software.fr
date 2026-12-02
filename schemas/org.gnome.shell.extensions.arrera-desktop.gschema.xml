@@ -126,13 +126,14 @@
 
     <key name="position" type="s">
       <choices>
+        <choice value="top"/>
         <choice value="bottom"/>
         <choice value="left"/>
         <choice value="right"/>
       </choices>
       <default>'bottom'</default>
       <summary>Position du dock sur l'écran</summary>
-      <description>Position du dock à l'écran : bottom (en bas), left (à gauche), right (à droite).</description>
+      <description>Position du dock à l'écran : top (en haut), bottom (en bas), left (à gauche), right (à droite).</description>
     </key>
 
     <key name="show-quick-settings" type="b">

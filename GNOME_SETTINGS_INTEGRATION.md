@@ -63,7 +63,7 @@
 ## 🚀 3. Dock Arrera
 
 ### `position` (chaîne)
-* **Description** : Emplacement du dock à l'écran : `'bottom'` *(défaut)*, `'left'`, `'right'`.
+* **Description** : Emplacement du dock à l'écran : `'top'`, `'bottom'` *(défaut)*, `'left'`, `'right'`.
 
 ### `autohide` (booléen)
 * **Description** : Masquage automatique intelligent quand une fenêtre chevauche le dock ou qu'il n'est pas survolé : `true`, `false` *(défaut)*.

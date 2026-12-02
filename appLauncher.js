@@ -702,12 +702,18 @@ export const AppLauncher = GObject.registerClass({
 
         const MARGIN = 16;
         const topPanelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
-        const topY = topPanelHeight + MARGIN;
 
         // Détection de l'encombrement du dock Arrera si actif et visible
         const dock = this._findDockActor();
         const isDockVisible = dock && dock.visible;
         const dockPos = dock?._position || this._extension?.dock?._position || 'bottom';
+
+        let topMargin = MARGIN;
+        if (isDockVisible && dockPos === 'top') {
+            const dockH = dock.getPreferredThickness?.() || (dock._dockPill ? dock._dockPill.height : 60);
+            topMargin = Math.max(MARGIN, dockH + 12);
+        }
+        const topY = topPanelHeight + topMargin;
 
         let bottomMargin = MARGIN;
         if (isDockVisible && (dockPos === 'bottom' || !dockPos)) {
@@ -730,7 +736,7 @@ export const AppLauncher = GObject.registerClass({
         const rightX = monitor.width - w - rightMargin;
 
         // Ajuster la hauteur disponible si nécessaire avant de calculer les positions verticales
-        const availableHeight = monitor.height - topPanelHeight - bottomMargin - 16;
+        const availableHeight = monitor.height - topPanelHeight - topMargin - bottomMargin;
         if (availableHeight > 250 && h > availableHeight)
             h = availableHeight;
 
@@ -765,6 +771,12 @@ export const AppLauncher = GObject.registerClass({
                 posY = (btnRelY !== null)
                     ? Math.round(btnRelY + (btnH - h) / 2)
                     : topY;
+            } else if (dockPos === 'top') {
+                // Dock en haut : juste en dessous du bouton Applications
+                posY = topY;
+                posX = (btnRelX !== null)
+                    ? Math.round(btnRelX + (btnW - w) / 2)
+                    : leftX;
             } else {
                 // Dock en bas : juste au-dessus du bouton Applications
                 posY = monitor.height - h - bottomMargin;
@@ -937,6 +949,10 @@ export const AppLauncher = GObject.registerClass({
                 pivotX = 1.0;
                 pivotY = 0.5;
                 transX = 12;
+            } else if (dockPos === 'top') {
+                pivotX = 0.5;
+                pivotY = 0.0;
+                transY = -12;
             } else {
                 pivotX = 0.5;
                 pivotY = 1.0;

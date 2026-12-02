@@ -40,6 +40,76 @@ export const SIZES = {
 
 const DEFAULT_ICON_SIZE = SIZES.medium.iconSize;
 const DOCK_HEIGHT = SIZES.medium.dockHeight;
+const VALID_DOCK_POSITIONS = ['top', 'bottom', 'left', 'right'];
+
+/**
+ * Applies the `position-<pos>` style class and sets the pivot point on a dock item.
+ */
+function _applyPositionClassAndPivot(actor, position) {
+    for (const p of VALID_DOCK_POSITIONS)
+        actor.remove_style_class_name(`position-${p}`);
+    actor.add_style_class_name(`position-${position}`);
+
+    if (position === 'left') {
+        actor.set_pivot_point(0.0, 0.5);
+    } else if (position === 'right') {
+        actor.set_pivot_point(1.0, 0.5);
+    } else if (position === 'top') {
+        actor.set_pivot_point(0.5, 0.0);
+    } else {
+        actor.set_pivot_point(0.5, 1.0);
+    }
+}
+
+/**
+ * Positions a dock item's tooltip relative to the dock edge and clamps it to the primary monitor.
+ */
+function _positionDockTooltip(actor, dock, tooltip) {
+    if (!tooltip || !tooltip.visible)
+        return;
+
+    const [stageX, stageY] = actor.get_transformed_position();
+    const [w, h] = actor.get_transformed_size();
+    const [, , natW, natH] = tooltip.get_preferred_size();
+    const tw = tooltip.width || natW;
+    const th = tooltip.height || natH;
+    const pos = dock?._position || 'bottom';
+
+    let x, y;
+    if (pos === 'left') {
+        const dockX = dock ? dock.x : stageX;
+        const dockW = dock ? dock.width : w;
+        x = Math.round(dockX + dockW + 10);
+        y = Math.round(stageY + (h - th) / 2);
+    } else if (pos === 'right') {
+        const dockX = dock ? dock.x : stageX;
+        x = Math.round(dockX - tw - 10);
+        y = Math.round(stageY + (h - th) / 2);
+    } else if (pos === 'top') {
+        const dockY = dock ? dock.y : stageY;
+        const dockH = dock ? dock.height : h;
+        x = Math.round(stageX + (w - tw) / 2);
+        y = Math.round(dockY + dockH + 10);
+    } else {
+        const dockY = dock ? dock.y : stageY;
+        x = Math.round(stageX + (w - tw) / 2);
+        y = Math.round(dockY - th - 10);
+    }
+
+    const monitor = Main.layoutManager.primaryMonitor;
+    if (monitor) {
+        const panelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
+        const minY = monitor.y + panelHeight + 4;
+        const maxY = monitor.y + monitor.height - th - 4;
+        const minX = monitor.x + 4;
+        const maxX = monitor.x + monitor.width - tw - 4;
+
+        x = Math.clamp(x, minX, maxX);
+        y = Math.clamp(y, minY, maxY);
+    }
+
+    tooltip.set_position(x, y);
+}
 
 /**
  * DockAppIcon represents an individual application launcher inside Arrera Dock.
@@ -202,14 +272,12 @@ export const DockAppIcon = GObject.registerClass(
         }
 
         updatePositionStyle(position) {
-            for (const p of ['bottom', 'left', 'right'])
-                this.remove_style_class_name(`position-${p}`);
-            this.add_style_class_name(`position-${position}`);
+            _applyPositionClassAndPivot(this, position);
 
             if (this._contentBox) {
                 this._contentBox.remove_all_children();
 
-                const isVertical = position === 'bottom';
+                const isVertical = position === 'bottom' || position === 'top';
                 if ('orientation' in this._contentBox) {
                     this._contentBox.orientation = isVertical
                         ? Clutter.Orientation.VERTICAL
@@ -221,7 +289,6 @@ export const DockAppIcon = GObject.registerClass(
                 }
 
                 if (position === 'left') {
-                    this.set_pivot_point(0.0, 0.5);
                     this._popupMenuSide = St.Side.LEFT;
                     this._contentBox.spacing = 3;
                     if (this._dot) {
@@ -232,7 +299,6 @@ export const DockAppIcon = GObject.registerClass(
                     if (this._iconContainer)
                         this._contentBox.add_child(this._iconContainer);
                 } else if (position === 'right') {
-                    this.set_pivot_point(1.0, 0.5);
                     this._popupMenuSide = St.Side.RIGHT;
                     this._contentBox.spacing = 3;
                     if (this._iconContainer)
@@ -242,8 +308,17 @@ export const DockAppIcon = GObject.registerClass(
                         this._dot.y_align = Clutter.ActorAlign.CENTER;
                         this._contentBox.add_child(this._dot);
                     }
+                } else if (position === 'top') {
+                    this._popupMenuSide = St.Side.TOP;
+                    this._contentBox.spacing = 2;
+                    if (this._dot) {
+                        this._dot.x_align = Clutter.ActorAlign.CENTER;
+                        this._dot.y_align = Clutter.ActorAlign.CENTER;
+                        this._contentBox.add_child(this._dot);
+                    }
+                    if (this._iconContainer)
+                        this._contentBox.add_child(this._iconContainer);
                 } else {
-                    this.set_pivot_point(0.5, 1.0);
                     this._popupMenuSide = St.Side.BOTTOM;
                     this._contentBox.spacing = 2;
                     if (this._iconContainer)
@@ -334,45 +409,7 @@ export const DockAppIcon = GObject.registerClass(
         }
 
         updateTooltipPosition() {
-            if (!this._tooltip || !this._tooltip.visible)
-                return;
-
-            const [stageX, stageY] = this.get_transformed_position();
-            const [w, h] = this.get_transformed_size();
-            const [, , natW, natH] = this._tooltip.get_preferred_size();
-            const tw = this._tooltip.width || natW;
-            const th = this._tooltip.height || natH;
-            const pos = this._dock?._position || 'bottom';
-
-            let x, y;
-            if (pos === 'left') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                const dockW = this._dock ? this._dock.width : w;
-                x = Math.round(dockX + dockW + 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else if (pos === 'right') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                x = Math.round(dockX - tw - 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else {
-                const dockY = this._dock ? this._dock.y : stageY;
-                x = Math.round(stageX + (w - tw) / 2);
-                y = Math.round(dockY - th - 10);
-            }
-
-            const monitor = Main.layoutManager.primaryMonitor;
-            if (monitor) {
-                const panelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
-                const minY = monitor.y + panelHeight + 4;
-                const maxY = monitor.y + monitor.height - th - 4;
-                const minX = monitor.x + 4;
-                const maxX = monitor.x + monitor.width - tw - 4;
-
-                x = Math.clamp(x, minX, maxX);
-                y = Math.clamp(y, minY, maxY);
-            }
-
-            this._tooltip.set_position(x, y);
+            _positionDockTooltip(this, this._dock, this._tooltip);
         }
 
         _hideTooltip() {
@@ -725,17 +762,7 @@ export const ShowAppsButton = GObject.registerClass(
         }
 
         updatePositionStyle(position) {
-            for (const p of ['bottom', 'left', 'right'])
-                this.remove_style_class_name(`position-${p}`);
-            this.add_style_class_name(`position-${position}`);
-
-            if (position === 'left') {
-                this.set_pivot_point(0.0, 0.5);
-            } else if (position === 'right') {
-                this.set_pivot_point(1.0, 0.5);
-            } else {
-                this.set_pivot_point(0.5, 1.0);
-            }
+            _applyPositionClassAndPivot(this, position);
         }
 
         _showTooltip() {
@@ -766,45 +793,7 @@ export const ShowAppsButton = GObject.registerClass(
         }
 
         updateTooltipPosition() {
-            if (!this._tooltip || !this._tooltip.visible)
-                return;
-
-            const [stageX, stageY] = this.get_transformed_position();
-            const [w, h] = this.get_transformed_size();
-            const [, , natW, natH] = this._tooltip.get_preferred_size();
-            const tw = this._tooltip.width || natW;
-            const th = this._tooltip.height || natH;
-            const pos = this._dock?._position || 'bottom';
-
-            let x, y;
-            if (pos === 'left') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                const dockW = this._dock ? this._dock.width : w;
-                x = Math.round(dockX + dockW + 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else if (pos === 'right') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                x = Math.round(dockX - tw - 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else {
-                const dockY = this._dock ? this._dock.y : stageY;
-                x = Math.round(stageX + (w - tw) / 2);
-                y = Math.round(dockY - th - 10);
-            }
-
-            const monitor = Main.layoutManager.primaryMonitor;
-            if (monitor) {
-                const panelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
-                const minY = monitor.y + panelHeight + 4;
-                const maxY = monitor.y + monitor.height - th - 4;
-                const minX = monitor.x + 4;
-                const maxX = monitor.x + monitor.width - tw - 4;
-
-                x = Math.clamp(x, minX, maxX);
-                y = Math.clamp(y, minY, maxY);
-            }
-
-            this._tooltip.set_position(x, y);
+            _positionDockTooltip(this, this._dock, this._tooltip);
         }
 
         _hideTooltip() {
@@ -1156,17 +1145,7 @@ export const ActivitiesButton = GObject.registerClass(
         }
 
         updatePositionStyle(position) {
-            for (const p of ['bottom', 'left', 'right'])
-                this.remove_style_class_name(`position-${p}`);
-            this.add_style_class_name(`position-${position}`);
-
-            if (position === 'left') {
-                this.set_pivot_point(0.0, 0.5);
-            } else if (position === 'right') {
-                this.set_pivot_point(1.0, 0.5);
-            } else {
-                this.set_pivot_point(0.5, 1.0);
-            }
+            _applyPositionClassAndPivot(this, position);
         }
 
         _showTooltip() {
@@ -1200,45 +1179,7 @@ export const ActivitiesButton = GObject.registerClass(
         }
 
         updateTooltipPosition() {
-            if (!this._tooltip || !this._tooltip.visible)
-                return;
-
-            const [stageX, stageY] = this.get_transformed_position();
-            const [w, h] = this.get_transformed_size();
-            const [, , natW, natH] = this._tooltip.get_preferred_size();
-            const tw = this._tooltip.width || natW;
-            const th = this._tooltip.height || natH;
-            const pos = this._dock?._position || 'bottom';
-
-            let x, y;
-            if (pos === 'left') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                const dockW = this._dock ? this._dock.width : w;
-                x = Math.round(dockX + dockW + 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else if (pos === 'right') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                x = Math.round(dockX - tw - 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else {
-                const dockY = this._dock ? this._dock.y : stageY;
-                x = Math.round(stageX + (w - tw) / 2);
-                y = Math.round(dockY - th - 10);
-            }
-
-            const monitor = Main.layoutManager.primaryMonitor;
-            if (monitor) {
-                const panelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
-                const minY = monitor.y + panelHeight + 4;
-                const maxY = monitor.y + monitor.height - th - 4;
-                const minX = monitor.x + 4;
-                const maxX = monitor.x + monitor.width - tw - 4;
-
-                x = Math.clamp(x, minX, maxX);
-                y = Math.clamp(y, minY, maxY);
-            }
-
-            this._tooltip.set_position(x, y);
+            _positionDockTooltip(this, this._dock, this._tooltip);
         }
 
         _hideTooltip() {
@@ -1372,17 +1313,7 @@ export const DockNativeActivitiesButton = GObject.registerClass(
         }
 
         updatePositionStyle(position) {
-            for (const p of ['bottom', 'left', 'right'])
-                this.remove_style_class_name(`position-${p}`);
-            this.add_style_class_name(`position-${position}`);
-
-            if (position === 'left') {
-                this.set_pivot_point(0.0, 0.5);
-            } else if (position === 'right') {
-                this.set_pivot_point(1.0, 0.5);
-            } else {
-                this.set_pivot_point(0.5, 1.0);
-            }
+            _applyPositionClassAndPivot(this, position);
         }
 
         _showTooltip() {
@@ -1413,45 +1344,7 @@ export const DockNativeActivitiesButton = GObject.registerClass(
         }
 
         updateTooltipPosition() {
-            if (!this._tooltip || !this._tooltip.visible)
-                return;
-
-            const [stageX, stageY] = this.get_transformed_position();
-            const [w, h] = this.get_transformed_size();
-            const [, , natW, natH] = this._tooltip.get_preferred_size();
-            const tw = this._tooltip.width || natW;
-            const th = this._tooltip.height || natH;
-            const pos = this._dock?._position || 'bottom';
-
-            let x, y;
-            if (pos === 'left') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                const dockW = this._dock ? this._dock.width : w;
-                x = Math.round(dockX + dockW + 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else if (pos === 'right') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                x = Math.round(dockX - tw - 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else {
-                const dockY = this._dock ? this._dock.y : stageY;
-                x = Math.round(stageX + (w - tw) / 2);
-                y = Math.round(dockY - th - 10);
-            }
-
-            const monitor = Main.layoutManager.primaryMonitor;
-            if (monitor) {
-                const panelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
-                const minY = monitor.y + panelHeight + 4;
-                const maxY = monitor.y + monitor.height - th - 4;
-                const minX = monitor.x + 4;
-                const maxX = monitor.x + monitor.width - tw - 4;
-
-                x = Math.clamp(x, minX, maxX);
-                y = Math.clamp(y, minY, maxY);
-            }
-
-            this._tooltip.set_position(x, y);
+            _positionDockTooltip(this, this._dock, this._tooltip);
         }
 
         _hideTooltip() {
@@ -1633,17 +1526,7 @@ export const DockClockTile = GObject.registerClass(
         }
 
         updatePositionStyle(position) {
-            for (const p of ['bottom', 'left', 'right'])
-                this.remove_style_class_name(`position-${p}`);
-            this.add_style_class_name(`position-${position}`);
-
-            if (position === 'left') {
-                this.set_pivot_point(0.0, 0.5);
-            } else if (position === 'right') {
-                this.set_pivot_point(1.0, 0.5);
-            } else {
-                this.set_pivot_point(0.5, 1.0);
-            }
+            _applyPositionClassAndPivot(this, position);
         }
 
         _showTooltip() {
@@ -1691,45 +1574,7 @@ export const DockClockTile = GObject.registerClass(
         }
 
         updateTooltipPosition() {
-            if (!this._tooltip || !this._tooltip.visible)
-                return;
-
-            const [stageX, stageY] = this.get_transformed_position();
-            const [w, h] = this.get_transformed_size();
-            const [, , natW, natH] = this._tooltip.get_preferred_size();
-            const tw = this._tooltip.width || natW;
-            const th = this._tooltip.height || natH;
-            const pos = this._dock?._position || 'bottom';
-
-            let x, y;
-            if (pos === 'left') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                const dockW = this._dock ? this._dock.width : w;
-                x = Math.round(dockX + dockW + 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else if (pos === 'right') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                x = Math.round(dockX - tw - 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else {
-                const dockY = this._dock ? this._dock.y : stageY;
-                x = Math.round(stageX + (w - tw) / 2);
-                y = Math.round(dockY - th - 10);
-            }
-
-            const monitor = Main.layoutManager.primaryMonitor;
-            if (monitor) {
-                const panelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
-                const minY = monitor.y + panelHeight + 4;
-                const maxY = monitor.y + monitor.height - th - 4;
-                const minX = monitor.x + 4;
-                const maxX = monitor.x + monitor.width - tw - 4;
-
-                x = Math.clamp(x, minX, maxX);
-                y = Math.clamp(y, minY, maxY);
-            }
-
-            this._tooltip.set_position(x, y);
+            _positionDockTooltip(this, this._dock, this._tooltip);
         }
 
         _cleanupTooltip() {
@@ -1848,17 +1693,7 @@ export const DockQuickSettingsTile = GObject.registerClass(
         }
 
         updatePositionStyle(position) {
-            for (const p of ['bottom', 'left', 'right'])
-                this.remove_style_class_name(`position-${p}`);
-            this.add_style_class_name(`position-${position}`);
-
-            if (position === 'left') {
-                this.set_pivot_point(0.0, 0.5);
-            } else if (position === 'right') {
-                this.set_pivot_point(1.0, 0.5);
-            } else {
-                this.set_pivot_point(0.5, 1.0);
-            }
+            _applyPositionClassAndPivot(this, position);
         }
 
         _showTooltip() {
@@ -1904,45 +1739,7 @@ export const DockQuickSettingsTile = GObject.registerClass(
         }
 
         updateTooltipPosition() {
-            if (!this._tooltip || !this._tooltip.visible)
-                return;
-
-            const [stageX, stageY] = this.get_transformed_position();
-            const [w, h] = this.get_transformed_size();
-            const [, , natW, natH] = this._tooltip.get_preferred_size();
-            const tw = this._tooltip.width || natW;
-            const th = this._tooltip.height || natH;
-            const pos = this._dock?._position || 'bottom';
-
-            let x, y;
-            if (pos === 'left') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                const dockW = this._dock ? this._dock.width : w;
-                x = Math.round(dockX + dockW + 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else if (pos === 'right') {
-                const dockX = this._dock ? this._dock.x : stageX;
-                x = Math.round(dockX - tw - 10);
-                y = Math.round(stageY + (h - th) / 2);
-            } else {
-                const dockY = this._dock ? this._dock.y : stageY;
-                x = Math.round(stageX + (w - tw) / 2);
-                y = Math.round(dockY - th - 10);
-            }
-
-            const monitor = Main.layoutManager.primaryMonitor;
-            if (monitor) {
-                const panelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
-                const minY = monitor.y + panelHeight + 4;
-                const maxY = monitor.y + monitor.height - th - 4;
-                const minX = monitor.x + 4;
-                const maxX = monitor.x + monitor.width - tw - 4;
-
-                x = Math.clamp(x, minX, maxX);
-                y = Math.clamp(y, minY, maxY);
-            }
-
-            this._tooltip.set_position(x, y);
+            _positionDockTooltip(this, this._dock, this._tooltip);
         }
 
         _cleanupTooltip() {
@@ -2014,24 +1811,16 @@ export const DockTrayArrowButton = GObject.registerClass(
                 return 'pan-end-symbolic';
             if (position === 'right')
                 return 'pan-start-symbolic';
+            if (position === 'top')
+                return 'pan-down-symbolic';
             return 'pan-up-symbolic';
         }
 
         updatePositionStyle(position) {
-            for (const p of ['bottom', 'left', 'right'])
-                this.remove_style_class_name(`position-${p}`);
-            this.add_style_class_name(`position-${position}`);
+            _applyPositionClassAndPivot(this, position);
 
             if (this._icon)
                 this._icon.icon_name = this._getIconName(position);
-
-            if (position === 'left') {
-                this.set_pivot_point(0.0, 0.5);
-            } else if (position === 'right') {
-                this.set_pivot_point(1.0, 0.5);
-            } else {
-                this.set_pivot_point(0.5, 1.0);
-            }
         }
 
         setIconSize(size) {
@@ -2516,6 +2305,9 @@ export const DockTrayFlyout = GObject.registerClass(
             } else if (position === 'right') {
                 targetX = Math.round(dockX - w - GAP);
                 targetY = Math.round(btnY + (btnH - h) / 2);
+            } else if (position === 'top') {
+                targetX = Math.round(btnX + (btnW - w) / 2);
+                targetY = Math.round(dockY + dockH + GAP);
             } else {
                 // Bottom dock
                 targetX = Math.round(btnX + (btnW - w) / 2);
@@ -3297,6 +3089,7 @@ export const ArreraDock = GObject.registerClass(
 
             const TRIGGER_WIDTH = 4;
             const pos = this._position || 'bottom';
+            const panelHeight = (Main.panel && Main.panel.visible && !Main.panel.has_style_class_name?.('topbar-hidden-mode')) ? Main.panel.height : 0;
 
             if (pos === 'right') {
                 this._edgeTrigger.set_position(monitor.x + monitor.width - TRIGGER_WIDTH, monitor.y);
@@ -3304,6 +3097,9 @@ export const ArreraDock = GObject.registerClass(
             } else if (pos === 'left') {
                 this._edgeTrigger.set_position(monitor.x, monitor.y);
                 this._edgeTrigger.set_size(TRIGGER_WIDTH, monitor.height);
+            } else if (pos === 'top') {
+                this._edgeTrigger.set_position(monitor.x, monitor.y + panelHeight);
+                this._edgeTrigger.set_size(monitor.width, TRIGGER_WIDTH);
             } else {
                 this._edgeTrigger.set_position(monitor.x, monitor.y + monitor.height - TRIGGER_WIDTH);
                 this._edgeTrigger.set_size(monitor.width, TRIGGER_WIDTH);
@@ -3370,6 +3166,8 @@ export const ArreraDock = GObject.registerClass(
                 targetX = -(thickness + 10);
             } else if (pos === 'right') {
                 targetX = thickness + 10;
+            } else if (pos === 'top') {
+                targetY = -(thickness + 10);
             } else {
                 targetY = thickness + 10;
             }
@@ -3457,10 +3255,9 @@ export const ArreraDock = GObject.registerClass(
 
         _syncPosition() {
             const position = this._settings?.get_string('position') || 'bottom';
-            const validPositions = ['bottom', 'left', 'right'];
-            this._position = validPositions.includes(position) ? position : 'bottom';
+            this._position = VALID_DOCK_POSITIONS.includes(position) ? position : 'bottom';
 
-            for (const p of validPositions) {
+            for (const p of VALID_DOCK_POSITIONS) {
                 this.remove_style_class_name(`position-${p}`);
                 this._dockPill?.remove_style_class_name(`position-${p}`);
             }
@@ -3555,6 +3352,9 @@ export const ArreraDock = GObject.registerClass(
             if (this._position === 'bottom') {
                 this._dockPill.x_align = Clutter.ActorAlign.CENTER;
                 this._dockPill.y_align = Clutter.ActorAlign.END;
+            } else if (this._position === 'top') {
+                this._dockPill.x_align = Clutter.ActorAlign.CENTER;
+                this._dockPill.y_align = Clutter.ActorAlign.START;
             } else if (this._position === 'left') {
                 this._dockPill.x_align = Clutter.ActorAlign.START;
                 if (this._isBarMode || this._islandMode) {
@@ -4330,6 +4130,9 @@ export const ArreraDock = GObject.registerClass(
 
             let side;
             switch (position) {
+            case 'top':
+                side = St.Side.TOP;
+                break;
             case 'left':
                 side = St.Side.LEFT;
                 break;
@@ -4542,6 +4345,16 @@ export const ArreraDock = GObject.registerClass(
                 } else {
                     this.set_position(monitor.x + monitor.width - thickness, monitor.y);
                     this.set_size(thickness, monitor.height);
+                }
+            } else if (pos === 'top') {
+                this._dockPill.margin_top = 0;
+                const topY = monitor.y + panelHeight;
+                if (this._autohide && this._isDockHidden) {
+                    this.set_position(monitor.x, topY);
+                    this.set_size(monitor.width, 4);
+                } else {
+                    this.set_position(monitor.x, topY);
+                    this.set_size(monitor.width, thickness);
                 }
             } else {
                 // Default: bottom
@@ -4821,6 +4634,13 @@ export const ArreraDock = GObject.registerClass(
                     this._dockPill.y_align = Clutter.ActorAlign.FILL;
                     const padLeft = isLeftAligned ? '2px' : '14px';
                     this._dockPill.set_style(`border-radius: 0px !important; border-bottom: none !important; border-left: none !important; border-right: none !important; margin: 0px !important; padding-left: ${padLeft} !important; padding-right: 14px !important;`);
+                } else if (this._position === 'top') {
+                    this._dockPill.width = monitor.width;
+                    this._dockPill.height = thickness;
+                    this._dockPill.x_align = Clutter.ActorAlign.FILL;
+                    this._dockPill.y_align = Clutter.ActorAlign.FILL;
+                    const padLeft = isLeftAligned ? '2px' : '14px';
+                    this._dockPill.set_style(`border-radius: 0px !important; border-top: none !important; border-left: none !important; border-right: none !important; margin: 0px !important; padding-left: ${padLeft} !important; padding-right: 14px !important;`);
                 } else if (this._position === 'left') {
                     this._dockPill.width = thickness;
                     this._dockPill.height = availableHeight;
@@ -4918,6 +4738,9 @@ export const ArreraDock = GObject.registerClass(
                     if (this._position === 'bottom') {
                         this._dockPill.x_align = Clutter.ActorAlign.CENTER;
                         this._dockPill.y_align = Clutter.ActorAlign.END;
+                    } else if (this._position === 'top') {
+                        this._dockPill.x_align = Clutter.ActorAlign.CENTER;
+                        this._dockPill.y_align = Clutter.ActorAlign.START;
                     } else if (this._position === 'left') {
                         this._dockPill.x_align = Clutter.ActorAlign.START;
                         if (this._verticalAlignment === 'top')

@@ -724,7 +724,7 @@ menu_dock() {
         echo -e "${BLUE}==================================================================${NC}"
         echo -e "${BOLD}       3. Dock Arrera                                            ${NC}"
         echo -e "${BLUE}==================================================================${NC}"
-        echo -e " 1) position               : [$(get_val position)] (bottom, left, right)"
+        echo -e " 1) position               : [$(get_val position)] (top, bottom, left, right)"
         echo -e " 2) autohide               : [$(get_val autohide)] (masquage automatique intelligent)"
         echo -e " 3) extend-on-maximize     : [$(get_val extend-on-maximize)] (s'étend en barre complète si maximisé)"
         echo -e " 4) always-bar-mode        : [$(get_val always-bar-mode)] (barre permanente de bord à bord)"
@@ -744,12 +744,13 @@ menu_dock() {
         read -rp "Votre choix : " c
         case "$c" in
             1)
-                echo -e "Choix : 1=bottom, 2=left, 3=right"
+                echo -e "Choix : 1=top, 2=bottom, 3=left, 4=right"
                 read -rp "Position : " v
                 case "$v" in
-                    1) set_val position "bottom" ;;
-                    2) set_val position "left" ;;
-                    3) set_val position "right" ;;
+                    1) set_val position "top" ;;
+                    2) set_val position "bottom" ;;
+                    3) set_val position "left" ;;
+                    4) set_val position "right" ;;
                 esac
                 ;;
             2) [ "$(get_val autohide)" = "true" ] && set_val autohide false || set_val autohide true ;;
