@@ -1,8 +1,8 @@
 %global uuid arrera-desktop@linux.arrera-software.fr
 
 Name:           gnome-shell-extension-arrera-desktop
-Version:        2026.2
-Release:        2
+Version:        2026.3
+Release:        1
 Summary:        Environnement de bureau unifié pour GNOME Shell (Distribution Arrera Blue)
 
 License:        GPL-2.0-or-later
