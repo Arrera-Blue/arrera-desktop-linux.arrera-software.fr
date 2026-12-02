@@ -70,6 +70,3 @@
 
 - [x] **[bash_file] Corriger la coquille de nommage**
   - **Action** : Renommé `lauch_dev.sh` en `launch_dev.sh`.
-
-- [x] **[prefs.js] Optionnel : Créer une page de paramètres native Adw/GTK4**
-  - **Action** : Ajouté `prefs.js` moderne (Adw/GTK4, GNOME 50+) couvrant toutes les clés du schéma `org.gnome.shell.extensions.arrera-desktop` directement depuis GNOME Extensions / Extension Manager.
