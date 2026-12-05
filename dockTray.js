@@ -350,7 +350,10 @@ export const DockTrayFlyout = GObject.registerClass(
             for (const [key, item] of Object.entries(statusArea)) {
                 if (!item || !item.container)
                     continue;
-                const isIndicator = key.startsWith('appindicator-') ||
+                const isIndicator = key === 'keyboard' ||
+                    key === 'a11y' ||
+                    key === 'dwellClick' ||
+                    key.startsWith('appindicator-') ||
                     item.has_style_class_name?.('appindicator-status-icon') ||
                     item.container.has_style_class_name?.('appindicator-box');
                 if (isIndicator && !this._adoptedIndicators.has(item)) {
