@@ -10,7 +10,11 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PointerWatcher from 'resource:///org/gnome/shell/ui/pointerWatcher.js';
 
-const SAMPLE_INTERVAL_MS = 25;       // Fréquence d'échantillonnage de la position du pointeur (ms)
+// La position est lue lentement en temps normal, et rapidement seulement quand la souris va vite
+const SLOW_INTERVAL_MS = 60;         // Lecture au repos ou en mouvement normal (ms) ; plus lent, certains gestes sont ratés
+const FAST_INTERVAL_MS = 25;         // Lecture pendant un mouvement rapide (ms)
+const FAST_SPEED = 0.6;              // Vitesse à partir de laquelle un mouvement est rapide (px/ms)
+const FAST_HOLD_MS = 400;            // Retour à la lecture lente après ce délai sans mouvement rapide (ms)
 const SHAKE_THRESHOLD = 35;          // Amplitude minimale d'inversion en pixels (filtre tremblements)
 const SHAKE_WINDOW_MS = 450;         // Fenêtre temporelle glissante (ms)
 const MIN_REVERSALS = 4;             // Nombre minimal d'inversions de direction (ex: gauche-droite 2 fois)
@@ -23,6 +27,9 @@ export class MouseShakeDetector {
         this._extension = extension;
         this._settings = extension.settings || extension.getSettings?.();
         this._watch = null;
+        this._interval = SLOW_INTERVAL_MS;
+        this._lastFastTime = 0;
+        this._slowDownId = 0;
 
         this._lastMoveTime = null;
         this._lastReversalTime = 0;
@@ -69,7 +76,7 @@ export class MouseShakeDetector {
 
         try {
             const watcher = PointerWatcher.getPointerWatcher();
-            this._watch = watcher.addWatch(SAMPLE_INTERVAL_MS, (x, y) => {
+            this._watch = watcher.addWatch(this._interval, (x, y) => {
                 this._onPointerMoved(x, y);
             });
         } catch (e) {
@@ -77,7 +84,34 @@ export class MouseShakeDetector {
         }
     }
 
-    _stop() {
+    _setSampleInterval(interval) {
+        if (this._interval === interval)
+            return;
+
+        this._interval = interval;
+        this._removeWatch();
+        this._start();
+    }
+
+    _updateSampleInterval(distance, now) {
+        if (distance < FAST_SPEED * this._interval)
+            return;
+
+        this._lastFastTime = now;
+        this._setSampleInterval(FAST_INTERVAL_MS);
+
+        // Minuteur nécessaire : sans mouvement, _onPointerMoved n'est plus appelé
+        this._slowDownId ||= GLib.timeout_add(GLib.PRIORITY_DEFAULT, FAST_HOLD_MS, () => {
+            if (GLib.get_monotonic_time() / 1000 - this._lastFastTime < FAST_HOLD_MS)
+                return GLib.SOURCE_CONTINUE;
+
+            this._slowDownId = 0;
+            this._setSampleInterval(SLOW_INTERVAL_MS);
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _removeWatch() {
         if (this._watch) {
             try {
                 this._watch.remove();
@@ -86,6 +120,15 @@ export class MouseShakeDetector {
             }
             this._watch = null;
         }
+    }
+
+    _stop() {
+        this._removeWatch();
+        if (this._slowDownId) {
+            GLib.source_remove(this._slowDownId);
+            this._slowDownId = 0;
+        }
+        this._interval = SLOW_INTERVAL_MS;
         this._resetTracking();
         this._reversals = [];
     }
@@ -94,10 +137,12 @@ export class MouseShakeDetector {
         try {
             if (x === this._lastX && y === this._lastY)
                 return;
-            this._lastX = x;
-            this._lastY = y;
 
             const now = GLib.get_monotonic_time() / 1000;
+            const distance = this._lastX === null ? 0 : Math.hypot(x - this._lastX, y - this._lastY);
+            this._lastX = x;
+            this._lastY = y;
+            this._updateSampleInterval(distance, now);
 
             // Respecter la période de temporisation (cooldown)
             if (now - this._lastTriggerTime < COOLDOWN_MS)

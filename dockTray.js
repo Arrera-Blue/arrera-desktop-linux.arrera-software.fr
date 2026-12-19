@@ -7,10 +7,10 @@
  */
 
 import Clutter from 'gi://Clutter';
-import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
+import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 import {
@@ -100,7 +100,7 @@ export const DockTrayArrowButton = GObject.registerClass(
             if (!this._tooltip) {
                 this._tooltip = new St.Label({
                     style_class: 'dock-tooltip',
-                    text: _('Background Apps & Clipboard') || 'Applications et presse-papiers',
+                    text: _('Background Apps & Clipboard'),
                 });
                 this._tooltip.connect('destroy', () => {
                     this._tooltip = null;
@@ -200,7 +200,7 @@ export const DockTrayFlyout = GObject.registerClass(
             this._window.add_child(this._iconsBox);
 
             this._emptyLabel = new St.Label({
-                text: 'Aucune application active',
+                text: _('No active applications'),
                 style_class: 'dock-tray-empty-label',
                 visible: false,
             });

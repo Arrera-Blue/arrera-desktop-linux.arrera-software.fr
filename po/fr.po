@@ -1,0 +1,127 @@
+# French translations for arrera-desktop package
+# Traductions françaises du paquet arrera-desktop.
+# Copyright (C) 2026 THE arrera-desktop'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the arrera-desktop package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: arrera-desktop\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-19 22:05+0100\n"
+"PO-Revision-Date: 2026-12-19 21:39+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: appLauncher.js:135
+msgid "Unpin from Favorites"
+msgstr "Détacher des favoris"
+
+#: appLauncher.js:136
+msgid "Pin to Favorites"
+msgstr "Épingler aux favoris"
+
+#: appLauncher.js:449 appLauncher.js:490 arreraSpot.js:372
+msgid "Search"
+msgstr "Recherche"
+
+#: appLauncher.js:456 appLauncher.js:490 arreraSpot.js:587 dockItems.js:762
+msgid "Applications"
+msgstr "Applications"
+
+#: arreraSpot.js:436
+msgid "↑ ↓ Navigate   •   ↵ Open   •   Esc Close"
+msgstr "↑ ↓ Naviguer   •   ↵ Ouvrir   •   Échap Fermer"
+
+#: arreraSpot.js:562
+msgid "Calculator"
+msgstr "Calculatrice"
+
+#: arreraSpot.js:565
+#, javascript-format
+msgid "Result for “%s” (click to copy)"
+msgstr "Résultat pour « %s » (clic pour copier)"
+
+#: arreraSpot.js:570
+msgid "Calculation"
+msgstr "Calcul"
+
+#: arreraSpot.js:603
+msgid "Application"
+msgstr "Application"
+
+#: arreraSpot.js:644
+msgid "Folder"
+msgstr "Dossier"
+
+#: arreraSpot.js:644
+msgid "File"
+msgstr "Fichier"
+
+#: arreraSpot.js:695
+#, javascript-format
+msgid "No results for “%s”"
+msgstr "Aucun résultat pour « %s »"
+
+#: dockItems.js:352
+msgid "Unpin from Dock"
+msgstr "Détacher du dock"
+
+#: dockItems.js:353
+msgid "Pin to Dock"
+msgstr "Épingler au dock"
+
+#: dockItems.js:1095
+msgid ""
+"Launching an application is enabled, but no application has been chosen."
+msgstr ""
+"Le lancement d’une application est activé, mais aucune application n’a été "
+"choisie."
+
+#: dockItems.js:1122 dockItems.js:1129 dockItems.js:1131 dockItems.js:1313
+#: topBar.js:28 topBar.js:35
+msgid "Activities"
+msgstr "Activités"
+
+#: dockItems.js:1693
+msgid "Quick Settings"
+msgstr "Paramètres rapides"
+
+#: dockTray.js:103
+msgid "Background Apps & Clipboard"
+msgstr "Applications et presse-papiers"
+
+#: dockTray.js:203
+msgid "No active applications"
+msgstr "Aucune application active"
+
+#: extension.js:315
+#, javascript-format
+msgid "%s was turned off because it is not compatible with Arrera Desktop."
+msgstr "%s a été désactivée, car elle n’est pas compatible avec Arrera Desktop."
+
+#: topBar.js:302
+msgid "Screen Sharing"
+msgstr "Partage d’écran actif"
+
+#: topBar.js:309
+msgid "Your screen is being shared"
+msgstr "Diffusion de l’écran en cours"
+
+#: topBar.js:325 topBar.js:441
+msgid "Stop"
+msgstr "Arrêter"
+
+#: topBar.js:418
+msgid "Screen Recording"
+msgstr "Enregistrement vidéo"
+
+#: topBar.js:425 topBar.js:466
+#, javascript-format
+msgid "%s - Recording"
+msgstr "%s - Enregistrement en cours"

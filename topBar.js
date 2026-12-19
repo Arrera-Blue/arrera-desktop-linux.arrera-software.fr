@@ -14,6 +14,7 @@ import GLib from 'gi://GLib';
 import GObject from 'gi://GObject';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
+import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 
@@ -24,14 +25,14 @@ import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 export const ArreraActivitiesButton = GObject.registerClass(
 class ArreraActivitiesButton extends PanelMenu.Button {
     _init(extension, settings = null) {
-        super._init(0.0, 'Activities', true);
+        super._init(0.0, _('Activities'), true);
 
         this._extension = extension;
         this._settings = settings || extension?.getSettings?.();
         this.set({
             name: 'panelArreraActivities',
             accessible_role: Atk.Role.TOGGLE_BUTTON,
-            accessible_name: 'Activities',
+            accessible_name: _('Activities'),
         });
 
         this.add_style_class_name('panel-button');
@@ -298,14 +299,14 @@ class QuickSettingsScreenSharingCard extends St.Button {
 
         this._title = new St.Label({
             style_class: 'quick-settings-indicator-title',
-            text: 'Partage d\'écran actif',
+            text: _('Screen Sharing'),
             y_align: Clutter.ActorAlign.CENTER,
         });
         textBox.add_child(this._title);
 
         this._subtitle = new St.Label({
             style_class: 'quick-settings-indicator-subtitle',
-            text: 'Diffusion de l\'écran en cours',
+            text: _('Your screen is being shared'),
             y_align: Clutter.ActorAlign.CENTER,
         });
         textBox.add_child(this._subtitle);
@@ -321,7 +322,7 @@ class QuickSettingsScreenSharingCard extends St.Button {
             y_align: Clutter.ActorAlign.CENTER,
         });
         stopContent.add_child(new St.Label({
-            text: 'Arrêter',
+            text: _('Stop'),
             y_align: Clutter.ActorAlign.CENTER,
         }));
         stopContent.add_child(new St.Icon({
@@ -363,7 +364,7 @@ class QuickSettingsScreenSharingCard extends St.Button {
         if (this._signalId && this._sharingIndicator) {
             try {
                 this._sharingIndicator.disconnect(this._signalId);
-            } catch (e) {}
+            } catch (_e) {}
             this._signalId = null;
         }
         super.destroy();
@@ -414,14 +415,14 @@ class QuickSettingsScreenRecordingCard extends St.Button {
 
         this._title = new St.Label({
             style_class: 'quick-settings-indicator-title',
-            text: 'Enregistrement vidéo',
+            text: _('Screen Recording'),
             y_align: Clutter.ActorAlign.CENTER,
         });
         textBox.add_child(this._title);
 
         this._subtitle = new St.Label({
             style_class: 'quick-settings-indicator-subtitle',
-            text: '0:00 - Enregistrement en cours',
+            text: _('%s - Recording').replace('%s', '0:00'),
             y_align: Clutter.ActorAlign.CENTER,
         });
         textBox.add_child(this._subtitle);
@@ -437,7 +438,7 @@ class QuickSettingsScreenRecordingCard extends St.Button {
             y_align: Clutter.ActorAlign.CENTER,
         });
         stopContent.add_child(new St.Label({
-            text: 'Arrêter',
+            text: _('Stop'),
             y_align: Clutter.ActorAlign.CENTER,
         }));
         stopContent.add_child(new St.Icon({
@@ -462,7 +463,7 @@ class QuickSettingsScreenRecordingCard extends St.Button {
         const mins = Math.floor(this._secondsPassed / 60);
         const secs = this._secondsPassed % 60;
         const formatted = `${mins}:${secs.toString().padStart(2, '0')}`;
-        this._subtitle.text = `${formatted} - Enregistrement en cours`;
+        this._subtitle.text = _('%s - Recording').replace('%s', formatted);
     }
 
     _stopRecording() {
@@ -504,7 +505,7 @@ class QuickSettingsScreenRecordingCard extends St.Button {
         if (this._notifyId) {
             try {
                 Main.screenshotUI.disconnect(this._notifyId);
-            } catch (e) {}
+            } catch (_e) {}
             this._notifyId = null;
         }
         super.destroy();
@@ -620,7 +621,6 @@ export class ArreraTopBar {
             );
         }
 
-        this._ensureAppIndicatorExtensionEnabled();
         this._updateNativeActivitiesVisibility();
         this._applyTheme();
         this._applyAppIndicatorPosition();
@@ -649,26 +649,6 @@ export class ArreraTopBar {
         }
 
         this._updateBarVisibility();
-    }
-
-    _ensureAppIndicatorExtensionEnabled() {
-        try {
-            const shellSettings = new Gio.Settings({ schema_id: 'org.gnome.shell' });
-            if (shellSettings.settings_schema?.has_key('enabled-extensions')) {
-                const enabledExtensions = shellSettings.get_strv('enabled-extensions');
-                const appIndicatorUuid = 'appindicatorsupport@rgcjonas.gmail.com';
-                if (!enabledExtensions.includes(appIndicatorUuid)) {
-                    const extPath = `/usr/share/gnome-shell/extensions/${appIndicatorUuid}`;
-                    const file = Gio.File.new_for_path(extPath);
-                    if (file.query_exists(null)) {
-                        enabledExtensions.push(appIndicatorUuid);
-                        shellSettings.set_strv('enabled-extensions', enabledExtensions);
-                    }
-                }
-            }
-        } catch (e) {
-            console.warn(`[ArreraTopBar] Erreur lors de l'activation de l'extension appindicator: ${e}`);
-        }
     }
 
     _addTimeout(interval, callback) {
@@ -1111,7 +1091,7 @@ export class ArreraTopBar {
         if (this._menuOpenSignalId && menu) {
             try {
                 menu.disconnect(this._menuOpenSignalId);
-            } catch (e) {}
+            } catch (_e) {}
             this._menuOpenSignalId = null;
         }
 
@@ -1120,7 +1100,7 @@ export class ArreraTopBar {
             if (parent) {
                 try {
                     parent.remove_child(this._indicatorsCardContainer);
-                } catch (e) {}
+                } catch (_e) {}
             }
 
             if (this._sharingCard) {
@@ -1364,7 +1344,7 @@ export class ArreraTopBar {
         // Déconnexion de la surveillance dynamique du panneau
         try {
             Main.panel?._rightBox?.disconnectObject(this);
-        } catch (e) {}
+        } catch (_e) {}
 
         // Déconnexion de l'Overview
         try {
@@ -1376,12 +1356,12 @@ export class ArreraTopBar {
         // Déconnexion de global.display (signal restacked)
         try {
             global.display?.disconnectObject(this);
-        } catch (e) {}
+        } catch (_e) {}
 
         // Rétablir inconditionnellement les indicateurs rattachés à Quick Settings
         try {
             this._restoreIndicatorsFromQuickSettings();
-        } catch (e) {}
+        } catch (_e) {}
 
         // Rétablir inconditionnellement les struts natifs de GNOME Shell
         this._setAffectsStruts(true);

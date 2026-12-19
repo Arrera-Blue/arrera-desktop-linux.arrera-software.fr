@@ -1,0 +1,300 @@
+// Palette Material 3 Expressive : une entrée par couleur d'accentuation GNOME.
+// Pour modifier ou ajouter une couleur, il suffit de changer cette table.
+
+$palettes: (
+    "blue": (
+        dark: (
+            surface: #162746,
+            surface-high: #203760,
+            surface-highest: #2c497c,
+            on-surface: #eef2fa,
+            primary: #a8c7fa,
+            container: #3462ac,
+            on-container: #e6f0ff,
+            outline: #82b2f8,
+            outline-alpha: 0.34,
+            separator: #94bcf8,
+            separator-alpha: 0.28,
+        ),
+        light: (
+            surface: #9ec5fe,
+            surface-high: #d6e8ff,
+            surface-highest: #e8f3ff,
+            on-surface: #0a1a38,
+            primary: #0e4bc4,
+            container: #68a2fc,
+            on-container: #051738,
+            outline: #124cb2,
+            outline-alpha: 0.28,
+            separator: #0e4bc4,
+            separator-alpha: 0.24,
+        ),
+    ),
+    "teal": (
+        dark: (
+            surface: #102e34,
+            surface-high: #184048,
+            surface-highest: #22545e,
+            on-surface: #eaf7f9,
+            primary: #7cd8e6,
+            container: #186c7a,
+            on-container: #dcf8fc,
+            outline: #6ccedc,
+            outline-alpha: 0.34,
+            separator: #6ccedc,
+            separator-alpha: 0.28,
+        ),
+        light: (
+            surface: #8edae6,
+            surface-high: #cef2f7,
+            surface-highest: #e2f9fc,
+            on-surface: #04262e,
+            primary: #005e6c,
+            container: #56c2d2,
+            on-container: #02232a,
+            outline: #006272,
+            outline-alpha: 0.28,
+            separator: #005e6c,
+            separator-alpha: 0.24,
+        ),
+    ),
+    "green": (
+        dark: (
+            surface: #142e1c,
+            surface-high: #1e4028,
+            surface-highest: #2a5436,
+            on-surface: #ecf8ee,
+            primary: #8fd99a,
+            container: #286e38,
+            on-container: #e0fae4,
+            outline: #7ed08c,
+            outline-alpha: 0.34,
+            separator: #7ed08c,
+            separator-alpha: 0.28,
+        ),
+        light: (
+            surface: #9cdea8,
+            surface-high: #d4f4da,
+            surface-highest: #e8faeb,
+            on-surface: #082810,
+            primary: #146629,
+            container: #68c67a,
+            on-container: #05260d,
+            outline: #166a2c,
+            outline-alpha: 0.28,
+            separator: #146629,
+            separator-alpha: 0.24,
+        ),
+    ),
+    "yellow": (
+        dark: (
+            surface: #362d12,
+            surface-high: #4a3d18,
+            surface-highest: #5e4e20,
+            on-surface: #fbf5e4,
+            primary: #f2cc59,
+            container: #846616,
+            on-container: #fff2c2,
+            outline: #ebca66,
+            outline-alpha: 0.36,
+            separator: #ebca66,
+            separator-alpha: 0.30,
+        ),
+        light: (
+            surface: #f6d678,
+            surface-high: #fcedc0,
+            surface-highest: #fff6d8,
+            on-surface: #2e2000,
+            primary: #805600,
+            container: #eaba3c,
+            on-container: #2b1c00,
+            outline: #8c6200,
+            outline-alpha: 0.30,
+            separator: #805600,
+            separator-alpha: 0.26,
+        ),
+    ),
+    "orange": (
+        dark: (
+            surface: #3c2214,
+            surface-high: #522f1c,
+            surface-highest: #683d24,
+            on-surface: #fcf1ea,
+            primary: #ffb68a,
+            container: #92461a,
+            on-container: #ffe8d9,
+            outline: #f5a676,
+            outline-alpha: 0.36,
+            separator: #f5a676,
+            separator-alpha: 0.30,
+        ),
+        light: (
+            surface: #febe98,
+            surface-high: #ffe0cc,
+            surface-highest: #ffeee2,
+            on-surface: #381404,
+            primary: #ad3e00,
+            container: #f69862,
+            on-container: #361202,
+            outline: #b0440a,
+            outline-alpha: 0.28,
+            separator: #ad3e00,
+            separator-alpha: 0.24,
+        ),
+    ),
+    "red": (
+        dark: (
+            surface: #3c181e,
+            surface-high: #52222a,
+            surface-highest: #682d36,
+            on-surface: #fceef0,
+            primary: #ffb3b9,
+            container: #962e3c,
+            on-container: #ffe5e8,
+            outline: #f594a0,
+            outline-alpha: 0.36,
+            separator: #f594a0,
+            separator-alpha: 0.30,
+        ),
+        light: (
+            surface: #feb2ba,
+            surface-high: #ffdade,
+            surface-highest: #ffecee,
+            on-surface: #3e0a12,
+            primary: #ad182c,
+            container: #f58694,
+            on-container: #3b070f,
+            outline: #b21e32,
+            outline-alpha: 0.28,
+            separator: #ad182c,
+            separator-alpha: 0.24,
+        ),
+    ),
+    "pink": (
+        dark: (
+            surface: #38182c,
+            surface-high: #4e223e,
+            surface-highest: #622c4e,
+            on-surface: #fbeef6,
+            primary: #f7b2d6,
+            container: #8a3062,
+            on-container: #ffe5f4,
+            outline: #f098ca,
+            outline-alpha: 0.36,
+            separator: #f098ca,
+            separator-alpha: 0.30,
+        ),
+        light: (
+            surface: #f8b2da,
+            surface-high: #fcdaee,
+            surface-highest: #ffecf7,
+            on-surface: #380a24,
+            primary: #9c2662,
+            container: #ee86c2,
+            on-container: #360721,
+            outline: #a42a6c,
+            outline-alpha: 0.28,
+            separator: #9c2662,
+            separator-alpha: 0.24,
+        ),
+    ),
+    "purple": (
+        dark: (
+            surface: #2c1c40,
+            surface-high: #3e2858,
+            surface-highest: #503470,
+            on-surface: #f5eefc,
+            primary: #ddb8ff,
+            container: #6c3898,
+            on-container: #f4e6ff,
+            outline: #d0a4f5,
+            outline-alpha: 0.36,
+            separator: #d0a4f5,
+            separator-alpha: 0.30,
+        ),
+        light: (
+            surface: #d4b4fc,
+            surface-high: #ecdcff,
+            surface-highest: #f6eeff,
+            on-surface: #260c40,
+            primary: #692296,
+            container: #b688f5,
+            on-container: #24083d,
+            outline: #702ea2,
+            outline-alpha: 0.28,
+            separator: #692296,
+            separator-alpha: 0.24,
+        ),
+    ),
+    "slate": (
+        dark: (
+            surface: #202832,
+            surface-high: #2e3846,
+            surface-highest: #3c4a5c,
+            on-surface: #eef3f8,
+            primary: #b8cadc,
+            container: #4a5e76,
+            on-container: #e6eff8,
+            outline: #a4bad2,
+            outline-alpha: 0.34,
+            separator: #a4bad2,
+            separator-alpha: 0.28,
+        ),
+        light: (
+            surface: #b6c6d8,
+            surface-high: #dce6f2,
+            surface-highest: #ecf2f9,
+            on-surface: #141e2a,
+            primary: #384e66,
+            container: #90a8c4,
+            on-container: #101b27,
+            outline: #3e546c,
+            outline-alpha: 0.28,
+            separator: #384e66,
+            separator-alpha: 0.24,
+        ),
+    ),
+);
+
+$accent: null;
+$scheme: null;
+$topbar: null;
+$popover: null;
+$theme: null;
+$surface: null;
+$surface-high: null;
+$surface-highest: null;
+$on-surface: null;
+$primary: null;
+$container: null;
+$on-container: null;
+$outline: null;
+$outline-alpha: null;
+$separator: null;
+$separator-alpha: null;
+
+// Répète le contenu pour chaque couleur et chaque mode, avec les variables ci-dessus.
+@mixin each-palette {
+    @each $name, $schemes in $palettes {
+        @each $mode, $p in $schemes {
+            $accent: $name !global;
+            $scheme: $mode !global;
+            $topbar: "#panel.topbar-theme-material-expressive.topbar-scheme-#{$mode}.topbar-accent-#{$name}" !global;
+            $popover: ".arrera-popover-material-expressive.topbar-scheme-#{$mode}.topbar-accent-#{$name}" !global;
+            $theme: ".theme-material-expressive.scheme-#{$mode}.accent-#{$name}" !global;
+            $surface: map-get($p, surface) !global;
+            $surface-high: map-get($p, surface-high) !global;
+            $surface-highest: map-get($p, surface-highest) !global;
+            $on-surface: map-get($p, on-surface) !global;
+            $primary: map-get($p, primary) !global;
+            $container: map-get($p, container) !global;
+            $on-container: map-get($p, on-container) !global;
+            $outline: map-get($p, outline) !global;
+            $outline-alpha: map-get($p, outline-alpha) !global;
+            $separator: map-get($p, separator) !global;
+            $separator-alpha: map-get($p, separator-alpha) !global;
+
+            @content;
+        }
+    }
+}

@@ -15,6 +15,7 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
 import { AppMenu } from 'resource:///org/gnome/shell/ui/appMenu.js';
@@ -131,8 +132,8 @@ class MacAppItem extends St.Button {
                 if (this._menu?._toggleFavoriteItem?.visible) {
                     const isFav = AppFavorites.getAppFavorites().isFavorite(this._app.get_id());
                     this._menu._toggleFavoriteItem.label.text = isFav
-                        ? 'Détacher des favoris'
-                        : 'Épingler aux favoris';
+                        ? _('Unpin from Favorites')
+                        : _('Pin to Favorites');
                 }
             };
 
@@ -333,9 +334,6 @@ export const AppLauncher = GObject.registerClass({
         if (this._extension?.dock instanceof Clutter.Actor)
             return this._extension.dock;
 
-        if (globalThis.arreraDock instanceof Clutter.Actor)
-            return globalThis.arreraDock;
-
         if (Main.uiGroup) {
             for (const child of Main.uiGroup.get_children()) {
                 if (!child)
@@ -448,14 +446,14 @@ export const AppLauncher = GObject.registerClass({
             if (this._headerIcon)
                 this._headerIcon.icon_name = 'edit-find-symbolic';
             if (this._searchEntry) {
-                this._searchEntry.hint_text = 'Recherche';
+                this._searchEntry.hint_text = _('Search');
                 this._searchEntry.add_style_class_name('is-spotlight-bar');
             }
         } else {
             if (this._headerIcon)
                 this._headerIcon.icon_name = 'view-app-grid-symbolic';
             if (this._searchEntry) {
-                this._searchEntry.hint_text = 'Applications';
+                this._searchEntry.hint_text = _('Applications');
                 this._searchEntry.remove_style_class_name('is-spotlight-bar');
             }
         }
@@ -489,7 +487,7 @@ export const AppLauncher = GObject.registerClass({
         // Search Entry
         this._searchEntry = new St.Entry({
             style_class: 'mac-launcher-search-entry',
-            hint_text: this.isArreraSpotActive ? 'Recherche' : 'Applications',
+            hint_text: this.isArreraSpotActive ? _('Search') : _('Applications'),
             can_focus: true,
             x_expand: true,
             track_hover: true,

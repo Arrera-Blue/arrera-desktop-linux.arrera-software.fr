@@ -41,7 +41,8 @@ fi
 
 # 3. Recompiler les schémas GSettings locaux
 echo "==> Compilation du schéma GSettings local..."
-glib-compile-schemas schemas/
+glib-compile-schemas --strict schemas/
+./build_locale.sh
 
 # 4. Enregistrer dans le cache utilisateur glib si accessible
 mkdir -p "$HOME/.local/share/glib-2.0/schemas" 2>/dev/null || true
@@ -50,10 +51,14 @@ if [ -d "$HOME/.local/share/glib-2.0/schemas" ]; then
     glib-compile-schemas "$HOME/.local/share/glib-2.0/schemas" 2>/dev/null || true
 fi
 
-# 5. S'assurer que le mode sans échec de GNOME Shell est levé et l'extension activée
+# 5. S'assurer que le mode sans échec de GNOME Shell est levé
 rm -f "/run/user/$(id -u)/gnome-shell-disable-extensions" 2>/dev/null || true
-gsettings set org.gnome.shell disable-user-extensions false 2>/dev/null || true
-gsettings set org.gnome.shell enabled-extensions "['arrera-desktop@linux.arrera-software.fr']" 2>/dev/null || true
+
+# La session de test a ses propres réglages (dconf), séparés de ceux de la vraie session :
+# la liste des extensions et les raccourcis du développeur ne sont jamais modifiés.
+DEV_CONFIG_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/arrera-desktop-dev/config"
+mkdir -p "${DEV_CONFIG_DIR}"
+echo "==> Réglages de la session de test : ${DEV_CONFIG_DIR}"
 
 # 6. Optimisations de performance pour le lancement :
 # - Désactiver AT-SPI bridge
@@ -72,8 +77,17 @@ if [ -n "$DUMMY_DBUS_DIR" ] && [ -d "$DUMMY_DBUS_DIR" ]; then
 Name=org.freedesktop.secrets
 Exec=/usr/bin/false
 EOF
+
+    # Charger ce dossier de travail plutôt que la version installée par le RPM :
+    # GNOME Shell exige un dossier portant le nom de l'UUID et garde le premier trouvé.
+    mkdir -p "${DUMMY_DBUS_DIR}/gnome-shell/extensions"
+    ln -s "${ROOT_DIR}" "${DUMMY_DBUS_DIR}/gnome-shell/extensions/arrera-desktop@linux.arrera-software.fr"
+
     export XDG_DATA_DIRS="${DUMMY_DBUS_DIR}:${XDG_DATA_DIRS:-/usr/local/share/:/usr/share/}"
     trap 'rm -rf "${DUMMY_DBUS_DIR}" 2>/dev/null || true' EXIT
+else
+    echo -e "${RED}❌ Impossible de créer le dossier temporaire de la session de test${NC}"
+    exit 1
 fi
 
 echo -e "${GREEN}==> Lancement de la fenêtre de test GNOME Shell ($NESTED_FLAGS)...${NC}"
@@ -81,4 +95,9 @@ echo -e "${YELLOW}La fenêtre 'Mutter Development Kit' va s'ouvrir. Fermez-la po
 echo ""
 
 # 7. Lancement de la session imbriquée Wayland
-exec dbus-run-session -- gnome-shell $NESTED_FLAGS
+# Pas de 'exec' ici : sinon le nettoyage prévu par 'trap' ne serait jamais exécuté
+XDG_CONFIG_HOME="${DEV_CONFIG_DIR}" dbus-run-session -- bash -c '
+    gsettings set org.gnome.shell disable-user-extensions false
+    gsettings set org.gnome.shell enabled-extensions "['"'arrera-desktop@linux.arrera-software.fr'"']"
+    exec gnome-shell "$@"
+' gnome-shell ${NESTED_FLAGS}

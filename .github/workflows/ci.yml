@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run lint
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer les outils
+        run: sudo apt-get update && sudo apt-get install -y libglib2.0-dev-bin gettext sassc
+      - name: Schéma GSettings
+        run: glib-compile-schemas --strict --dry-run schemas
+      - name: Feuille de style
+        run: ./build_css.sh --check
+      - name: Traductions
+        run: ./build_locale.sh

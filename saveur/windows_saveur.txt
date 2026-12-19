@@ -39,6 +39,6 @@ super-key-opens-launcher=true
 enable-arrera-spot=false
 
 [gestures]
-enable-shake-to-screenshot=false
+enable-shake-to-screenshot=true
 enable-forge=false
 enable-desktop-icons=true

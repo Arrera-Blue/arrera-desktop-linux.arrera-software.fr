@@ -32,6 +32,8 @@ rsync -a \
     --exclude='.ruby-lsp' \
     --exclude='build_rpm*' \
     --exclude='output' \
+    --exclude='locale' \
+    --exclude='node_modules' \
     --exclude='build.sh' \
     --exclude='*.tar.gz' \
     "${ROOT_DIR}/" "${TMP_ARCHIVE_DIR}/${TARBALL_NAME}/"

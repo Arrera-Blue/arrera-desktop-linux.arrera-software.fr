@@ -23,6 +23,12 @@ Bascule rapide via le script interactif :
 
 ---
 
+## ⚠️ Extensions incompatibles
+
+**Dash to Dock** et **Dash to Panel** gèrent aussi le dock ou la barre. Le paquet RPM ne peut pas être installé en même temps qu'elles, et Arrera Desktop les désactive si elles ont été installées autrement.
+
+---
+
 ## 🛠️ Développement et Tests
 
 ### Compilation des schémas GSettings
@@ -35,7 +41,34 @@ Bascule rapide via le script interactif :
 ./launch_dev.sh
 ```
 
+La session de test a ses propres réglages : ceux de votre vraie session ne sont pas modifiés.
+
+### Modifier le style
+`stylesheet.css` est généré : modifiez les fichiers de `styles/` (les couleurs sont dans `styles/_palette.scss`), puis lancez :
+```bash
+./build_css.sh
+```
+
+### Traductions
+Les textes du code sont en anglais et traduits dans `po/`. Après avoir ajouté ou modifié un texte :
+```bash
+./build_locale.sh --update   # met à jour po/*.po, à compléter ensuite
+./build_locale.sh            # compile dans locale/
+```
+
+### Vérification du code
+```bash
+npm install
+npm run lint
+```
+
 ### Construction du paquet RPM
 ```bash
 ./build.sh
 ```
+
+---
+
+## 📄 Licence
+
+GPL-2.0-or-later, voir [LICENSE](LICENSE).

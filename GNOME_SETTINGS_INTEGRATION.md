@@ -137,8 +137,10 @@
 * **Comportement** : Lorsqu'Arrera Spot est activé, la barre de recherche du App Menu lui délègue automatiquement les requêtes, et la recherche native de l'Overview GNOME est masquée pour préserver l'espace vertical aux vignettes d'espaces de travail.
 
 ### `spotlight-shortcut` (tableau de chaînes `as`)
-* **Description** : Combinaisons de touches configurées pour basculer la barre de recherche Arrera Spot.
-* **Valeur par défaut** : `['<Super>space', '<Ctrl>space', '<Alt>space']`.
+* **Description** : Raccourci clavier qui bascule la barre de recherche Arrera Spot.
+* **Valeurs** : `['<Super>space']` *(défaut)* ou `[]` *(raccourci désactivé)*. Le schéma refuse toute autre touche.
+* **Interface** : à présenter comme un interrupteur, pas comme un choix de touche.
+* **Changement de clavier** : tant qu'Arrera Spot et son raccourci sont actifs, `Super+Espace` est retiré de `switch-input-source` (et d'IBus) et remplacé par `Super+Alt+Espace`. Les raccourcis d'origine sont sauvegardés dans GSettings, puis rétablis à la désactivation, même après un plantage.
 
 ---
 

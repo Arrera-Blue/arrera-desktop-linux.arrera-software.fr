@@ -232,9 +232,13 @@
     </key>
 
     <key name="spotlight-shortcut" type="as">
-      <default>['&lt;Super&gt;space', '&lt;Ctrl&gt;space', '&lt;Alt&gt;space']</default>
+      <!-- Seules valeurs possibles : ['<Super>space'] ou [] (raccourci désactivé) -->
+      <choices>
+        <choice value='&lt;Super&gt;space'/>
+      </choices>
+      <default>['&lt;Super&gt;space']</default>
       <summary>Raccourci pour ouvrir Arrera Spot</summary>
-      <description>Combinaison de touches pour basculer l'affichage de la barre de recherche Arrera Spot (par défaut Windows + Espace, ou Ctrl + Espace / Alt + Espace en fenêtre imbriquée).</description>
+      <description>Super + Espace (par défaut) pour basculer l'affichage de la barre de recherche Arrera Spot, ou liste vide pour désactiver le raccourci. Aucune autre touche n'est acceptée. Les raccourcis de changement de clavier en conflit sont libérés, et remplacés par Super + Alt + Espace.</description>
     </key>
 
     <!-- ========================================== -->
@@ -248,7 +252,7 @@
     </key>
 
     <key name="enable-forge" type="b">
-      <default>true</default>
+      <default>false</default>
       <summary>Activer l'extension Forge (tiling de fenêtres)</summary>
       <description>Active ou désactive automatiquement l'extension externe Forge (forge@jmmaranan.com) si elle est installée sur le système.</description>
     </key>
@@ -257,6 +261,28 @@
       <default>false</default>
       <summary>Activer l'extension Desktop Icone (icônes sur le bureau)</summary>
       <description>Active ou désactive automatiquement l'extension externe Desktop Icone (desktop-icone@linux.arrera-software.fr) si elle est installée sur le système.</description>
+    </key>
+
+    <!-- ========================================== -->
+    <!--  État interne (ne pas modifier à la main)  -->
+    <!-- ========================================== -->
+
+    <key name="companion-extensions-applied" type="a{sb}">
+      <default>{}</default>
+      <summary>Derniers réglages appliqués aux extensions compagnon</summary>
+      <description>Usage interne. Permet de n'appliquer un réglage qu'une fois, pour respecter les choix faits ensuite dans l'application Extensions.</description>
+    </key>
+
+    <key name="saved-switch-input-source" type="as">
+      <default>[]</default>
+      <summary>Raccourcis GNOME de changement de clavier à rétablir</summary>
+      <description>Usage interne. Valeur d'origine de switch-input-source, rétablie à la désactivation d'Arrera Spot.</description>
+    </key>
+
+    <key name="saved-ibus-triggers" type="as">
+      <default>[]</default>
+      <summary>Raccourcis IBus à rétablir</summary>
+      <description>Usage interne. Valeur d'origine des raccourcis IBus, rétablie à la désactivation d'Arrera Spot.</description>
     </key>
 
   </schema>

@@ -15,6 +15,7 @@ import Pango from 'gi://Pango';
 import Shell from 'gi://Shell';
 import St from 'gi://St';
 
+import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 // Promisification pour les méthodes d'E/S asynchrones
@@ -35,12 +36,12 @@ function safeEvalMath(expr) {
         return null;
     const clean = expr.trim().replace(/\s+/g, '');
     // Uniquement chiffres, virgules, points et opérateurs arithmétiques standards
-    if (!/^[\d\.\,\+\-\*\/\%\^\(\)]+$/.test(clean))
+    if (!/^[\d.,+\-*/%^()]+$/.test(clean))
         return null;
     // Remplacer virgule décimale par point
     let normalized = clean.replace(/,/g, '.').replace(/\^/g, '**');
     // Vérifier la présence d'au moins un opérateur
-    if (!/[\+\-\*\/\%\*]/.test(normalized))
+    if (!/[+\-*/%]/.test(normalized))
         return null;
 
     try {
@@ -368,7 +369,7 @@ export const ArreraSpot = GObject.registerClass({
         // Champ texte
         this._searchEntry = new St.Entry({
             style_class: 'arrera-spot-entry',
-            hint_text: 'Recherche',
+            hint_text: _('Search'),
             can_focus: true,
             x_expand: true,
         });
@@ -432,7 +433,7 @@ export const ArreraSpot = GObject.registerClass({
         });
 
         const shortcutsHint = new St.Label({
-            text: '↑ ↓ Naviguer   •   ↵ Ouvrir   •   Échap Fermer',
+            text: _('↑ ↓ Navigate   •   ↵ Open   •   Esc Close'),
             style_class: 'arrera-spot-footer-text',
             x_expand: true,
         });
@@ -558,15 +559,15 @@ export const ArreraSpot = GObject.registerClass({
         // 1. Calculatrice instantanée
         const mathResult = safeEvalMath(query);
         if (mathResult !== null) {
-            this._addCategoryHeader('Calculatrice');
+            this._addCategoryHeader(_('Calculator'));
             const item = new ArreraSpotItem({
                 title: `= ${mathResult}`,
-                subtitle: `Résultat pour "${query}" (clic pour copier)`,
+                subtitle: _('Result for “%s” (click to copy)').replace('%s', () => query),
                 icon: new St.Icon({
                     icon_name: 'accessories-calculator-symbolic',
                     icon_size: 24,
                 }),
-                badgeText: 'Calcul',
+                badgeText: _('Calculation'),
                 onActivate: () => {
                     const clipboard = St.Clipboard.get_default();
                     clipboard.set_text(St.ClipboardType.CLIPBOARD, String(mathResult));
@@ -583,7 +584,7 @@ export const ArreraSpot = GObject.registerClass({
             this._appIndex = buildAppIndex(this._appSystem);
         const appResults = searchApplications(query, this._appIndex);
         if (appResults.length > 0) {
-            this._addCategoryHeader('Applications');
+            this._addCategoryHeader(_('Applications'));
             for (const app of appResults) {
                 let iconActor = null;
                 try {
@@ -599,7 +600,7 @@ export const ArreraSpot = GObject.registerClass({
                     title: app.get_name(),
                     subtitle: app.get_description() || app.get_id(),
                     icon: iconActor,
-                    badgeText: 'Application',
+                    badgeText: _('Application'),
                     onActivate: () => {
                         try {
                             if (app.can_open_new_window() && app.state === Shell.AppState.RUNNING)
@@ -640,7 +641,7 @@ export const ArreraSpot = GObject.registerClass({
                             gicon: file.icon || Gio.ThemedIcon.new('text-x-generic'),
                             icon_size: 26,
                         }),
-                        badgeText: file.isDir ? 'Dossier' : 'Fichier',
+                        badgeText: file.isDir ? _('Folder') : _('File'),
                         onActivate: () => {
                             try {
                                 Gio.AppInfo.launch_default_for_uri(file.uri, null);
@@ -691,7 +692,7 @@ export const ArreraSpot = GObject.registerClass({
             x_expand: true,
         });
         const label = new St.Label({
-            text: `Aucun résultat pour "${query}"`,
+            text: _('No results for “%s”').replace('%s', () => query),
             style_class: 'arrera-spot-empty-label',
         });
         emptyBox.add_child(label);

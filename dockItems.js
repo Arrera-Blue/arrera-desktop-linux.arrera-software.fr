@@ -14,6 +14,7 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 import GnomeDesktop from 'gi://GnomeDesktop?version=4.0';
 
+import { gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 import { AppMenu } from 'resource:///org/gnome/shell/ui/appMenu.js';
 import * as BoxPointer from 'resource:///org/gnome/shell/ui/boxpointer.js';
 import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
@@ -186,7 +187,7 @@ export const DockAppIcon = GObject.registerClass(
             this.connect('menu-state-changed', (_actor, opened) => {
                 if (opened) {
                     this._hideTooltip();
-                    const appMenu = this._dock?._extension?.appLauncher || this._extension?.appLauncher || globalThis.arreraAppMenu;
+                    const appMenu = this._dock?._extension?.appLauncher;
                     if (appMenu?.isOpen)
                         appMenu.close();
                 }
@@ -348,8 +349,8 @@ export const DockAppIcon = GObject.registerClass(
                     if (this._menu?._toggleFavoriteItem?.visible) {
                         const isFav = this._dock?._appFavorites?.isFavorite(this.app.get_id());
                         this._menu._toggleFavoriteItem.label.text = isFav
-                            ? 'Détacher du dock'
-                            : 'Épingler au dock';
+                            ? _('Unpin from Dock')
+                            : _('Pin to Dock');
                     }
                 };
 
@@ -427,7 +428,7 @@ export const DockAppIcon = GObject.registerClass(
 
             this._hideTooltip();
 
-            const appMenu = this._dock?._extension?.appLauncher || this._extension?.appLauncher || globalThis.arreraAppMenu;
+            const appMenu = this._dock?._extension?.appLauncher;
             if (appMenu?.isOpen)
                 appMenu.close();
 
@@ -709,12 +710,6 @@ export const ShowAppsButton = GObject.registerClass(
                     appLauncher.toggle();
                     return;
                 }
-
-                const appMenu = globalThis.arreraAppMenu || Main.extensionManager?.lookup('app-menu@linux.arrera-software.fr')?.stateObj;
-                if (appMenu && typeof appMenu.toggle === 'function') {
-                    appMenu.toggle();
-                    return;
-                }
             }
 
             // Comportement standard GNOME : basculer l'aperçu GNOME Shell vers la grille d'applications
@@ -735,7 +730,7 @@ export const ShowAppsButton = GObject.registerClass(
         _updateState() {
             const useArreraMenu = (this._dock?._settings?.get_string('app-menu-mode') || 'normal') !== 'gnome';
             if (useArreraMenu) {
-                const appLauncher = this._dock?._extension?.appLauncher || globalThis.arreraAppMenu;
+                const appLauncher = this._dock?._extension?.appLauncher;
                 if (appLauncher?.isOpen) {
                     this.add_style_pseudo_class('checked');
                     return;
@@ -1096,8 +1091,8 @@ export const ActivitiesButton = GObject.registerClass(
                 if (wantsCustomApp && !appId) {
                     try {
                         Main.notify(
-                            _('Arrera'),
-                            _('Lancement d’application activé mais aucune application configurée dans la Top Bar (option 15).')
+                            'Arrera',
+                            _('Launching an application is enabled, but no application has been chosen.')
                         );
                     } catch (_e) {}
                 }
@@ -1189,7 +1184,7 @@ export const ActivitiesButton = GObject.registerClass(
             });
         }
 
-        handleDragOver(source, _actor, _x, _y, _time) {
+        handleDragOver(_source, _actor, _x, _y, _time) {
             if (Main.overview.shouldToggleByCornerOrButton?.() ?? true) {
                 Main.overview.show();
             }
@@ -1354,7 +1349,7 @@ export const DockNativeActivitiesButton = GObject.registerClass(
             });
         }
 
-        handleDragOver(source, _actor, _x, _y, _time) {
+        handleDragOver(_source, _actor, _x, _y, _time) {
             if (Main.overview.shouldToggleByCornerOrButton?.() ?? true) {
                 Main.overview.show();
             }
@@ -1695,7 +1690,7 @@ export const DockQuickSettingsTile = GObject.registerClass(
             if (!this._tooltip) {
                 this._tooltip = new St.Label({
                     style_class: 'dock-tooltip',
-                    text: _('Quick Settings') || 'Paramètres rapides',
+                    text: _('Quick Settings'),
                 });
                 this._tooltip.connect('destroy', () => {
                     this._tooltip = null;

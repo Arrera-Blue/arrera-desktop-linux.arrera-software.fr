@@ -15,14 +15,11 @@ import Shell from 'gi://Shell';
 import St from 'gi://St';
 
 import * as AppFavorites from 'resource:///org/gnome/shell/ui/appFavorites.js';
-import * as Dash from 'resource:///org/gnome/shell/ui/dash.js';
 import * as DND from 'resource:///org/gnome/shell/ui/dnd.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
-import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewControls.js';
 
 import {
     SIZES,
-    DEFAULT_ICON_SIZE,
     DOCK_HEIGHT,
     VALID_DOCK_POSITIONS,
     getTopbarSettings,
@@ -143,7 +140,7 @@ export const ArreraDock = GObject.registerClass(
             this.add_child(this._dockPill);
 
             this._dockPill.connect('button-press-event', (_actor, event) => {
-                const appMenu = this._dock?._extension?.appLauncher || this._extension?.appLauncher || globalThis.arreraAppMenu;
+                const appMenu = this._extension?.appLauncher;
                 if (event.get_source() === this._dockPill && appMenu?.isOpen) {
                     appMenu.close();
                     return Clutter.EVENT_STOP;
@@ -562,9 +559,6 @@ export const ArreraDock = GObject.registerClass(
                 return;
             }
 
-            const val = stateAdjustment.value;
-            const { initialState, finalState } = stateAdjustment.getStateTransitionParams();
-
             // Le dock Arrera remplace le Dash natif : il reste pleinement visible dans l'Overview
             const factor = 1.0;
 
@@ -647,7 +641,7 @@ export const ArreraDock = GObject.registerClass(
             if (!this._islandMode || !this._isIslandRevealed)
                 return;
 
-            const appMenu = this._dock?._extension?.appLauncher || this._extension?.appLauncher || globalThis.arreraAppMenu;
+            const appMenu = this._extension?.appLauncher;
             if (Main.overview.visible || appMenu?.isOpen || this._openMenusCount > 0 || this._trayFlyout?.isOpen)
                 return;
 
@@ -656,7 +650,7 @@ export const ArreraDock = GObject.registerClass(
 
             this._edgeLeaveTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 400, () => {
                 this._edgeLeaveTimeoutId = 0;
-                const menu = this._dock?._extension?.appLauncher || this._extension?.appLauncher || globalThis.arreraAppMenu;
+                const menu = this._extension?.appLauncher;
                 if (!this.hover && !this._dockPill.hover && !this._edgeTrigger?.hover &&
                     !this._openMenusCount && !menu?.isOpen && !this._trayFlyout?.isOpen &&
                     !Main.overview.visible) {
@@ -833,7 +827,7 @@ export const ArreraDock = GObject.registerClass(
             if (this._islandMode || !this._autohide)
                 return;
 
-            const appMenu = this._dock?._extension?.appLauncher || this._extension?.appLauncher || globalThis.arreraAppMenu;
+            const appMenu = this._extension?.appLauncher;
             if (Main.overview.visible || appMenu?.isOpen || this._openMenusCount > 0)
                 return;
 
@@ -842,7 +836,7 @@ export const ArreraDock = GObject.registerClass(
 
             this._autohideTimeoutId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, 350, () => {
                 this._autohideTimeoutId = 0;
-                const menu = this._dock?._extension?.appLauncher || this._extension?.appLauncher || globalThis.arreraAppMenu;
+                const menu = this._extension?.appLauncher;
                 if (!this.hover && !this._dockPill.hover && !this._openMenusCount && !menu?.isOpen && !Main.overview.visible) {
                     this._hideDock();
                 }
@@ -1125,6 +1119,7 @@ export const ArreraDock = GObject.registerClass(
             const topActivities = Main.panel?.statusArea?.activities;
             if (topActivities) {
                 const targetActor = topActivities.container || topActivities;
+                const topbarKeepActivities = this._getTopbarSettings()?.get_boolean('keep-activities-button') ?? false;
                 const shouldKeepInTopBar = topbarLaunchApp && topbarKeepActivities;
 
                 if (shouldKeepInTopBar) {
@@ -1348,7 +1343,6 @@ export const ArreraDock = GObject.registerClass(
             }
 
             // Handle GPaste and AppIndicators in bottom mode or vertical/island mode
-            const isBottomMode = (this._position === 'bottom');
             const isVertical = this._position === 'left' || this._position === 'right';
             const shouldAdoptTray = this.isTrayAdopted;
 

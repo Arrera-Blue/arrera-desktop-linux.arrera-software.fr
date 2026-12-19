@@ -39,12 +39,14 @@ echo ""
 
 install_fedora() {
     echo -e "==> Installation des paquets via ${GREEN}dnf${NC}..."
-    echo -e "Paquets requis : dbus-daemon (pour dbus-run-session), mutter-devkit (fenêtre de test), glib2-devel, gnome-shell, gjs, gpaste, gnome-shell-extension-gpaste, rpm-build, rpmdevtools, rsync"
+    echo -e "Paquets requis : dbus-daemon (pour dbus-run-session), mutter-devkit (fenêtre de test), glib2-devel, gettext, sassc, gnome-shell, gjs, gpaste, gnome-shell-extension-gpaste, rpm-build, rpmdevtools, rsync"
     echo ""
     $SUDO dnf install -y \
         dbus-daemon \
         mutter-devkit \
         glib2-devel \
+        gettext \
+        sassc \
         gnome-shell \
         gjs \
         gpaste \
@@ -60,6 +62,8 @@ install_debian_ubuntu() {
     $SUDO apt-get install -y \
         dbus-x11 \
         libglib2.0-bin \
+        gettext \
+        sassc \
         gnome-shell \
         gjs \
         rpm \
@@ -71,6 +75,8 @@ install_arch() {
     $SUDO pacman -Sy --noconfirm --needed \
         dbus \
         glib2 \
+        gettext \
+        sassc \
         gnome-shell \
         gjs \
         rpm-tools \
@@ -82,6 +88,8 @@ install_opensuse() {
     $SUDO zypper install -y \
         dbus-1 \
         glib2-devel \
+        gettext-tools \
+        sassc \
         gnome-shell \
         gjs \
         rpm-build \
@@ -134,6 +142,8 @@ check_cmd() {
 check_cmd "dbus-run-session" "Isolation D-Bus pour session de test imbriquée"
 check_cmd "mutter-devkit" "Afficheur de fenêtre de test Mutter (GNOME 49/50)"
 check_cmd "glib-compile-schemas" "Compilation des schémas GSettings"
+check_cmd "msgfmt" "Compilation des traductions"
+check_cmd "sassc" "Génération de stylesheet.css"
 check_cmd "gnome-shell" "Compositor et environnement GNOME Shell"
 check_cmd "gjs" "Moteur JavaScript GNOME"
 check_cmd "gsettings" "Configuration des paramètres GNOME"

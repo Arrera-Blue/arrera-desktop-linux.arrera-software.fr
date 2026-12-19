@@ -13,7 +13,7 @@ import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 
-import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
+import { Extension, gettext as _ } from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as OverviewControls from 'resource:///org/gnome/shell/ui/overviewControls.js';
 
@@ -23,19 +23,53 @@ import { AppLauncher } from './appLauncher.js';
 import { ArreraSpot } from './arreraSpot.js';
 import { MouseShakeDetector } from './mouseShake.js';
 
+const APPINDICATOR_UUID = 'appindicatorsupport@rgcjonas.gmail.com';
+
+// Ces extensions gèrent aussi le dock ou la barre : elles ne peuvent pas cohabiter avec Arrera Desktop
+const INCOMPATIBLE_EXTENSIONS = [
+    { name: 'Dash to Dock', uuid: 'dash-to-dock@micxgx.gmail.com' },
+    { name: 'Dash to Panel', uuid: 'dash-to-panel@jderose9.github.com' },
+];
+
+// Extensions compagnon pilotées par un réglage Arrera (interrupteurs du Centre de contrôle)
+const COMPANION_EXTENSIONS = [
+    { name: 'forge', uuid: 'forge@jmmaranan.com', key: 'enable-forge' },
+    { name: 'desktop-icons', uuid: 'desktop-icone@linux.arrera-software.fr', key: 'enable-desktop-icons' },
+];
+
+// Délai avant de réagir à un changement d'extensions. Plus long que le rechargement fait par
+// le Centre de contrôle (250 ms) quand une saveur est appliquée, pour ne pas l'interrompre.
+const COMPANION_SYNC_DELAY_MS = 500;
+
+// Raccourcis de changement de clavier pouvant entrer en conflit avec Arrera Spot.
+// 'fallback' remplace le raccourci retiré, pour toujours pouvoir changer de clavier.
+const INPUT_SOURCE_SHORTCUTS = [
+    {
+        schema: 'org.gnome.desktop.wm.keybindings',
+        key: 'switch-input-source',
+        backupKey: 'saved-switch-input-source',
+        fallback: '<Super><Alt>space',
+    },
+    {
+        schema: 'org.freedesktop.ibus.general.hotkey',
+        key: 'triggers',
+        backupKey: 'saved-ibus-triggers',
+        fallback: null,
+    },
+];
+
 export default class ArreraDesktopExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
 
-        // Enregistrements globaux pour rétrocompatibilité
-        globalThis.arreraDesktop = this;
+        // À faire en premier : elles doivent rendre le dash natif avant qu'Arrera le remplace
+        this._disableIncompatibleExtensions();
 
         // 1. Initialiser le contrôleur de la Top Bar
         this._topBar = new ArreraTopBar(this, this._settings);
 
         // 2. Initialiser le Dock
         this._dock = new ArreraDock(this);
-        globalThis.arreraDock = this._dock;
 
         // Désactiver l'overview au démarrage si demandé
         this._setupStartupOverview();
@@ -45,18 +79,20 @@ export default class ArreraDesktopExtension extends Extension {
         this._appMenuMode = this._settings?.get_string('app-menu-mode') || 'normal';
 
         this._appLauncher = new AppLauncher(this);
-        globalThis.arreraAppMenu = this._appLauncher;
 
         // 4. Initialiser Arrera Spot (barre de recherche rapide Spotlight)
         this._enableArreraSpot = this._settings?.get_boolean('enable-arrera-spot') ?? true;
         if (this._enableArreraSpot)
             this._setupArreraSpot();
+        else
+            this._restoreInputSourceShortcuts(); // restes éventuels d'un plantage
 
         // 5. Initialiser le détecteur de secouement de souris (capture d'écran)
         this._mouseShakeDetector = new MouseShakeDetector(this);
 
-        // 6. Synchroniser les extensions compagnon (GPaste et Forge)
+        // 6. Synchroniser les extensions compagnon (GPaste, Forge, Desktop Icone, AppIndicator)
         this._syncExternalExtensions();
+        this._watchExternalExtensions();
 
         // Synchroniser l'état du lanceur avec les boutons d'applications
         this._appLauncher.connectObject(
@@ -209,43 +245,153 @@ export default class ArreraDesktopExtension extends Extension {
         return paths.some(p => Gio.File.new_for_path(p).query_exists(null));
     }
 
+    _isExternalExtensionEnabled(uuid) {
+        // 'disabled-extensions' est prioritaire sur 'enabled-extensions' dans GNOME Shell
+        return global.settings.get_strv('enabled-extensions').includes(uuid) &&
+            !global.settings.get_strv('disabled-extensions').includes(uuid);
+    }
+
     _setExternalExtensionEnabled(uuid, enabled) {
+        const update = (key, present) => {
+            const current = global.settings.get_strv(key);
+            if (current.includes(uuid) === present)
+                return;
+            global.settings.set_strv(key, present
+                ? [...current, uuid]
+                : current.filter(id => id !== uuid));
+        };
+
+        // Même comportement que l'application Extensions de GNOME
+        update('disabled-extensions', !enabled);
+        update('enabled-extensions', enabled);
+    }
+
+    /**
+     * Applique le réglage d'une extension compagnon, une seule fois par valeur.
+     *
+     * La dernière valeur appliquée est mémorisée : si l'utilisateur change ensuite
+     * l'état de l'extension dans l'application Extensions, son choix est respecté
+     * et le réglage Arrera s'y adapte (voir _adoptCompanionStates).
+     *
+     * @param {string} name - nom court servant à mémoriser la valeur appliquée
+     * @param {string} uuid - UUID de l'extension compagnon
+     * @param {string|null} key - clé GSettings associée, ou null si toujours active
+     * @param {boolean} starting - vrai à l'activation, faux si le réglage vient de changer
+     */
+    _syncCompanionExtension(name, uuid, key, starting = false) {
         try {
-            const shellSettings = new Gio.Settings({ schema_id: 'org.gnome.shell' });
-            if (!shellSettings.settings_schema?.has_key('enabled-extensions'))
+            if (!this._isExternalExtensionInstalled(uuid))
                 return;
 
-            const current = shellSettings.get_strv('enabled-extensions');
-            const isEnabled = current.includes(uuid);
+            const applied = this._settings.get_value('companion-extensions-applied').deepUnpack();
+            let wanted = key ? this._settings.get_boolean(key) : true;
+            if (applied[name] === wanted)
+                return;
 
-            if (enabled && !isEnabled) {
-                if (!this._isExternalExtensionInstalled(uuid))
-                    return;
-                shellSettings.set_strv('enabled-extensions', [...current, uuid]);
-            } else if (!enabled && isEnabled) {
-                shellSettings.set_strv('enabled-extensions', current.filter(id => id !== uuid));
+            // Première synchronisation sans choix explicite : ne pas couper une extension
+            // déjà utilisée, mais aligner le réglage sur son état réel.
+            if (starting && key && !(name in applied) && !wanted &&
+                this._settings.get_user_value(key) === null &&
+                this._isExternalExtensionEnabled(uuid)) {
+                wanted = true;
+                this._settings.set_boolean(key, true);
             }
+
+            this._setExternalExtensionEnabled(uuid, wanted);
+            applied[name] = wanted;
+            this._settings.set_value('companion-extensions-applied', new GLib.Variant('a{sb}', applied));
         } catch (e) {
             console.warn(`[ArreraDesktop] Impossible de synchroniser l'extension ${uuid}: ${e}`);
         }
     }
 
-    _syncForgeExtension() {
-        const enabled = this._settings?.get_boolean('enable-forge') ?? true;
-        this._setExternalExtensionEnabled('forge@jmmaranan.com', enabled);
+    _disableIncompatibleExtensions() {
+        for (const { name, uuid } of INCOMPATIBLE_EXTENSIONS) {
+            if (!this._isExternalExtensionEnabled(uuid))
+                continue;
+
+            this._setExternalExtensionEnabled(uuid, false);
+            Main.notify('Arrera Desktop',
+                _('%s was turned off because it is not compatible with Arrera Desktop.').replace('%s', name));
+        }
     }
 
-    _syncDesktopIconsExtension() {
-        const enabled = this._settings?.get_boolean('enable-desktop-icons') ?? false;
-        this._setExternalExtensionEnabled('desktop-icone@linux.arrera-software.fr', enabled);
+    _ensureAppIndicatorEnabled() {
+        // AppIndicator fait partie du bureau Arrera : il ne peut pas être désactivé
+        if (this._isExternalExtensionInstalled(APPINDICATOR_UUID))
+            this._setExternalExtensionEnabled(APPINDICATOR_UUID, true);
+    }
+
+    /**
+     * Aligne les réglages Arrera sur l'état réel des extensions compagnon, pour que
+     * les interrupteurs du Centre de contrôle restent justes quand l'utilisateur
+     * passe par l'application Extensions.
+     */
+    _adoptCompanionStates() {
+        const applied = this._settings.get_value('companion-extensions-applied').deepUnpack();
+
+        for (const { name, uuid, key } of COMPANION_EXTENSIONS) {
+            if (!(name in applied) || !this._isExternalExtensionInstalled(uuid))
+                continue;
+
+            const actual = this._isExternalExtensionEnabled(uuid);
+            if (actual === this._settings.get_boolean(key))
+                continue;
+
+            // Mémoriser d'abord, pour que le changement du réglage ne soit pas réappliqué
+            applied[name] = actual;
+            this._settings.set_value('companion-extensions-applied', new GLib.Variant('a{sb}', applied));
+            this._settings.set_boolean(key, actual);
+        }
+    }
+
+    _watchExternalExtensions() {
+        const queueSync = () => {
+            if (this._companionSyncId)
+                GLib.source_remove(this._companionSyncId);
+
+            this._companionSyncId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, COMPANION_SYNC_DELAY_MS, () => {
+                this._companionSyncId = 0;
+                this._disableIncompatibleExtensions();
+                this._ensureAppIndicatorEnabled();
+                this._adoptCompanionStates();
+                return GLib.SOURCE_REMOVE;
+            });
+        };
+
+        global.settings.connectObject(
+            'changed::enabled-extensions', queueSync,
+            'changed::disabled-extensions', queueSync,
+            this
+        );
+    }
+
+    _unwatchExternalExtensions() {
+        global.settings.disconnectObject(this);
+        if (this._companionSyncId) {
+            GLib.source_remove(this._companionSyncId);
+            this._companionSyncId = 0;
+        }
+    }
+
+    _syncForgeExtension(starting = false) {
+        this._syncCompanionExtension('forge', 'forge@jmmaranan.com', 'enable-forge', starting);
+    }
+
+    _syncDesktopIconsExtension(starting = false) {
+        this._syncCompanionExtension('desktop-icons',
+            'desktop-icone@linux.arrera-software.fr', 'enable-desktop-icons', starting);
     }
 
     _syncExternalExtensions() {
-        // GPaste toujours actif dans les 3 saveurs s'il est installé
-        this._setExternalExtensionEnabled('GPaste@gnome-shell-extensions.gnome.org', true);
+        // GPaste : activé une seule fois, l'utilisateur peut ensuite le désactiver
+        this._syncCompanionExtension('gpaste', 'GPaste@gnome-shell-extensions.gnome.org', null, true);
         // Forge et Desktop Icone contrôlés par GSettings
-        this._syncForgeExtension();
-        this._syncDesktopIconsExtension();
+        this._syncForgeExtension(true);
+        this._syncDesktopIconsExtension(true);
+        this._adoptCompanionStates();
+
+        this._ensureAppIndicatorEnabled();
     }
 
     _setupStartupOverview() {
@@ -361,115 +507,92 @@ export default class ArreraDesktopExtension extends Extension {
         this._arreraSpot?.toggle();
     }
 
+    /**
+     * Retire des raccourcis de changement de clavier ceux pris par Arrera Spot.
+     *
+     * Les valeurs d'origine sont gardées dans GSettings, et non en mémoire, pour
+     * pouvoir les rétablir même si GNOME Shell a planté entre-temps.
+     */
+    _releaseInputSourceShortcuts() {
+        const taken = this._settings.get_strv('spotlight-shortcut');
+
+        for (const { schema, key, backupKey, fallback } of INPUT_SOURCE_SHORTCUTS) {
+            try {
+                const settings = new Gio.Settings({ schema_id: schema });
+                const current = settings.get_strv(key);
+                if (!current.some(accel => taken.includes(accel)))
+                    continue;
+
+                const remaining = current.filter(accel => !taken.includes(accel));
+                if (fallback && !remaining.includes(fallback) && !taken.includes(fallback))
+                    remaining.unshift(fallback);
+
+                this._settings.set_strv(backupKey, current);
+                settings.set_strv(key, remaining);
+            } catch (e) {
+                // Le schéma d'IBus peut ne pas être installé
+                console.debug(`[ArreraDesktop] Raccourcis ${schema} non ajustés: ${e}`);
+            }
+        }
+    }
+
+    _restoreInputSourceShortcuts() {
+        for (const { schema, key, backupKey, fallback } of INPUT_SOURCE_SHORTCUTS) {
+            try {
+                const original = this._settings.get_strv(backupKey);
+                if (original.length === 0)
+                    continue;
+
+                const settings = new Gio.Settings({ schema_id: schema });
+                // Si l'utilisateur a choisi d'autres raccourcis entre-temps, les garder
+                const untouched = settings.get_strv(key)
+                    .every(accel => accel === fallback || original.includes(accel));
+                if (untouched)
+                    settings.set_strv(key, original);
+
+                this._settings.reset(backupKey);
+            } catch (e) {
+                console.warn(`[ArreraDesktop] Impossible de rétablir les raccourcis ${schema}: ${e}`);
+            }
+        }
+    }
+
+    _bindSpotlightShortcut() {
+        Main.wm.addKeybinding(
+            'spotlight-shortcut',
+            this._settings,
+            Meta.KeyBindingFlags.NONE,
+            Shell.ActionMode.ALL,
+            () => {
+                this._arreraSpot?.toggle();
+            }
+        );
+    }
+
     _setupArreraSpot() {
         if (this._arreraSpot)
             return;
 
         this._arreraSpot = new ArreraSpot(this);
-        globalThis.arreraSpot = this._arreraSpot;
-
-        // 1. Libérer le raccourci du WindowManager GNOME Shell directement
-        try {
-            Main.wm.removeKeybinding('switch-input-source');
-        } catch (_e) {
-            // Ignore
-        }
-
-        // 2. Libérer le raccourci Super+space de switch-input-source dans GSettings
-        try {
-            const wmSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.wm.keybindings' });
-            const currentBindings = wmSettings.get_strv('switch-input-source');
-            if (currentBindings.includes('<Super>space')) {
-                this._origSwitchInputSource = currentBindings;
-                const filtered = currentBindings.filter(k => k !== '<Super>space');
-                wmSettings.set_strv('switch-input-source', filtered);
-            }
-        } catch (e) {
-            console.warn(`[ArreraDesktop] Impossible d'ajuster switch-input-source: ${e}`);
-        }
-
-        // 3. Libérer le raccourci Super+space d'IBus sous Fedora
-        try {
-            const ibusSettings = new Gio.Settings({ schema_id: 'org.freedesktop.ibus.general.hotkey' });
-            const triggers = ibusSettings.get_strv('triggers');
-            if (triggers.includes('<Super>space')) {
-                this._origIbusTriggers = triggers;
-                ibusSettings.set_strv('triggers', triggers.filter(k => k !== '<Super>space'));
-            }
-        } catch (_e) {
-            // IBus peut ne pas être installé
-        }
-
-        // 4. Enregistrer le raccourci dans le gestionnaire de fenêtres
-        Main.wm.addKeybinding(
-            'spotlight-shortcut',
-            this._settings,
-            Meta.KeyBindingFlags.NONE,
-            Shell.ActionMode.ALL,
-            () => {
-                this._arreraSpot?.toggle();
-            }
-        );
+        this._releaseInputSourceShortcuts();
+        this._bindSpotlightShortcut();
     }
 
     _cleanupArreraSpot() {
-        Main.wm.removeKeybinding('spotlight-shortcut');
-
-        // Rétablir le raccourci IBus si modifié
-        if (this._origIbusTriggers) {
-            try {
-                const ibusSettings = new Gio.Settings({ schema_id: 'org.freedesktop.ibus.general.hotkey' });
-                ibusSettings.set_strv('triggers', this._origIbusTriggers);
-            } catch (_e) {
-                // Ignore
-            }
-            this._origIbusTriggers = null;
-        }
-
-        // Rétablir le raccourci GNOME d'origine pour switch-input-source
-        if (this._origSwitchInputSource) {
-            try {
-                const wmSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.wm.keybindings' });
-                wmSettings.set_strv('switch-input-source', this._origSwitchInputSource);
-            } catch (_e) {
-                // Ignore
-            }
-            this._origSwitchInputSource = null;
-        }
-
-        // Ré-attacher switch-input-source au WindowManager
-        try {
-            const wmSettings = new Gio.Settings({ schema_id: 'org.gnome.desktop.wm.keybindings' });
-            Main.wm.addKeybinding(
-                'switch-input-source',
-                wmSettings,
-                Meta.KeyBindingFlags.NONE,
-                Shell.ActionMode.ALL,
-                Main.wm._switchInputSource?.bind(Main.wm) || (() => {})
-            );
-        } catch (_e) {
-            // Ignore
-        }
-
         if (this._arreraSpot) {
-            if (globalThis.arreraSpot === this._arreraSpot)
-                delete globalThis.arreraSpot;
+            Main.wm.removeKeybinding('spotlight-shortcut');
             this._arreraSpot.destroy();
             this._arreraSpot = null;
         }
+
+        this._restoreInputSourceShortcuts();
     }
 
     _rebindSpotlightShortcut() {
         Main.wm.removeKeybinding('spotlight-shortcut');
-        Main.wm.addKeybinding(
-            'spotlight-shortcut',
-            this._settings,
-            Meta.KeyBindingFlags.NONE,
-            Shell.ActionMode.ALL,
-            () => {
-                this._arreraSpot?.toggle();
-            }
-        );
+        this._restoreInputSourceShortcuts();
+        this._releaseInputSourceShortcuts();
+        this._bindSpotlightShortcut();
     }
 
     // ==========================================
@@ -1142,6 +1265,8 @@ export default class ArreraDesktopExtension extends Extension {
     // ==========================================
 
     disable() {
+        this._unwatchExternalExtensions();
+
         if (this._mouseShakeDetector) {
             this._mouseShakeDetector.destroy();
             this._mouseShakeDetector = null;
@@ -1162,17 +1287,12 @@ export default class ArreraDesktopExtension extends Extension {
         Main.layoutManager.disconnectObject(this);
 
         if (this._appLauncher) {
-            if (globalThis.arreraAppMenu === this._appLauncher)
-                delete globalThis.arreraAppMenu;
             this._appLauncher.disconnectObject(this);
             this._appLauncher.destroy();
             this._appLauncher = null;
         }
 
         if (this._dock) {
-            if (globalThis.arreraDock === this._dock)
-                delete globalThis.arreraDock;
-
             if (Main.layoutManager.uiGroup.contains(this._dock))
                 Main.layoutManager.removeChrome(this._dock);
             else if (global.window_group.contains(this._dock))
@@ -1195,8 +1315,5 @@ export default class ArreraDesktopExtension extends Extension {
             this._settings.disconnectObject(this);
             this._settings = null;
         }
-
-        if (globalThis.arreraDesktop === this)
-            delete globalThis.arreraDesktop;
     }
 }

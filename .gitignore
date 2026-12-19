@@ -4,6 +4,8 @@ output/
 *.rpm
 schemas/gschemas.compiled
 *.compiled
+locale/
+node_modules/
 .vscode/
 .idea/
 *~

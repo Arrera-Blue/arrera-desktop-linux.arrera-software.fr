@@ -249,7 +249,14 @@ apply_preset_3() {
 
 reset_defaults() {
     echo -e "${YELLOW}==> Réinitialisation des paramètres aux valeurs d'origine...${NC}"
-    $GSETTINGS_CMD reset-recursively "$SCHEMA"
+    local key
+    for key in $($GSETTINGS_CMD list-keys "$SCHEMA"); do
+        case "$key" in
+            # État interne de l'extension : nécessaire pour rétablir les raccourcis d'origine
+            saved-*|companion-extensions-applied) ;;
+            *) $GSETTINGS_CMD reset "$SCHEMA" "$key" ;;
+        esac
+    done
     echo -e "${GREEN}✅ Paramètres réinitialisés !${NC}"
 }
 
@@ -850,7 +857,7 @@ menu_spotlight() {
         echo -e " 1) enable-arrera-spot : [$(get_val enable-arrera-spot)]"
         echo -e "    ${YELLOW}Activer la barre de recherche rapide Spotlight${NC}"
         echo -e " 2) spotlight-shortcut : [$(get_val spotlight-shortcut)]"
-        echo -e "    ${YELLOW}Raccourci clavier (par défaut ['<Super>space'])${NC}"
+        echo -e "    ${YELLOW}Raccourci Super+Espace : activé (['<Super>space']) ou désactivé ([])${NC}"
         echo ""
         echo -e " 0) Retour au menu principal"
         echo ""
@@ -858,8 +865,11 @@ menu_spotlight() {
         case "$c" in
             1) [ "$(get_val enable-arrera-spot)" = "true" ] && set_val enable-arrera-spot false || set_val enable-arrera-spot true ;;
             2)
-                read -rp "Nouveau raccourci (ex: ['<Super>space'] ou ['<Alt>space']) : " v
-                [ -n "$v" ] && $GSETTINGS_CMD set "$SCHEMA" spotlight-shortcut "$v"
+                if [[ "$(get_val spotlight-shortcut)" == *"<Super>space"* ]]; then
+                    $GSETTINGS_CMD set "$SCHEMA" spotlight-shortcut "[]"
+                else
+                    $GSETTINGS_CMD reset "$SCHEMA" spotlight-shortcut
+                fi
                 ;;
             0) break ;;
         esac
